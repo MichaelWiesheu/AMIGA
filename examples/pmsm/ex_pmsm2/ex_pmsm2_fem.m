@@ -1,0 +1,128 @@
+clear all; close all; clc;
+restoredefaultpath
+
+addpath(genpath("../../../"));
+
+%% Discretization
+Rotor = FEM_RegionMagnetic(0.035);
+Rotor_V1();   % call msh file
+Rotor.importGMSH_m(msh, 1e-3);
+% Materials
+params.MA = 150;
+params.POLES = 4;
+MA1 = pi/2-(deg2rad(params.MA/2) - pi/params.POLES);
+MA2 = MA1 -pi + deg2rad(params.MA);
+
+Rotor.resetMaterials();
+RotorCore = MAT_M27(Rotor, 1);
+MAT_Magnet(Rotor, 2, MA1, "Remanence", 1);
+MAT_Magnet(Rotor, 3, MA2, "Remanence", 1);
+MAT_Air(Rotor, 4);
+% Boundary Conditions
+Rotor.resetBoundaryConditions()
+FEM_BCdirichlet(Rotor, 1);
+FEM_BCantiPeriodic(Rotor, 3, 4);
+
+%%
+Stator = FEM_RegionMagnetic(0.035);
+Stator_D2();   % call msh file
+Stator.importGMSH_m(msh, 1e-3);
+% Materials
+Stator.resetMaterials();
+StatorCore = MAT_M27(Stator, 1);
+StatorAir = MAT_Air(Stator, 2);
+StatorWindings = MAT_Copper(Stator, 3:14);
+% Boundary Conditions
+Stator.resetBoundaryConditions()
+FEM_BCdirichlet(Stator, 1);
+FEM_BCantiPeriodic(Stator, 3, 4);
+
+%% Excitations
+phaseDefU(1).Regions = 3;         phaseDefU(1).Direction = 1;
+phaseDefU(2).Regions = 4;         phaseDefU(2).Direction = 1;
+phaseDefU(3).Regions = 5;         phaseDefU(3).Direction = 1;
+phaseDefU(4).Regions = 6;         phaseDefU(4).Direction = 1;
+
+phaseDefW(1).Regions = 7;         phaseDefW(1).Direction = -1;
+phaseDefW(2).Regions = 8;         phaseDefW(2).Direction = -1;
+phaseDefW(3).Regions = 9;         phaseDefW(3).Direction = -1;
+phaseDefW(4).Regions = 10;         phaseDefW(4).Direction = -1;
+
+phaseDefV(1).Regions = 11;         phaseDefV(1).Direction = 1;
+phaseDefV(2).Regions = 12;         phaseDefV(2).Direction = 1;
+phaseDefV(3).Regions = 13;         phaseDefV(3).Direction = 1;
+phaseDefV(4).Regions = 14;         phaseDefV(4).Direction = 1;
+% 
+NumberWindings = 35;
+phase0 = 0;
+I0 = 3;
+pp = 2;
+
+StatorWindings.resetExcitations();
+PhaseU = EXC_Current(StatorWindings, phaseDefU, @(theta) I0*sin(pp*theta + phase0), "NumberWindings", NumberWindings, "PlotColor", TUDa_getColor("9c"));
+PhaseV = EXC_Current(StatorWindings, phaseDefV, @(theta) I0*sin(pp*theta - 2/3*pi + phase0), "NumberWindings", NumberWindings, "PlotColor", TUDa_getColor("4c"));
+PhaseW = EXC_Current(StatorWindings, phaseDefW, @(theta) I0*sin(pp*theta + 2/3*pi + phase0), "NumberWindings", NumberWindings, "PlotColor", TUDa_getColor("1c"));
+
+
+%% Coupling
+Coupling = CPL_HarmonicMortaring(Rotor, 2, Stator, 2, "tolerance", 1e-8);
+
+nharm = 26;
+mult = 4;
+
+SinValues = mult/2:mult:mult*nharm;
+CosValues = mult/2:mult:mult*nharm;
+Coupling.setHarmonics(SinValues, CosValues);
+
+%% Matrix System
+Motor = PMSM_MotorClass(Rotor, Stator, Coupling);
+Motor.solveStatic();
+
+%%
+Rotor.plotGeometry("EdgeColor", [0.4,0.4,0.4])
+Stator.plotGeometry("EdgeColor", [0.4,0.4,0.4])
+PhaseU.CircuitInterface.plotWindingCurrent();
+PhaseV.CircuitInterface.plotWindingCurrent();
+PhaseW.CircuitInterface.plotWindingCurrent();
+
+%%
+Motor.plotMagneticPotentialLines("nLevels", 30);
+
+%% Static simulation
+y0 = zeros(Motor.NumberDOF, 1);
+angles = 0:0.5:30;
+Torques = zeros(1, numel(angles));
+tic
+for iAngle = 1:numel(angles)
+    angle = angles(iAngle);
+    Coupling.setRotationAngle(deg2rad(angle));
+    y0 = Motor.solveStatic(deg2rad(angle), y0);
+    Torques(iAngle) = Coupling.Solution.Torque;
+end
+toc
+
+%%
+Rotor.plotScalar("MagneticVectorPotential");
+Stator.plotScalar("MagneticVectorPotential", "EdgeColor","none");
+
+%% Postprocessing
+figure(32)
+hold on
+poles = 4;
+plot(angles, poles*Torques, "Color", TUDa_getColor("8d"), LineWidth=2);
+grid on
+xlabel("Rotation angle")
+ylabel("Torque (Nm/m)")
+set(gca, "FontSize",12)
+xlim([0,30])
+
+%%
+lw=2;
+JMAG_torque05 = cell2mat(table2cell(readtable("referenceJMAG.txt")));
+Jmag2Matlab = interp1(JMAG_torque05(:, 1), JMAG_torque05(:, 2), angles);
+plot(angles, Jmag2Matlab, LineWidth=lw, Color="black");
+legend(["Matlab", "JMAG"]);
+
+%% Automated Testing
+% Mean relative differences < 1%
+assert(mean(abs((Jmag2Matlab-poles*Torques))./Jmag2Matlab) < 1e-2)

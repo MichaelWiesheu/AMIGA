@@ -1,0 +1,38 @@
+variables:
+  GIT_DEPTH: 10
+  GIT_SUBMODULE_STRATEGY: recursive
+
+Integration:
+    rules:
+    - if: '$CI_OPEN_MERGE_REQUESTS'
+    trigger:
+        include: 
+        - local: integration.yml
+        strategy: depend
+    
+##some specific purpose CI example
+##For example only for one software or operating system etc.
+# Integration2: 
+  # rules:
+    # - if: $CI_PIPELINE_SOURCE == 'merge_request_event'
+  # trigger:
+    # include: 
+      # - local: integration2.yml
+    # strategy: depend
+
+# some specific purpose ci example
+# for example only for one software or operating system etc.
+# integration2: 
+# rules:
+# - if: $ci_pipeline_source == 'merge_request_event'
+# trigger:
+# include: 
+# - local: integration2.yml
+# strategy: depend
+# Integration:
+  # rules:
+    # - if: $CI_MERGE_REQUEST_ID
+  # trigger:
+    # include: 
+      # - local: integration.yml
+    # strategy: depend

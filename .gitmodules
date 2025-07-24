@@ -1,0 +1,9 @@
+[submodule "submodules/geopdes"]
+	path = submodules/geopdes
+	url = https://github.com/rafavzqz/geopdes.git
+[submodule "submodules/FEMM"]
+	path = submodules/FEMM
+	url = https://github.com/cenit/FEMM.git
+[submodule "submodules/tensor_toolbox"]
+	path = submodules/tensor_toolbox
+	url = https://github.com/andrewssobral/tensor_toolbox.git

@@ -1,4 +1,4 @@
-classdef IGA_HarmonicRotation < IGA_HarmonicMortaring
+classdef ROT_HarmonicMortaring < CPL_HarmonicMortaring
     properties (Access = public)
         LoadFunction;
         Inertia;
@@ -8,14 +8,14 @@ classdef IGA_HarmonicRotation < IGA_HarmonicMortaring
     end
 
     methods (Access = public)
-        function obj = IGA_HarmonicRotation(region1, sides1, region2, sides2, loadFunction, inertia)
-            obj@IGA_HarmonicMortaring(region1, sides1, region2, sides2);
+        function obj = ROT_HarmonicMortaring(region1, sides1, region2, sides2, loadFunction, inertia)
+            obj@CPL_HarmonicMortaring(region1, sides1, region2, sides2);
             obj.LoadFunction = loadFunction;
             obj.Inertia = inertia;
         end
 
         function setHarmonics(obj, sinValues, cosValues)
-            setHarmonics@IGA_HarmonicMortaring(obj, sinValues, cosValues);
+            setHarmonics@CPL_HarmonicMortaring(obj, sinValues, cosValues);
             % Angle and Velocity as additional DOFs
             obj.thetaDOF = obj.NumberDOFext+obj.NumberDOF + 1;
             obj.omegaDOF = obj.NumberDOFext+obj.NumberDOF + 2;
@@ -37,12 +37,12 @@ classdef IGA_HarmonicRotation < IGA_HarmonicMortaring
                 obj.setRotationAngle(y(obj.thetaDOF));
             end
             Knonlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
-            Knonlin(obj.a2DOFs, obj.couplingDOFs) = -obj.CouplingInterface2.CouplingMatrix *obj.MaterialParameter*obj.Region2.Length;
-            Knonlin(obj.couplingDOFs, obj.a2DOFs) = -obj.CouplingInterface2.CouplingMatrix'*obj.MaterialParameter*obj.Region2.Length;
+            Knonlin(obj.a2DOFs, obj.couplingDOFs) = obj.Sgn2*obj.CouplingInterface2.CouplingMatrix *obj.MaterialParameter*obj.Region2.Length;
+            Knonlin(obj.couplingDOFs, obj.a2DOFs) = obj.Sgn2*obj.CouplingInterface2.CouplingMatrix'*obj.MaterialParameter*obj.Region2.Length;
             if nargout == 2
                 Klin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
-                Klin(obj.a1DOFs, obj.couplingDOFs) = obj.CouplingInterface1.CouplingMatrix *obj.MaterialParameter*obj.Region1.Length;
-                Klin(obj.couplingDOFs, obj.a1DOFs) = obj.CouplingInterface1.CouplingMatrix'*obj.MaterialParameter*obj.Region1.Length;
+                Klin(obj.a1DOFs, obj.couplingDOFs) = obj.Sgn1*obj.CouplingInterface1.CouplingMatrix *obj.MaterialParameter*obj.Region1.Length;
+                Klin(obj.couplingDOFs, obj.a1DOFs) = obj.Sgn1*obj.CouplingInterface1.CouplingMatrix'*obj.MaterialParameter*obj.Region1.Length;
                 Klin(obj.thetaDOF, obj.omegaDOF) = 1;
                 Klin(obj.omegaDOF, obj.omegaDOF) = -obj.Beta;
             end
@@ -66,15 +66,15 @@ classdef IGA_HarmonicRotation < IGA_HarmonicMortaring
             end
             a2 = y(obj.a2DOFs);
             lambda = y(obj.couplingDOFs);
-            Bstder = obj.CouplingInterface2.CouplingMatrixDer*obj.MaterialParameter*obj.Region2.Length;
-            Bstder2 = obj.CouplingInterface2.CouplingMatrixDer2*obj.MaterialParameter*obj.Region2.Length;
+            Bstder = obj.Sgn2*obj.CouplingInterface2.CouplingMatrixDer*obj.MaterialParameter*obj.Region2.Length;
+            Bstder2 = obj.Sgn2*obj.CouplingInterface2.CouplingMatrixDer2*obj.MaterialParameter*obj.Region2.Length;
 
             J = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
-            J(obj.a2DOFs, obj.thetaDOF) = -Bstder*lambda;
-            J(obj.couplingDOFs, obj.thetaDOF) = -Bstder'*a2;
-            J(obj.omegaDOF, obj.a2DOFs) = - (Bstder*lambda)';
-            J(obj.omegaDOF, obj.couplingDOFs) = - a2'*Bstder;
-            J(obj.omegaDOF, obj.thetaDOF) = - a2'*Bstder2*lambda;
+            J(obj.a2DOFs, obj.thetaDOF) =       Bstder*lambda;
+            J(obj.couplingDOFs, obj.thetaDOF) = Bstder'*a2;
+            J(obj.omegaDOF, obj.a2DOFs) =       (Bstder*lambda)';
+            J(obj.omegaDOF, obj.couplingDOFs) = a2'*Bstder;
+            J(obj.omegaDOF, obj.thetaDOF) =     a2'*Bstder2*lambda;
         end
 
         function postprocess(obj, ts, ys, ~)

@@ -119,6 +119,9 @@ classdef MAT_Magnetic < MAT & EQS_Element
         function loadFEMMmaterial(obj, femmName)
             obj.Name = femmName;
             materialStruct = parseFEMMmagnetic(femmName);
+            if isempty(materialStruct)
+                error('MAT_Magnetic: FEMM Material not found');
+            end
             obj.setConductivity(materialStruct.Sigma*1e6);
             obj.setRelativePermeability(materialStruct.Mu_x);
             if isempty(materialStruct.BH)

@@ -7,9 +7,16 @@ catch
 end
 
 try
-    run('../examples/pmsm/ex_pmsm2/ex_pmsm2.m')
+    run('../examples/pmsm/ex_pmsm2/ex_pmsm2_iga.m')
 catch
-    disp(['An error has been found in ', 'ex_pmsm2.m'])
+    disp(['An error has been found in ', 'ex_pmsm2_iga.m'])
+    exit(1)
+end
+
+try
+    run('../examples/pmsm/ex_pmsm2/ex_pmsm2_fem.m')
+catch
+    disp(['An error has been found in ', 'ex_pmsm2_fem.m'])
     exit(1)
 end
 

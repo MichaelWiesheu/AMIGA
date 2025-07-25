@@ -1,33 +1,24 @@
-function params = GEO_HorseshoeMagnet_femm(parameters)
-    mytimer("FEMM", "start");
-    % design parameters
-    params.wAirOuter = 2e-2;
-    params.wAirGap = 2e-2;
-    params.lMagnet = 5e-2;
-    params.wMagnet = 2e-2;
-    params.hIron = 5e-2;
-    params.wCore = 2e-2;
-    params.MeshSize = 0;    % Automesh
+function params = GEO_HorseshoeMagnet_femm(params)
+    arguments
+        params.preview (1,1) logical = true;
+        params.AirPadding = 2e-2;
+        params.AirGapWidth = 2e-2;
+        params.MagnetWidth = 5e-2;
+        params.MagnetHeight = 2e-2;
+        params.IronHeight = 5e-2; 
+        params.IronWidth = 2e-2;
+        params.MeshSize = 0;    % Automesh
+    end 
     
-    % overwrite standard parameters by input data
-    if nargin == 1
-        param_names = fieldnames (parameters);
-        for iParam  = 1:numel (param_names)
-            if isfield(params, param_names(iParam))
-                params.(param_names{iParam}) = parameters.(param_names{iParam});
-            end
-        end
-    end
-
     if params.MeshSize == 0
         autoMesh = true;
     else
         autoMesh = false;
     end
 
-    widths = [0, params.wAirOuter, params.wCore, params.lMagnet, params.wAirGap, params.wCore, params.wAirOuter];
+    widths = [0, params.AirPadding, params.IronWidth, params.MagnetWidth, params.AirGapWidth, params.IronWidth, params.AirPadding];
     cumWidths = cumsum(widths);
-    heights = [0, params.wAirOuter, params.wMagnet, params.hIron, params.wMagnet, params.wAirOuter];
+    heights = [0, params.AirPadding, params.MagnetHeight, params.IronHeight, params.MagnetHeight, params.AirPadding];
     cumHeights = cumsum(heights);
     
     for Hs = 1:numel(heights)
@@ -113,8 +104,6 @@ function params = GEO_HorseshoeMagnet_femm(parameters)
     mytimer("FEMM-Solve", "stop");
 
     closefemm();
-
-    mytimer("FEMM", "stop");
     
     % if (draw_geometry)
     %     figure

@@ -1,18 +1,18 @@
 function [srf, regions, boundaries, params] = GEO_HorseshoeMagnet(params)
     arguments
         params.preview (1,1) logical = true;
-        params.wAirOuter = 2e-2;
-        params.wAirGap = 2e-2;
-        params.lMagnet = 5e-2;
-        params.wMagnet = 2e-2;
-        params.hIron = 5e-2;
-        params.wCore = 2e-2;
+        params.AirPadding = 2e-2;
+        params.AirGapWidth = 2e-2;
+        params.MagnetWidth = 5e-2;
+        params.MagnetHeight = 2e-2;
+        params.IronHeight = 5e-2;
+        params.IronWidth = 2e-2;
     end    
     
     n_patches = 0;
-    widths = [0, params.wAirOuter, params.wCore, params.lMagnet, params.wAirGap, params.wCore, params.wAirOuter];
+    widths = [0, params.AirPadding, params.IronWidth, params.MagnetWidth, params.AirGapWidth, params.IronWidth, params.AirPadding];
     cumWidths = cumsum(widths);
-    heights = [0, params.wAirOuter, params.wMagnet, params.hIron, params.wMagnet, params.wAirOuter];
+    heights = [0, params.AirPadding, params.MagnetHeight, params.IronHeight, params.MagnetHeight, params.AirPadding];
     cumHeights = cumsum(heights);
     
     for Hs = 1:numel(heights)

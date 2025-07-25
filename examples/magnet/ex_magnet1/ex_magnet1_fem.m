@@ -19,9 +19,9 @@ MagnetSim.resetBoundaryConditions();
 FEM_BCdirichlet(MagnetSim, [1,2,3,4]);
 
 %% Geometry plot 
-% Magnet2D.plotGeometry()
-% Magnet2D.plotRegionNumbers()
-% Magnet2D.plotBoundaryNumbers()
+MagnetSim.plotGeometry("EdgeColor", [0.4,0.4,0.4])
+% MagnetSim.plotRegionNumbers()
+% MagnetSim.plotBoundaryNumbers()
 
 %% System solver
 MagnetSim.solveStatic();

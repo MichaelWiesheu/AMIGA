@@ -1,0 +1,30 @@
+% PMSM Examples
+try
+    run('../examples/pmsm/ex_pmsm1/ex_pmsm1.m')
+catch
+    disp(['An error has been found in ', 'ex_pmsm1.m'])
+    exit(1)
+end
+
+try
+    run('../examples/pmsm/ex_pmsm2/ex_pmsm2.m')
+catch
+    disp(['An error has been found in ', 'ex_pmsm2.m'])
+    exit(1)
+end
+
+try
+    run('../examples/pmsm/ex_pmsm3/ex_pmsm3.m')
+catch
+    disp(['An error has been found in ', 'ex_pmsm3.m'])
+    exit(1)
+end
+
+try
+    run('../examples/pmsm/ex_pmsm4/ex_pmsm4.m')
+catch
+    disp(['An error has been found in ', 'ex_pmsm4.m'])
+    exit(1)
+end
+
+exit(0);

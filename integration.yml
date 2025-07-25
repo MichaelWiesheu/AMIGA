@@ -13,14 +13,24 @@ stages:
   - test
   - deploy
           
-IGA-Examples:
+IGA-Examples-Circuit:
   stage: test
   script:
     - module load matlab
     - cd "./tests"
-    - matlab -nodesktop -wait -r test_examples
+    - matlab -nodesktop -wait -r test_examples_circuit
   tags:
     - linux
+    
+IGA-Examples-PMSM:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests"
+    - matlab -nodesktop -wait -r test_examples_pmsm
+  tags:
+    - linux
+
 
 IGA-BoundaryCondition:
   stage: test

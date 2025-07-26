@@ -27,7 +27,7 @@ MagnetSim.plotGeometry("EdgeColor", [0.4,0.4,0.4])
 MagnetSim.solveStatic();
 
 %% Postprocessing
-MagnetSim.plotMagneticPotentialLines([], "nLevels", 50);
+MagnetSim.plotMagneticPotentialLines([], "nLevels", 20);
 
 MagnetSim.plotScalar('MagneticVectorPotential');
 MagnetSim.plotMagneticFluxDensity("Scaling", 1);

@@ -39,4 +39,4 @@ magSim.plotMagneticFluxDensity([0,2]);
 %%
 magSim.plotMagneticPotentialLines(40)
 
-assert(abs(magSim.EvaluationValues - 1.3993) < 1e-4)
+assert(abs(magSim.Solution.EvaluationBmag - 1.3993) < 1e-4)

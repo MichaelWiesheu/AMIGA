@@ -1,4 +1,4 @@
-classdef MAT_BrauerIron < MAT_Magnetic & MAT_Thermal
+classdef MAT_BrauerIron < MAT_Magnetic
     properties
         k1 = 0.3774
         k2 = 2.970

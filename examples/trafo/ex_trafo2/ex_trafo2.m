@@ -24,8 +24,6 @@ Copper.setConductivity(0);
 TrafoSim.resetBoundaryConditions()
 FEM_BCdirichlet(TrafoSim, [1,2,13,18,19,22]);
 
-TrafoSim.plotGeometry();
-
 %% Circuit
 Source = MNA();
 f = 50;
@@ -60,12 +58,12 @@ Rectifier.Elements(1).Element.setZeroPotentialNode(3);
 %% Stranded Conductors
 phasesL(1).Regions = 2; phasesL(1).Direction = 1;
 phasesL(2).Regions = 1; phasesL(2).Direction = -1;
-CoilLeft = MNA_StrandedConductor(Copper, phasesL, Source, [4, 6], "NumberWindings", 90);
+CoilLeft = MNA_StrandedConductor(Copper, phasesL, Source, [4, 6], "NumberWindings", 90, "PlotColor", TUDa_getColor("2a"));
 CoilLeft.Name = "Left Coil";
 
 phasesR(1).Regions = 3; phasesR(1).Direction = 1;
 phasesR(2).Regions = 4; phasesR(2).Direction = -1;
-CoilRight = MNA_StrandedConductor(Copper, phasesR, Rectifier, [5, 3], "NumberWindings", 260);
+CoilRight = MNA_StrandedConductor(Copper, phasesR, Rectifier, [5, 3], "NumberWindings", 260, "PlotColor", TUDa_getColor("5a"));
 CoilRight.Name = "Right Coil";
 
 %% Field Circuit Coupling
@@ -75,6 +73,11 @@ CoupledSim.addElement(Rectifier);
 CoupledSim.addElement(Source);
 CoupledSim.addElement(CoilRight);
 CoupledSim.addElement(CoilLeft);
+
+%%
+TrafoSim.plotGeometry();
+CoilLeft.plotWindingCurrent("RadialPlot", false);
+CoilRight.plotWindingCurrent("RadialPlot", false);
 
 %% Transient Simulation
 nFreq = 2;

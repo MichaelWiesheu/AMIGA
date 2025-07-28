@@ -21,6 +21,8 @@ classdef MAT_Magnetic < MAT & EQS_Element
                 region;
                 regionNumbers;
                 args.FEMMname = [];
+                args.RelativePermeability = 1;
+                args.Linear (1,1) logical = true;
                 args.LaminationThickness = 0;
                 args.FillFactor = 1;
                 args.PlotColor = [0.9,0.9,0.9];
@@ -30,6 +32,8 @@ classdef MAT_Magnetic < MAT & EQS_Element
             obj.IsLaminatedZ = args.LaminationThickness > 0;
             obj.FillFactor = args.FillFactor;
             obj.PlotColor = args.PlotColor;
+            obj.setLinear(args.Linear);
+            obj.setRelativePermeability(args.RelativePermeability);
             obj.LaminationThickness = args.LaminationThickness;
             % condensing MESH and SPACE coming from the geometry class
             elementNumbers = region.getPatchNumbers(regionNumbers);

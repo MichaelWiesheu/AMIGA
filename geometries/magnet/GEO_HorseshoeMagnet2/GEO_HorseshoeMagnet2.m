@@ -8,20 +8,20 @@ function [srf, regions, boundaries, params] = GEO_HorseshoeMagnet2(params)
     arguments
         params.preview (1,1) logical = true;
         params.Type {mustBeMember(params.Type, ["Magnet", "Coil"])} = "Magnet";
-        params.HeightIronBar = 2e-2;
+        params.HeightIronBar1 = 2e-2;
+        params.HeightIronBar2 = 2e-2;
         params.HeightCoil = 2e-2;
         params.HeightAirGap = 1e-2;
         params.HeightMagnet = 3e-2;
-        params.HeightAirPadding = 5e-2;
-        params.WidthAirPadding = 5e-2;
+        params.AirPadding = 5e-2;
         params.WidthIronBar = 2e-2;
         params.WidthMagnet = 5e-2;
     end
     
     n_patches = 0;
-    widths = [0, params.WidthAirPadding, params.WidthIronBar, params.WidthMagnet, params.WidthIronBar, params.WidthAirPadding];
+    widths = [0, params.AirPadding, params.WidthIronBar, params.WidthMagnet, params.WidthIronBar, params.AirPadding];
     cumWidths = cumsum(widths);
-    heights = [0, params.HeightAirPadding, params.HeightCoil, params.HeightMagnet, params.HeightCoil, params.HeightMagnet, params.HeightAirGap, params.HeightIronBar, params.HeightAirPadding];
+    heights = [0, params.AirPadding, params.HeightCoil, params.HeightMagnet, params.HeightCoil, params.HeightIronBar2, params.HeightAirGap, params.HeightIronBar1, params.AirPadding];
     cumHeights = cumsum(heights);
     
     for Hs = 1:numel(heights)

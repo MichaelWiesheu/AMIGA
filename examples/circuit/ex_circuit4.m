@@ -13,7 +13,7 @@ Rf = 1500;
 
 %% Circuit Definition
 CircuitSim = MNA();
-CircuitSim.addNodes(0:2*nSegments);
+CircuitSim.addNodes(0:2*nSegments+1);
 
 v = @(t) 12;
 CircuitSim.addElement(MNA_VoltageSource(v), [1,0]);

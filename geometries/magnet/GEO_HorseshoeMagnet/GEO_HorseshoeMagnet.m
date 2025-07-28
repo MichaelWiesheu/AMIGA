@@ -7,7 +7,7 @@ function [srf, regions, boundaries, params] = GEO_HorseshoeMagnet(params)
         params.MagnetHeight = 2e-2;
         params.IronHeight = 5e-2;
         params.IronWidth = 2e-2;
-    end    
+    end
     
     n_patches = 0;
     widths = [0, params.AirPadding, params.IronWidth, params.MagnetWidth, params.AirGapWidth, params.IronWidth, params.AirPadding];

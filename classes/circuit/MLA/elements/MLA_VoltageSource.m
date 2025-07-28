@@ -1,4 +1,4 @@
-classdef MLA_VoltageSource < DAE_Element
+classdef MLA_VoltageSource < EQS_Element
     properties
         B;
         Voltage;

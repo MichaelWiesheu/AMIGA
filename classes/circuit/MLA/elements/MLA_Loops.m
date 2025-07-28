@@ -1,4 +1,4 @@
-classdef MLA_Loops < DAE_Element
+classdef MLA_Loops < EQS_Element
 
     methods
         function obj = MLA_Loops()

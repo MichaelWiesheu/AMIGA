@@ -1,4 +1,4 @@
-classdef MLA_Capacitor < DAE_Element
+classdef MLA_Capacitor < EQS_Element
     properties
         B;
         Capacitance;

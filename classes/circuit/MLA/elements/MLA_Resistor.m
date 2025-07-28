@@ -1,4 +1,4 @@
-classdef MLA_Resistor < DAE_Element
+classdef MLA_Resistor < EQS_Element
     properties
         B;
         

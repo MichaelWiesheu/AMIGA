@@ -1,4 +1,4 @@
-classdef MLA_CurrentSource < DAE_Element
+classdef MLA_CurrentSource < EQS_Element
     properties
         Current;
         B;
@@ -47,7 +47,7 @@ classdef MLA_CurrentSource < DAE_Element
         function postprocess(obj, ts, ys, ~)
             obj.Solution.Time = ts;
             obj.Solution.Current = obj.B'*ys(1:obj.NumberDOFext, :);
-            obj.Solution.Voltage = obj.B'*ys(end, :);
+            obj.Solution.Voltage = ys(end, :);
             obj.Solution.Power = -obj.Solution.Voltage.*obj.Solution.Current;
         end
 

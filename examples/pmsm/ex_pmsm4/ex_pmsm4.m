@@ -71,13 +71,6 @@ PhaseU = EXC_CurrentSine(StatorWindings, phaseDefU, I0, omegaSyn, 0, phase0, "Nu
 PhaseV = EXC_CurrentSine(StatorWindings, phaseDefV, I0, omegaSyn, -2/3*pi, phase0, "NumberWindings", NumberWindings, "PlotColor", TUDa_getColor("4c"));
 PhaseW = EXC_CurrentSine(StatorWindings, phaseDefW, I0, omegaSyn, 2/3*pi, phase0, "NumberWindings", NumberWindings, "PlotColor", TUDa_getColor("1c"));
 
-%%
-Rotor.plotGeometry();
-Stator.plotGeometry();
-PhaseU.CircuitInterface.plotWindingCurrent();
-PhaseV.CircuitInterface.plotWindingCurrent();
-PhaseW.CircuitInterface.plotWindingCurrent();
-
 %% Coupling
 Coupling = CPL_HarmonicMortaring(Rotor, 1, Stator, 2);
 nharm = 100;
@@ -89,6 +82,12 @@ Coupling.RotationFunction = @(t_) omegaMech*t_;
 
 %%
 Motor = PMSM_MotorClass(Rotor, Stator, Coupling);
+
+%%
+Motor.plotGeometry();
+PhaseU.CircuitInterface.plotWindingCurrent();
+PhaseV.CircuitInterface.plotWindingCurrent();
+PhaseW.CircuitInterface.plotWindingCurrent();
 
 %%
 Motor.setRotationAngle(0, "deg");

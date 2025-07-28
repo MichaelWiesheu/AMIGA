@@ -13,14 +13,43 @@ stages:
   - test
   - deploy
           
-IGA-Examples:
+
+Test-Circuits:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests/test_circuit"
+    - matlab -nodesktop -wait -r test_circuits.m
+  tags:
+    - linux
+    
+IGA-Examples-Circuit:
   stage: test
   script:
     - module load matlab
     - cd "./tests"
-    - matlab -nodesktop -wait -r test_examples
+    - matlab -nodesktop -wait -r test_examples_circuit
   tags:
     - linux
+    
+IGA-Examples-PMSM:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests"
+    - matlab -nodesktop -wait -r test_examples_pmsm
+  tags:
+    - linux
+    
+IGA-Examples-Magnet:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests"
+    - matlab -nodesktop -wait -r test_examples_magnet
+  tags:
+    - linux
+
 
 IGA-BoundaryCondition:
   stage: test

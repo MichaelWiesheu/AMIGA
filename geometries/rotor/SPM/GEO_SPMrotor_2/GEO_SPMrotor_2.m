@@ -7,8 +7,8 @@ function [srf, regions, boundaries, params] = GEO_SPMrotor_2(params)
         params.Symmetry = 2;
     
         params.HM = 5.3e-3;             % Height of Magnet in Sum
-        params.HM1 = 0.6e-3;            % Height of Magnet Part Innter
-        params.HM2 = 1.2e-3;            % Height of Magnet Part Outer
+        params.HM1 = 0.6e-3;            % Height of Magnet Part Outer
+        params.HM2 = 1.2e-3;            % Height of Magnet Part Inner
         params.RHY = 3.5e-3;            % Rotor Height Yoke
         params.RRI = 43e-3;             % Rotor Radius Inner
         params.RRO = [];                % Rotor Radius Outer, will be calculated 

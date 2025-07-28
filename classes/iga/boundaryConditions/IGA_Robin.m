@@ -1,6 +1,6 @@
 % Only constant values allowed for now in space and time
 
-classdef IGA_Robin < DAE_Element
+classdef IGA_Robin < EQS_Element
     properties (Access = public)
         BoundaryNumbers;
         PlotColor;
@@ -60,7 +60,7 @@ classdef IGA_Robin < DAE_Element
                     patch = obj.ParentElement.PatchBoundaries(obj.BoundaryNumbers(iBnd)).patches;
                     patchDOFs = obj.ParentElement.Spaces.gnum{patch};
                     Klin(patchDOFs, patchDOFs) = Klin(patchDOFs, patchDOFs) + ... 
-                        - 1/obj.ParentElement.Length*op_u_v1 (obj.SpacesEval{iBnd}, obj.SpacesEval{iBnd}, obj.MeshesEval{iBnd}, obj.Gamma);
+                        - obj.ParentElement.Length*int_u_v(obj.SpacesEval{iBnd}, obj.SpacesEval{iBnd}, obj.MeshesEval{iBnd}, obj.Gamma);
                 end
             end
         end
@@ -77,7 +77,7 @@ classdef IGA_Robin < DAE_Element
                     patch = obj.ParentElement.PatchBoundaries(obj.BoundaryNumbers(iBnd)).patches;
                     patchDOFs = obj.ParentElement.Spaces.gnum{patch};
                     Flin(patchDOFs) = Flin(patchDOFs) + ...
-                        int_f_v(obj.SpacesEval{iBnd}, obj.MeshesEval{iBnd}, obj.Gamma*obj.RefValue + obj.Flux);
+                        obj.ParentElement.Length*int_f_v(obj.SpacesEval{iBnd}, obj.MeshesEval{iBnd}, obj.Gamma*obj.RefValue + obj.Flux);
                 end
             end
         end

@@ -26,7 +26,7 @@ classdef IGA_Region < EQS_System
         Boundaries = struct('Name', {}, 'Patches', {}, 'Sides', {});
         
         EvaluationPointsParam, EvaluationPatches;       % parametric points and values for postprocessing evaluation
-        EvaluationShapeValues, EvaluationValues;        % shape values and postprocessed values of evaluation points
+        EvaluationShapeValues;        % shape values
         PlotValuesNeedUpdate = true;
 
         % plotting
@@ -170,6 +170,7 @@ classdef IGA_Region < EQS_System
             end
             obj.calculateArea();
             obj.calculatePlotPoints();
+            obj.calculatePlotPointsVector();
             progressbar('finished');
         end
 
@@ -337,6 +338,14 @@ classdef IGA_Region < EQS_System
             end
         end
 
+        function checkPlotValues(obj)
+            if obj.PlotValuesNeedUpdate
+                obj.calculatePlotValues();
+                obj.calculatePlotValuesVector();
+            end
+            obj.PlotValuesNeedUpdate = false;
+        end
+
         function calculatePlotPoints(obj, nsubs, patches)
             arguments
                 obj 
@@ -379,6 +388,8 @@ classdef IGA_Region < EQS_System
             for iPatch = 1:obj.NumberPatches
                 pnts = obj.getGeoPlotPoints(obj.Geometry(iPatch).nurbs, obj.Geometry(iPatch).PlotPointsParam, rot);
                 obj.Geometry(iPatch).PlotPoints = pnts(:, 1);
+                obj.Geometry(iPatch).PlotPointsVector = obj.getGeoPlotPoints(obj.Geometry(iPatch).nurbs, obj.Geometry(iPatch).PlotPointsVectorParam, rot);
+
                 % update interfaces
                 for iInt = 1:numel(obj.PatchInterfaces)
                     if obj.PatchInterfaces(iInt).patch1 == iPatch
@@ -396,6 +407,39 @@ classdef IGA_Region < EQS_System
                     end
                 end
             end
+        end
+
+        function calculatePlotPointsVector(obj, nVectors)
+            arguments
+                obj 
+                nVectors = 300;
+            end
+            modelArea = sum(vertcat(obj.Geometry.Area));
+            for iPatch = 1:obj.NumberPatches
+                L1 = obj.Geometry(iPatch).Lengths{1} + obj.Geometry(iPatch).Lengths{2};
+                L2 = obj.Geometry(iPatch).Lengths{3} + obj.Geometry(iPatch).Lengths{4};
+                num_vectors_i = ceil(obj.Geometry(iPatch).Area/modelArea*nVectors);
+                % Number vectors in x an y according to lengths of sides
+                q1 = ceil((num_vectors_i* L2/L1)^0.5);
+                q2 = ceil((num_vectors_i* L1/L2)^0.5);
+                % Points with also half distance to boundary
+                paramPlotPoints = {linspace(0, 1-1/q1, q1)+0.5/q1, linspace(0, 1-1/q2, q2)+0.5/q2};
+                % Points also directly on boundary
+                %paramPlotPoints = {linspace(0, 1, q1), linspace(0, 1, q2)};
+                obj.Geometry(iPatch).PlotPointsVectorParam = paramPlotPoints;
+                obj.Geometry(iPatch).PlotPointsVector = obj.getGeoPlotPoints(obj.Geometry(iPatch).nurbs, obj.Geometry(iPatch).PlotPointsVectorParam, obj.PlotAngle);
+                obj.Geometry(iPatch).PlotDimensionsVector = size(obj.Geometry(iPatch).PlotPointsVector{1,1});
+            end
+        end
+
+        function calculatePlotValuesVector(obj)
+            progressbar([obj.Name ': Calculating function space at vector plot points: '])
+            for iPatch = 1:obj.NumberPatches
+                % obj.Geometry(iPatch).PlotValuesVector = shp_eval1(obj.Spaces.sp_patch{iPatch}, obj.Geometry(iPatch), obj.Geometry(iPatch).PlotPointsVectorParam, {'value', 'gradient'});
+                [obj.Geometry(iPatch).PlotMeshVector, obj.Geometry(iPatch).PlotSpaceVector] = sp_eval_pnts(obj.Spaces.sp_patch{iPatch}, obj.Geometry(iPatch), obj.Geometry(iPatch).PlotPointsVectorParam); 
+                progressbar(iPatch/obj.NumberPatches);
+            end
+            progressbar('finished');
         end
 
         function setEvaluationPoints(obj, xPhysical)

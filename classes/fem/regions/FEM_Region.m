@@ -100,9 +100,15 @@ classdef FEM_Region < EQS_System
             obj.NodesPlot = obj.Nodes;
         end
 
-        function importFEMM_ans(obj, ansFile)
+        function importFEMM_ans(obj, ansFile, scaling)
+            arguments
+                obj 
+                ansFile 
+                scaling = 1;
+            end
+
             femmdata = read_femmdata(num2str(ansFile));
-            obj.Nodes = femmdata.node(:, 1:2);
+            obj.Nodes = femmdata.node(:, 1:2)*scaling;
             obj.Triangles = femmdata.elem+1;
             regionNumbers = unique(femmdata.elem(:,4));
             obj.NumberRegions = numel(regionNumbers);
@@ -115,8 +121,9 @@ classdef FEM_Region < EQS_System
                 obj.Regions(iRegion).SubRegions = iRegion;
             end
             % calculate all boundaries
-            obj.processLinesFEMM(femmdata.segments, femmdata.points);
-            obj.processArcsFEMM(femmdata.arcsegments, femmdata.points);
+            geometryPoints = femmdata.points*scaling;
+            obj.processLinesFEMM(femmdata.segments, geometryPoints);
+            obj.processArcsFEMM(femmdata.arcsegments, geometryPoints);
 
             obj.generateMeshes(obj.DegreeQuadrature, obj.Length);
             obj.generateSpaces();
@@ -375,7 +382,12 @@ classdef FEM_Region < EQS_System
             text(xmidRegions(1,:), xmidRegions(2,:), string(args.RegionNumbers), "HorizontalAlignment", "center", "VerticalAlignment", "middle", "FontSize", args.FontSize, "Color", args.Color);
         end
 
-        function plotBoundaryNumbers(obj)
+        function plotBoundaryNumbers(obj, args)
+            arguments
+                obj 
+                args.FontSize = 14;
+                args.Color = "black";
+            end
             obj.checkRotationUpdate();
             pos = zeros(numel(obj.Boundaries), 2);
             for iBnd = 1:numel(obj.Boundaries)
@@ -384,7 +396,7 @@ classdef FEM_Region < EQS_System
                 [~, indMinDist] = min(vecnorm(nodePos-meanPos, 2, 2));
                 pos(iBnd, :) = nodePos(indMinDist, 1:2);
             end
-             text(pos(:,1), pos(:,2), string(1:numel(obj.Boundaries)), "HorizontalAlignment", "center", "VerticalAlignment", "middle", "FontSize", 16);
+             text(pos(:,1), pos(:,2), string(1:numel(obj.Boundaries)), "HorizontalAlignment", "center", "VerticalAlignment", "middle", "FontSize", args.FontSize, "Color", args.Color);
         end
 
         function plotBoundaryConditions(obj, t, FigureName, ValueName, args)

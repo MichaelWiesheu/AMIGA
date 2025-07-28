@@ -6,9 +6,9 @@ addpath(genpath("../../"))
 %% Circuit Elements
 f = 50;
 V1 = MNA_VoltageSource(@(t) sin(2*pi*f*t));
-R1 = MNA_Resistor(2);
-R2 = MNA_Resistor(40);
-L1 = MNA_Inductor(100e-3);
+R1 = MNA_Resistor(4);
+R2 = MNA_Resistor(2);
+L1 = MNA_Inductor(10e-3);
 
 %% Circuit Connection
 Circuit = MNA();

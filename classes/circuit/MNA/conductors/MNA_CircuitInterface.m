@@ -62,7 +62,7 @@ classdef MNA_CircuitInterface < handle
             for iPhase = 1:numel(obj.Phases)
                 phaseRegions = obj.Phases(iPhase).Regions;
                 [submesh, subspace, subindices] = obj.ParentMaterial.extractMeshSpace(phaseRegions);
-                Msigma(subindices, subindices) = Msigma(subindices, subindices) + submesh.length*obj.Sigma*int_f_v(subspace, subspace, submesh);
+                Msigma(subindices, subindices) = Msigma(subindices, subindices) + submesh.length*obj.Sigma*int_f_v(subspace, submesh);
             end
         end
         

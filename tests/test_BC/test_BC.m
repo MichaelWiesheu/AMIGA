@@ -14,4 +14,12 @@ catch
     exit(1)
 end
 
+% Robin
+try
+    run('test_robin.m')
+catch
+    disp(['An error has been found in', 'test_robin.m'])
+    exit(1)
+end
+
 exit(0)

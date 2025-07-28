@@ -1,4 +1,4 @@
-classdef  MLA < DAE_System
+classdef  MLA < EQS_System
     properties
         DirectedGraph=digraph();
         UndirectedGraph;
@@ -13,10 +13,13 @@ classdef  MLA < DAE_System
             obj.Elements = struct('Element', {obj.Loops}, 'Indices', {[]}, 'IndicesExt', {[]}, 'IndicesInt', {[]});
         end
 
-        % Extend addElement function of DAE_System for the nodes
+        % Extend addElement function of EQS_System for the nodes
         function addElement(obj, element, nodes, updateLoops)
-            if ~exist("updateLoops", "var")
-                updateLoops = false;
+            arguments
+                obj 
+                element 
+                nodes 
+                updateLoops (1,1) logical = true;
             end
 
             % Set element name
@@ -34,7 +37,7 @@ classdef  MLA < DAE_System
 
             % add new element
             element.addExternalElement(obj.Loops, [])
-            addElement@DAE_System(obj, element);
+            addElement@EQS_System(obj, element);
 
             if updateLoops
                 obj.updateLoops()

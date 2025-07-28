@@ -11,14 +11,14 @@ function [srf, regions, boundaries, params, magnetization] = GEO_IPMrotor_V_2 (p
         params.RRI = 26.5e-3;           % Rotor Radius Inner
         params.RAG = 78.9e-3;           % Radius Air Gap
     
-        params.DMAG = 70.9e-3;          % Distance Magnet Positioning 
+        params.DMAG = 70.5e-3;          % Distance Magnet Positioning 
         params.LSLIT1 = 1.9e-3;         % Air Slit Positioning
         params.LSLIT2 = 6e-3;           % Air Slit Positioning
         params.DSLIT1 = 3.5e-3;         % Air Slit Positioning
         params.DSLIT2 = 0.1e-3;         % Air Slit Positioning
         params.MA = 160;                % Magnet opening Angle
         params.MH = 4.0e-3;             % Magnet Height
-        params.MW = 22.0e-3;            % Magnet Width
+        params.MW = 21.0e-3;            % Magnet Width
         params.RA1 = 190;               % Air Slit Angle 1
         params.RA2 = 210.0;             % Air Slit Angle 2
         params.RS = 1.4e-3;             % Rotor Iron Slit thickness
@@ -155,10 +155,10 @@ function [srf, regions, boundaries, params, magnetization] = GEO_IPMrotor_V_2 (p
     if (params.preview)
         preview_nurbs(srf, regions);
 
-        for i = 1:numel(point)
-            scatter(point{i}(1), point{i}(2), "black", "filled");
-            text(point{i}(1)+1e-4, point{i}(2), string(i))
-        end
+        % for i = 1:numel(point)
+        %     scatter(point{i}(1), point{i}(2), "black", "filled");
+        %     text(point{i}(1)+1e-4, point{i}(2), string(i))
+        % end
         view(2)
         axis equal
     end

@@ -1,4 +1,4 @@
-classdef MLA_Inductor < DAE_Element
+classdef MLA_Inductor < EQS_Element
     properties
         B;
         Inductance;

@@ -1,4 +1,4 @@
-classdef MAT_Isovac_800_50A < MAT_Magnetic & MAT_Thermal
+classdef MAT_Isovac_800_50A < MAT_Magnetic
 
     methods (Access = public)
         function obj = MAT_Isovac_800_50A(region, number, args)
@@ -11,7 +11,6 @@ classdef MAT_Isovac_800_50A < MAT_Magnetic & MAT_Thermal
             obj.MuRel = 2000;
             obj.Sigma = (28.2*1e-8)^-1;
             obj.Rho = 7800;
-            obj.Kappa = 42;
             obj.PlotColor = [0.6, 0.6, 0.6];
             obj.IsLinearMAG = false;
             % Values for 50Hz https://www.voestalpine.com/division_stahl/content/download/32775/347255/file/DB_isovac_800-50A_E_131015.pdf

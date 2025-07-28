@@ -1,4 +1,4 @@
-classdef MAT_IronAnalytic1 < MAT_Magnetic & MAT_Thermal
+classdef MAT_IronAnalytic1 < MAT_Magnetic
     properties
         J0 = 1.5;
         Bclip = 10;

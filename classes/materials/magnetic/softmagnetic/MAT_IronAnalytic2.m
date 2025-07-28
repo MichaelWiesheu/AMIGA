@@ -1,4 +1,4 @@
-classdef MAT_IronAnalytic2 < MAT_Magnetic & MAT_Thermal
+classdef MAT_IronAnalytic2 < MAT_Magnetic
     properties
         Hs = 100;
         Bs = 2;

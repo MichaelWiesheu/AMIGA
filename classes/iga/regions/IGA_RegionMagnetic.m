@@ -79,8 +79,6 @@ classdef IGA_RegionMagnetic < IGA_Region
                 % evaluation always at unrotated geometry
                 pnts = obj.getGeoPlotPoints(obj.Geometry(patch).nurbs, obj.Geometry(patch).PlotPointsParam, 0);
                 xEval = reshape(pnts{1,1}, [], 1); yEval = reshape(pnts{2,1}, [], 1);
-                % xEval = reshape(obj.Geometry(patch).PlotMeshScalar.geo_map(1,1,:), [], 1);
-                % yEval = reshape(obj.Geometry(patch).PlotMeshScalar.geo_map(2,1,:), [], 1);
                 % choose correct value
                 switch value
                     case "MagneticFluxDensity"
@@ -298,79 +296,18 @@ classdef IGA_RegionMagnetic < IGA_Region
                 Scaling=args.Scaling, Color=args.Color, LineWidth=args.LineWidth);
         end
 
-        function calculatePlotPoints(obj, nsubs, patches)
-            if ~exist("nsubs", "var")
-                nsubs = obj.PlotResolution;
-            end
-            if ~exist("patches", "var")
-                patches = 1:obj.NumberPatches;
-            end
-            calculatePlotPoints@IGA_Region(obj, nsubs, patches);
-            obj.calculatePlotPointsVector();
-        end
-
-        function calculatePlotPointsVector(obj, nVectors)
-            arguments
-                obj 
-                nVectors = 300;
-            end
-            modelArea = sum(vertcat(obj.Geometry.Area));
-            for iPatch = 1:obj.NumberPatches
-                L1 = obj.Geometry(iPatch).Lengths{1} + obj.Geometry(iPatch).Lengths{2};
-                L2 = obj.Geometry(iPatch).Lengths{3} + obj.Geometry(iPatch).Lengths{4};
-                num_vectors_i = ceil(obj.Geometry(iPatch).Area/modelArea*nVectors);
-                % Number vectors in x an y according to lengths of sides
-                q1 = ceil((num_vectors_i* L2/L1)^0.5);
-                q2 = ceil((num_vectors_i* L1/L2)^0.5);
-                % Points with also half distance to boundary
-                paramPlotPoints = {linspace(0, 1-1/q1, q1)+0.5/q1, linspace(0, 1-1/q2, q2)+0.5/q2};
-                % Points also directly on boundary
-                %paramPlotPoints = {linspace(0, 1, q1), linspace(0, 1, q2)};
-                obj.Geometry(iPatch).PlotPointsVectorParam = paramPlotPoints;
-                obj.Geometry(iPatch).PlotPointsVector = obj.getGeoPlotPoints(obj.Geometry(iPatch).nurbs, obj.Geometry(iPatch).PlotPointsVectorParam, obj.PlotAngle);
-                obj.Geometry(iPatch).PlotDimensionsVector = size(obj.Geometry(iPatch).PlotPointsVector{1,1});
-            end
-        end
-
-        function calculatePlotValuesVector(obj)
-            progressbar([obj.Name ': Calculating function space at vector plot points: '])
-            for iPatch = 1:obj.NumberPatches
-                % obj.Geometry(iPatch).PlotValuesVector = shp_eval1(obj.Spaces.sp_patch{iPatch}, obj.Geometry(iPatch), obj.Geometry(iPatch).PlotPointsVectorParam, {'value', 'gradient'});
-                [obj.Geometry(iPatch).PlotMeshVector, obj.Geometry(iPatch).PlotSpaceVector] = sp_eval_pnts(obj.Spaces.sp_patch{iPatch}, obj.Geometry(iPatch), obj.Geometry(iPatch).PlotPointsVectorParam); 
-                progressbar(iPatch/obj.NumberPatches);
-            end
-            progressbar('finished');
-        end
-
-        function updatePlotPoints(obj, rot)
-            % update geometric plot points
-            updatePlotPoints@IGA_Region(obj, rot)
-            % also update plot points for magnetic flux arrows
-            for iPatch = 1:obj.NumberPatches
-                obj.Geometry(iPatch).PlotPointsVector = obj.getGeoPlotPoints(obj.Geometry(iPatch).nurbs, obj.Geometry(iPatch).PlotPointsVectorParam, rot);
-            end
-        end
-
         function postprocess(obj, ts, ys, ysprime)
             obj.Solution.Time = ts;
             obj.Solution.Values = ys;
             obj.Solution.ValuesDer = ysprime;
             % point evaluations
             if ~isempty(obj.EvaluationShapeValues)
-                obj.EvaluationValues = squeeze(sum((sum(double(obj.EvaluationShapeValues{2}).*permute(ys, [4,3,1,2]), 3)).^2, 2).^0.5);
+                obj.Solution.EvaluationBmag = squeeze(sum((sum(double(obj.EvaluationShapeValues{2}).*permute(ys, [4,3,1,2]), 3)).^2, 2).^0.5);
                 obj.Solution.EvaluationAz = obj.EvaluationShapeValues{1}*ys;
             end
         end
 
         %%%%%%%%%%%% PLOTTING
-
-        function checkPlotValues(obj)
-            if obj.PlotValuesNeedUpdate
-                obj.calculatePlotValues();
-                obj.calculatePlotValuesVector();
-            end
-            obj.PlotValuesNeedUpdate = false;
-        end
 
         function plotMagneticFluxDensity(obj, t, args)
             arguments

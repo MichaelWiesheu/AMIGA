@@ -42,7 +42,6 @@ RotorCircuit.addElement(MNA_Resistor(Rring), [33, 35]);
 RotorCircuit.addElement(MNA_Inductor(Lring), [35, 1]);
 RotorCircuit.addElement(MNA_Resistor(Radd),  [32, 33]);
 
-BarPatches = [4:8,11,14,17];
 for iBar = 1:7
     phases.Regions = iBar+2;
     phases.Direction = 1;
@@ -156,15 +155,14 @@ MotorSim.addElement(Stator);
 MotorSim.addElement(Coupling);
 
 %%
-% RotorField.plotGeometry();
-% StatorField.FigureGeometry = RotorField.FigureGeometry;
-% StatorField.plotGeometry();
-% PhaseU.plotWindingCurrent();
-% PhaseV.plotWindingCurrent();
-% PhaseW.plotWindingCurrent();
-% for iBar = 1:7
-%     Bar(iBar).plotWindingCurrent();
-% end
+RotorField.plotGeometry();
+StatorField.plotGeometry();
+PhaseU.plotWindingCurrent();
+PhaseV.plotWindingCurrent();
+PhaseW.plotWindingCurrent();
+for iBar = 1:7
+    Bar(iBar).plotWindingCurrent();
+end
 
 %% Transient Simulation of Motor Startup (takes some time)
 tSpan = [0, 0.25];

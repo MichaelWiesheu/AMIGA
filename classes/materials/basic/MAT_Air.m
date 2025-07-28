@@ -1,4 +1,4 @@
-classdef MAT_Air < MAT_Magnetic_OPT & MAT_Thermal & MAT_Mechanical
+classdef MAT_Air < MAT_Magnetic_OPT
 
     methods (Access = public)
         function obj = MAT_Air(region, number)
@@ -7,12 +7,7 @@ classdef MAT_Air < MAT_Magnetic_OPT & MAT_Thermal & MAT_Mechanical
             obj.MuRel = 1;
             obj.Sigma = 0;
             obj.Rho = 1.2047;
-            obj.Cp = 1006.1;
-            obj.Kappa = 0.025596;
             obj.PlotColor = "#009CDA";
-
-            obj.Nu = 0.3;
-            obj.E = 1e5;
             obj.CostPerKG = 0;
         end
     end

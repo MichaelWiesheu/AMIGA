@@ -13,6 +13,16 @@ stages:
   - test
   - deploy
           
+
+Test-Circuits:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests/test_circuit"
+    - matlab -nodesktop -wait -r test_circuits.m
+  tags:
+    - linux
+    
 IGA-Examples-Circuit:
   stage: test
   script:
@@ -28,6 +38,15 @@ IGA-Examples-PMSM:
     - module load matlab
     - cd "./tests"
     - matlab -nodesktop -wait -r test_examples_pmsm
+  tags:
+    - linux
+    
+IGA-Examples-Magnet:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests"
+    - matlab -nodesktop -wait -r test_examples_magnet
   tags:
     - linux
 

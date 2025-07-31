@@ -59,6 +59,15 @@ IGA-Examples-PMSM:
   tags:
     - linux
     
+IGA-Examples-IM:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests"
+    - matlab -nodesktop -wait -r test_examples_im
+  tags:
+    - linux
+    
 IGA-Examples-Magnet:
   stage: test
   script:

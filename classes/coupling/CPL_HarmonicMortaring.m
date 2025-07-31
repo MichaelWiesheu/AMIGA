@@ -53,7 +53,6 @@ classdef CPL_HarmonicMortaring < EQS_Element
             else
                 warning('CPL_HarmonicMortaring: You are coupling the same element to itself! This will results in wrong plots for rotated geometries!');
             end
-            % TBD check which region is outside and adjust sign accordingly
         end
 
         function setHarmonics(obj, sinValues, cosValues)

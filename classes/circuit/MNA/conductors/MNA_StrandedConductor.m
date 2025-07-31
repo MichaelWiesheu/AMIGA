@@ -142,19 +142,19 @@ classdef MNA_StrandedConductor < EQS_Element & MNA_CircuitInterface
             figure()
             sgtitle(obj.Name)
             subplot(3,1,1)
-            plot(obj.Solution.Time, obj.Solution.Voltage)
+            plot(obj.Solution.Time, obj.Solution.Voltage, "Color", TUDa_getColor("1b"), LineWidth=1.5)
             ylabel("Voltage (V)")
             xlabel("Time (s)")
             title("Voltage")
             grid on
             subplot(3,1,2)
-            plot(obj.Solution.Time, obj.Solution.Current);
+            plot(obj.Solution.Time, obj.Solution.Current, "Color", TUDa_getColor("1b"), LineWidth=1.5);
             ylabel("Current (A)")
             xlabel("Time (s)")
             title("Current")
             grid on
             subplot(3,1,3)
-            plot(obj.Solution.Time, obj.Solution.Flux);
+            plot(obj.Solution.Time, obj.Solution.Flux, "Color", TUDa_getColor("1b"), LineWidth=1.5)
             ylabel("Magnetic Flux (Wb)")
             xlabel("Time (s)")
             title("Flux")

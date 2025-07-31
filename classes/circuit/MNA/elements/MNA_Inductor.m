@@ -54,16 +54,16 @@ classdef MNA_Inductor < EQS_Element
             title("Voltage")
             grid on
             subplot(3,1,2)
-            plot(obj.Solution.Time, obj.Solution.Flux, "Color", TUDa_getColor("1b"), LineWidth=1.5);
-            ylabel("Flux (Wb)")
-            xlabel("Time (s)")
-            title("Flux")
-            grid on
-            subplot(3,1,3)
             plot(obj.Solution.Time, obj.Solution.Current, "Color", TUDa_getColor("1b"), LineWidth=1.5);
             ylabel("Current (A)")
             xlabel("Time (s)")
             title("Current")
+            grid on
+            subplot(3,1,3)
+            plot(obj.Solution.Time, obj.Solution.Flux, "Color", TUDa_getColor("1b"), LineWidth=1.5);
+            ylabel("Flux (Wb)")
+            xlabel("Time (s)")
+            title("Flux")
             grid on
         end
     end

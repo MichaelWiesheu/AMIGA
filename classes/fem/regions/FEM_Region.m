@@ -348,12 +348,14 @@ classdef FEM_Region < EQS_System
             
             regionNodeNumbers = unique(obj.Geometry(regionNumber).Triangles);
             regionNodes = obj.Nodes(regionNodeNumbers, :);
-            xMean = mean(regionNodes);
+            regionMesh = MESH_2D(obj.MeshesEval(regionNumber));
+            Area = sum(regionMesh.jacdet.*regionMesh.quad_weights, "all");
+            xMean = 1/Area*sum(regionMesh.geo_map.*permute(regionMesh.jacdet, [3,1,2]).*permute(regionMesh.quad_weights, [3,1,2]), [2,3]);
             if snapNearest
                 [~, indMinDist] = min(vecnorm(obj.Nodes(regionNodeNumbers,:)-xMean, 2, 2));
                 xCenter = regionNodes(indMinDist, 1:2);
             else
-                xCenter = xMean;
+                xCenter = xMean';
             end
             xCenter = xCenter*[cos(obj.RotationAngle), sin(obj.RotationAngle); -sin(obj.RotationAngle), cos(obj.RotationAngle)];
         end

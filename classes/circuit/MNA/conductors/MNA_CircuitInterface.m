@@ -74,10 +74,11 @@ classdef MNA_CircuitInterface < handle
                 args.PlotAlpha = 1;
                 args.LineWidth = 3;
                 args.ShrinkScale = 3;
+                args.SnapNearest (1,1) logical = false;
             end
             
             for iPhase = 1:numel(obj.Phases)
-                Xmean = obj.ParentRegion.getRegionCenter(horzcat(obj.Phases(iPhase).Regions));
+                Xmean = obj.ParentRegion.getRegionCenter(horzcat(obj.Phases(iPhase).Regions), args.SnapNearest);
                 if args.RadialPlot
                     angle = atan2(Xmean(2), Xmean(1));
                 else

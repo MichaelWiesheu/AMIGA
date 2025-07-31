@@ -75,7 +75,7 @@ CoupledSim.addElement(CoilRight);
 CoupledSim.addElement(CoilLeft);
 
 %%
-TrafoSim.plotGeometry();
+TrafoSim.plotGeometry("EdgeColor", [0.3,0.3,0.3]);
 CoilLeft.plotWindingCurrent("RadialPlot", false);
 CoilRight.plotWindingCurrent("RadialPlot", false);
 

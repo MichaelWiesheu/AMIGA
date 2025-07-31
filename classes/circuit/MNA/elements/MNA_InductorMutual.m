@@ -1,3 +1,8 @@
+% n1 n3 n5 ...
+% |  |  |
+% |  |  |
+% |  |  |
+% n2 n4 n6 ...
 classdef MNA_InductorMutual < EQS_Element
     properties
         L;
@@ -57,22 +62,22 @@ classdef MNA_InductorMutual < EQS_Element
             sgt = sgtitle(obj.Name);
             sgt.Interpreter = "none";
             subplot(3,1,1)
-            plot(obj.Solution.Time, obj.Solution.Voltage)
+            plot(obj.Solution.Time, obj.Solution.Voltage, LineWidth=1.5)
             ylabel("Voltage (V)")
             xlabel("Time (s)")
             title("Voltage")
             grid on
             subplot(3,1,2)
-            plot(obj.Solution.Time, obj.Solution.Flux);
-            ylabel("Flux (Wb)")
-            xlabel("Time (s)")
-            title("Flux")
-            grid on
-            subplot(3,1,3)
-            plot(obj.Solution.Time, obj.Solution.Current);
+            plot(obj.Solution.Time, obj.Solution.Current, LineWidth=1.5);
             ylabel("Current (A)")
             xlabel("Time (s)")
             title("Current")
+            grid on
+            subplot(3,1,3)
+            plot(obj.Solution.Time, obj.Solution.Flux, LineWidth=1.5);
+            ylabel("Flux (Wb)")
+            xlabel("Time (s)")
+            title("Flux")
             grid on
         end
     end

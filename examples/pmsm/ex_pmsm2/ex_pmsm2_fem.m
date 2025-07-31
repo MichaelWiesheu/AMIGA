@@ -66,13 +66,7 @@ PhaseW = EXC_Current(StatorWindings, phaseDefW, @(theta) I0*sin(pp*theta + 2/3*p
 
 %% Coupling
 Coupling = CPL_HarmonicMortaring(Rotor, 2, Stator, 2, "tolerance", 1e-8);
-
-nharm = 26;
-mult = 4;
-
-SinValues = mult/2:mult:mult*nharm;
-CosValues = mult/2:mult:mult*nharm;
-Coupling.setHarmonics(SinValues, CosValues);
+Coupling.setHarmonics("automatic", "SymmetryType", "antiperiodic", "DofRatio", 0.4);
 
 %% Matrix System
 Motor = PMSM_MotorClass(Rotor, Stator, Coupling);

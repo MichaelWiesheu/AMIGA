@@ -352,7 +352,7 @@ classdef FEM_Region < EQS_System
             Area = sum(regionMesh.jacdet.*regionMesh.quad_weights, "all");
             xMean = 1/Area*sum(regionMesh.geo_map.*permute(regionMesh.jacdet, [3,1,2]).*permute(regionMesh.quad_weights, [3,1,2]), [2,3]);
             if snapNearest
-                [~, indMinDist] = min(vecnorm(obj.Nodes(regionNodeNumbers,:)-xMean, 2, 2));
+                [~, indMinDist] = min(vecnorm(obj.Nodes(regionNodeNumbers,:)-xMean', 2, 2));
                 xCenter = regionNodes(indMinDist, 1:2);
             else
                 xCenter = xMean';

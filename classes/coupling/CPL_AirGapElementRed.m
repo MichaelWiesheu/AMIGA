@@ -2,15 +2,25 @@
 % eliminated, which makes it symmetric.
 
 classdef CPL_AirGapElementRed < CPL_AirGapElement
-    properties (Access = public)
+    properties
         KFinv;
         NumberInt;  % replaces NumberDOF, as they are removed
     end
 
-    methods (Access = public)
-
-        function setHarmonics(obj, sinValues, cosValues)
-            setHarmonics@CPL_AirGapElement(obj, sinValues, cosValues);
+    methods
+        function setHarmonics(obj, type, args)
+            arguments
+                obj 
+                type {mustBeMember(type, ["automatic", "manual"])};
+                args.SinValues = [];
+                args.CosValues = [];
+                args.SymmetryType {mustBeMember(args.SymmetryType, ["periodic", "antiperiodic", "none"])} = "none";
+                args.Symmetry = [];
+                args.IncludeOffset (1,1) logical = false;
+                args.DofRatio = 0.6;
+            end
+            cellargs = namedargs2cell(args);
+            setHarmonics@CPL_AirGapElement(obj, type, cellargs{:});
             obj.NumberInt = obj.NumberDOF;
             obj.NumberDOF = 0;
             obj.KFinv = inv(obj.KF);

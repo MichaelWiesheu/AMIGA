@@ -145,8 +145,7 @@ nharm = 14;
 poles = 4;
 SinValues =  poles/2:poles:poles*nharm;
 CosValues = poles/2:poles:poles*nharm;
-
-Coupling.setHarmonics(SinValues, CosValues);
+Coupling.setHarmonics("manual", "SinValues", SinValues,"CosValues", CosValues);
 
 %% Full Simulation
 MotorSim = EQS_System();

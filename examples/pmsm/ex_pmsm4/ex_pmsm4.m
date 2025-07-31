@@ -73,11 +73,13 @@ PhaseW = EXC_CurrentSine(StatorWindings, phaseDefW, I0, omegaSyn, 2/3*pi, phase0
 
 %% Coupling
 Coupling = CPL_HarmonicMortaring(Rotor, 1, Stator, 2);
-nharm = 100;
-mult = 2;
-CosValues = 1:mult:nharm;
-SinValues = 1:mult:nharm;
-Coupling.setHarmonics(SinValues, CosValues);
+Coupling.setHarmonics("automatic", "SymmetryType", "antiperiodic");
+% nharm = 100;
+% mult = 2;
+% CosValues = 1:mult:nharm;
+% SinValues = 1:mult:nharm;
+% Coupling.setHarmonics("manual", "CosValues", CosValues, "SinValues", SinValues);
+
 Coupling.RotationFunction = @(t_) omegaMech*t_;
 
 %%
@@ -113,7 +115,6 @@ for iAngle = 1:numel(angles)
     Motor.setRotationAngle(angle, "deg");
     y0 = Motor.solveStatic(time(iAngle), y0, false);
     Torques(iAngle) = Coupling.Solution.Torque;
-    % TorquesInt(iAngle) = Coupling.calcTorqueBrBtRt();
     Sol(:,iAngle) = Motor.Solution.Values;
     progressbar(iAngle/numel(angles))
 end

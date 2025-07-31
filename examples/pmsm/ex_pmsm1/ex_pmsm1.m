@@ -80,12 +80,8 @@ PhaseV = EXC_CurrentSine(StatorWindings, phaseDefV, I0, omega,-2/3*pi, phase0, "
 PhaseW = EXC_CurrentSine(StatorWindings, phaseDefW, I0, omega, 2/3*pi, phase0, "NumberWindings", NumberWindings, "PlotColor", TUDa_getColor("1c"));
 
 %% Coupling: Air Gap Element
-Coupling = CPL_AirGapElementRed(Rotor, 2, Stator, 2);
-nharm = 35;
-mult = 6;
-CosValues = 3:mult:mult*nharm;
-SinValues = 3:mult:mult*nharm;
-Coupling.setHarmonics(SinValues, CosValues);
+Coupling = CPL_AirGapElement(Rotor, 2, Stator, 2);
+Coupling.setHarmonics("automatic", "Symmetry", 6, "SymmetryType", "antiperiodic", "DofRatio", 0.8);
 
 %% Coupled System
 Motor = PMSM_MotorClass(Rotor, Stator, Coupling);

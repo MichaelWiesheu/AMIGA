@@ -10,6 +10,7 @@ classdef FEM_CouplingInterface < handle
         ArcLength;                      % Interface Length
         Spaces, SpacesEval;             % 1D boundary spaces
         MeshesEval;                     % 1D boundary meshes
+        NumberBoundaryDOFs;             % Number of FEM dofs that are coupled
 
         CouplingMatrixFull;             % Unrotated Matrix of all sin/cos/sin/cos... harmonics
         CouplingMatrixInit;             % Unrotated Matrix of used sin/cos harmonics
@@ -27,6 +28,7 @@ classdef FEM_CouplingInterface < handle
         function obj = FEM_CouplingInterface(region, boundaryNr)
             obj.Region = region;
             obj.Boundaries = obj.Region.Boundaries(boundaryNr);
+            obj.NumberBoundaryDOFs = numel(region.getBoundaryDOFs(boundaryNr));
             obj.generateSpacesAndMeshes();
         end
 

@@ -22,8 +22,6 @@ Rotor.resetBoundaryConditions()
 IGA_BCfloating(Rotor, 2);
 IGA_BCperiodic(Rotor, 3, 4);
 
-Rotor.plotGeometry();
-
 %% Stator
 [srfStator, regionsStator, boundariesStator, paramsStator] = GEO_CONstator_1(preview=false, LumpWindings=false);
 % Discretization
@@ -39,8 +37,6 @@ StatorWindings = MAT_Copper(Stator, 3:8);
 Stator.resetBoundaryConditions()
 IGA_BCdirichlet(Stator, 1);
 IGA_BCperiodic(Stator, 3, 4);
-
-Stator.plotGeometry();
 
 %% Circuit connection
 phase0 = -20;
@@ -70,11 +66,7 @@ PhaseW = MNA_StrandedConductor(StatorWindings, phaseDefW, CircuitSt, [3,0], "Num
 
 %% Coupling
 Coupling = CPL_HarmonicMortaring(Rotor, 1, Stator, 2);
-nharm = 80;
-mult = 2;
-CosValues = 0:mult:mult*nharm/2;
-SinValues = 2:mult:mult*nharm/2;
-Coupling.setHarmonics(SinValues, CosValues);
+Coupling.setHarmonics("automatic", "SymmetryType", "periodic", "IncludeOffset", true);
 
 %%
 Motor = PMSM_MotorClass(Rotor, Stator, Coupling);
@@ -82,6 +74,12 @@ Motor.addElement(CircuitSt);
 Motor.addElement(PhaseU);
 Motor.addElement(PhaseV);
 Motor.addElement(PhaseW);
+
+%%
+Motor.plotGeometry();
+PhaseU.plotWindingCurrent();
+PhaseV.plotWindingCurrent();
+PhaseW.plotWindingCurrent();
 
 %%
 Motor.setRotationAngle(0, "deg");

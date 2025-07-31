@@ -23,6 +23,24 @@ Test-Circuits:
   tags:
     - linux
     
+Test-HarmonicMortaring:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests/test_HarmonicMortaring"
+    - matlab -nodesktop -wait -r test_HarmonicMortaring.m
+  tags:
+    - linux
+    
+Test-AirGapElement:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests/test_AirGapElement"
+    - matlab -nodesktop -wait -r test_AirGap.m
+  tags:
+    - linux
+    
 IGA-Examples-Circuit:
   stage: test
   script:

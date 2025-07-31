@@ -55,7 +55,46 @@ classdef CPL_HarmonicMortaring < EQS_Element
             end
         end
 
-        function setHarmonics(obj, sinValues, cosValues)
+        function setHarmonics(obj, type, args)
+            arguments
+                obj 
+                type {mustBeMember(type, ["automatic", "manual"])};
+                args.SinValues = [];
+                args.CosValues = [];
+                args.SymmetryType {mustBeMember(args.SymmetryType, ["periodic", "antiperiodic", "none"])} = "none";
+                args.Symmetry = [];
+                args.IncludeOffset (1,1) logical = false;
+                args.DofRatio = 0.6;
+            end
+            if type == "manual"
+                sinValues = args.SinValues;
+                cosValues = args.CosValues;
+            elseif type == "automatic"
+                if isempty(args.Symmetry)
+                    args.Symmetry = round(2*pi*obj.CouplingInterface1.Radius/obj.CouplingInterface1.ArcLength);
+                end
+                maxDofs = args.DofRatio*min(obj.CouplingInterface1.NumberBoundaryDOFs, obj.CouplingInterface2.NumberBoundaryDOFs);
+                nharm = maxDofs/2;
+                if args.SymmetryType == "periodic"
+                    harmonics = args.Symmetry:args.Symmetry:args.Symmetry*nharm;
+                elseif args.SymmetryType == "antiperiodic"
+                    harmonics = args.Symmetry/2:args.Symmetry:args.Symmetry*nharm;
+                else
+                    harmonics = 1:nharm;
+                end
+                sinValues = harmonics;
+                if args.IncludeOffset
+                    if args.SymmetryType == "antiperiodic"
+                        warning("CPL_HarmonicMortaring: You specified an antiperiodic condition AND to include a possible offset at the interface. For antiperiodc conditions, this offset will always be zeros.")
+                    end
+                    cosValues = [0, harmonics];
+                else
+                    if args.SymmetryType == "periodic"
+                        warning("CPL_HarmonicMortaring: You specified a periodic condition AND not to include a possible offset at the interface. The values at the interface will be zero in average, which might not be intended for periodic problems.")
+                    end
+                    cosValues = harmonics;
+                end
+            end
             obj.CouplingInterface1.setHarmonics(sinValues, cosValues);
             obj.CouplingInterface2.setHarmonics(sinValues, cosValues);
             obj.NumberDOF = numel(obj.CouplingInterface1.HarmonicsSin) + numel(obj.CouplingInterface1.HarmonicsCos);

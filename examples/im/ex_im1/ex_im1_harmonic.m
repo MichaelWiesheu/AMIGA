@@ -138,12 +138,7 @@ Stator.addElement(PhaseW);
 
 %% Rotor-Stator Coupling
 Coupling = CPL_HarmonicMortaring(RotorField, 2, StatorField, 2);
-nharm = 28;
-poles = 4;
-SinValues =  poles/2:poles:poles*nharm;
-CosValues = poles/2:poles:poles*nharm;
-
-Coupling.setHarmonics(SinValues, CosValues);
+Coupling.setHarmonics("automatic", "SymmetryType", "antiperiodic");
 
 %% Full Simulation
 MotorSim = EQS_System();

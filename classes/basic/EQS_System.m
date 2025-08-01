@@ -621,45 +621,91 @@ classdef  EQS_System < EQS_Element
 
         function [Mnonlin, Mlin] = MassMatrix(obj, t, y)
             if nargout == 1
-                Mnonlin = sparse(obj.NumberDOF, obj.NumberDOF);
+                % Mnonlin = sparse(obj.NumberDOF, obj.NumberDOF);
+                rows = cell(numel(obj.Elements), 1);
+                cols = cell(numel(obj.Elements), 1);
+                vals = cell(numel(obj.Elements), 1);
                 for iEl = 1:numel(obj.Elements)
                     ind_iel = obj.Elements(iEl).Indices;
                     y_iel = y(ind_iel);
                     Mnonlin_iel = obj.Elements(iEl).Element.MassMatrix(t, y_iel);
-                    Mnonlin(ind_iel, ind_iel) = Mnonlin(ind_iel, ind_iel) + Mnonlin_iel;
+                    % Mnonlin(ind_iel, ind_iel) = Mnonlin(ind_iel, ind_iel) + Mnonlin_iel;
+                    [r, c, v] = find(Mnonlin_iel);
+                    rows{iEl} = reshape(ind_iel(r), [], 1);
+                    cols{iEl} = reshape(ind_iel(c), [], 1);
+                    vals{iEl} = reshape(v, [], 1);
                 end
+                Mnonlin = sparse(cell2mat(rows), cell2mat(cols), cell2mat(vals), obj.NumberDOF, obj.NumberDOF);
             else
-                Mnonlin = sparse(obj.NumberDOF, obj.NumberDOF);
-                Mlin = sparse(obj.NumberDOF, obj.NumberDOF);
+                % Mnonlin = sparse(obj.NumberDOF, obj.NumberDOF);
+                % Mlin = sparse(obj.NumberDOF, obj.NumberDOF);
+                rowsLin = cell(numel(obj.Elements), 1);
+                colsLin = cell(numel(obj.Elements), 1);
+                valsLin = cell(numel(obj.Elements), 1);
+                rowsNonlin = cell(numel(obj.Elements), 1);
+                colsNonlin = cell(numel(obj.Elements), 1);
+                valsNonlin = cell(numel(obj.Elements), 1);
                 for iEl = 1:numel(obj.Elements)
                     ind_iel = obj.Elements(iEl).Indices;
                     y_iel = y(ind_iel);
                     [Mnonlin_iel, Mlin_iel] = obj.Elements(iEl).Element.MassMatrix(t, y_iel);
-                    Mnonlin(ind_iel, ind_iel) = Mnonlin(ind_iel, ind_iel) + Mnonlin_iel;
-                    Mlin(ind_iel, ind_iel) = Mlin(ind_iel, ind_iel) + Mlin_iel;
+                    % Mnonlin(ind_iel, ind_iel) = Mnonlin(ind_iel, ind_iel) + Mnonlin_iel;
+                    % Mlin(ind_iel, ind_iel) = Mlin(ind_iel, ind_iel) + Mlin_iel;
+                    [rNL, cNL, vNL] = find(Mnonlin_iel);
+                    rowsNonlin{iEl} = reshape(ind_iel(rNL), [], 1);
+                    colsNonlin{iEl} = reshape(ind_iel(cNL), [], 1);
+                    valsNonlin{iEl} = reshape(vNL, [], 1);
+                    [rL, cL, vL] = find(Mlin_iel);
+                    rowsLin{iEl} = reshape(ind_iel(rL), [], 1);
+                    colsLin{iEl} = reshape(ind_iel(cL), [], 1);
+                    valsLin{iEl} = reshape(vL, [], 1);
                 end
+                Mlin = sparse(cell2mat(rowsLin), cell2mat(colsLin), cell2mat(valsLin), obj.NumberDOF, obj.NumberDOF);
+                Mnonlin = sparse(cell2mat(rowsNonlin), cell2mat(colsNonlin), cell2mat(valsNonlin), obj.NumberDOF, obj.NumberDOF);
             end
         end
 
         function [Knonlin, Klin] = StiffnessMatrix(obj, t, y)
             if nargout == 1
-                Knonlin = sparse(obj.NumberDOF, obj.NumberDOF);
+                % Knonlin = sparse(obj.NumberDOF, obj.NumberDOF);
+                rows = cell(numel(obj.Elements), 1);
+                cols = cell(numel(obj.Elements), 1);
+                vals = cell(numel(obj.Elements), 1);
                 for iEl = 1:numel(obj.Elements)
                     ind_iel = obj.Elements(iEl).Indices;
                     y_iel = y(ind_iel);
-                    K_iel = obj.Elements(iEl).Element.StiffnessMatrix(t, y_iel);
-                    Knonlin(ind_iel, ind_iel) = Knonlin(ind_iel, ind_iel) + K_iel;
+                    Knonlin_iel = obj.Elements(iEl).Element.StiffnessMatrix(t, y_iel);
+                    % Knonlin(ind_iel, ind_iel) = Knonlin(ind_iel, ind_iel) + Knonlin_iel;
+                    [r, c, v] = find(Knonlin_iel);
+                    rows{iEl} = reshape(ind_iel(r), [], 1);
+                    cols{iEl} = reshape(ind_iel(c), [], 1);
+                    vals{iEl} = reshape(v, [], 1);
                 end
+                Knonlin = sparse(cell2mat(rows), cell2mat(cols), cell2mat(vals), obj.NumberDOF, obj.NumberDOF);
             else
-                Knonlin = sparse(obj.NumberDOF, obj.NumberDOF);
-                Klin = sparse(obj.NumberDOF, obj.NumberDOF);
+                rowsLin = cell(numel(obj.Elements), 1);
+                colsLin = cell(numel(obj.Elements), 1);
+                valsLin = cell(numel(obj.Elements), 1);
+                rowsNonlin = cell(numel(obj.Elements), 1);
+                colsNonlin = cell(numel(obj.Elements), 1);
+                valsNonlin = cell(numel(obj.Elements), 1);
                 for iEl = 1:numel(obj.Elements)
                     ind_iel = obj.Elements(iEl).Indices;
                     y_iel = y(ind_iel);
                     [Knonlin_iel, Klin_iel] = obj.Elements(iEl).Element.StiffnessMatrix(t, y_iel);
-                    Knonlin(ind_iel, ind_iel) = Knonlin(ind_iel, ind_iel) + Knonlin_iel;
-                    Klin(ind_iel, ind_iel) = Klin(ind_iel, ind_iel) + Klin_iel;
+                    % Knonlin(ind_iel, ind_iel) = Knonlin(ind_iel, ind_iel) + Knonlin_iel;
+                    % Klin(ind_iel, ind_iel) = Klin(ind_iel, ind_iel) + Klin_iel;
+                    [rNL, cNL, vNL] = find(Knonlin_iel);
+                    rowsNonlin{iEl} = reshape(ind_iel(rNL), [], 1);
+                    colsNonlin{iEl} = reshape(ind_iel(cNL), [], 1);
+                    valsNonlin{iEl} = reshape(vNL, [], 1);
+                    [rL, cL, vL] = find(Klin_iel);
+                    rowsLin{iEl} = reshape(ind_iel(rL), [], 1);
+                    colsLin{iEl} = reshape(ind_iel(cL), [], 1);
+                    valsLin{iEl} = reshape(vL, [], 1);
                 end
+                Klin = sparse(cell2mat(rowsLin), cell2mat(colsLin), cell2mat(valsLin), obj.NumberDOF, obj.NumberDOF);
+                Knonlin = sparse(cell2mat(rowsNonlin), cell2mat(colsNonlin), cell2mat(valsNonlin), obj.NumberDOF, obj.NumberDOF);
             end
         end
 
@@ -686,21 +732,21 @@ classdef  EQS_System < EQS_Element
         end
 
         function J = JacobianMatrix(obj, t, y)
-            J = sparse(obj.NumberDOF, obj.NumberDOF);
-            % rows = cell(numel(obj.Elements), 1);
-            % cols = cell(numel(obj.Elements), 1);
-            % vals = cell(numel(obj.Elements), 1);
+            % J = sparse(obj.NumberDOF, obj.NumberDOF);
+            rows = cell(numel(obj.Elements), 1);
+            cols = cell(numel(obj.Elements), 1);
+            vals = cell(numel(obj.Elements), 1);
             for iEl = 1:numel(obj.Elements)
                 ind_iel = obj.Elements(iEl).Indices;
                 y_iel = y(ind_iel);
                 J_iel = obj.Elements(iEl).Element.JacobianMatrix(t, y_iel);
-                % [r, c, v] = find(J_iel);
-                J(ind_iel, ind_iel) = J(ind_iel, ind_iel) + J_iel;
-                % rows{iEl} = reshape(ind_iel(r), [], 1);
-                % cols{iEl} = reshape(ind_iel(c), [], 1);
-                % vals{iEl} = reshape(v, [], 1);
+                [r, c, v] = find(J_iel);
+                % J(ind_iel, ind_iel) = J(ind_iel, ind_iel) + J_iel;
+                rows{iEl} = reshape(ind_iel(r), [], 1);
+                cols{iEl} = reshape(ind_iel(c), [], 1);
+                vals{iEl} = reshape(v, [], 1);
             end
-            % J = sparse(cell2mat(rows), cell2mat(cols), cell2mat(vals), obj.NumberDOF, obj.NumberDOF);
+            J = sparse(cell2mat(rows), cell2mat(cols), cell2mat(vals), obj.NumberDOF, obj.NumberDOF);
         end
 
         % set omega for all elements for harmonic solution

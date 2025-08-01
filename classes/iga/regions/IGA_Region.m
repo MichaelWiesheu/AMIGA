@@ -72,6 +72,7 @@ classdef IGA_Region < EQS_System
             end
             obj.Surface = surface;
             warning('off', 'nrbderiv:SecondDerivative')
+            warning('off', 'geopdes:nrbmultipatch')
             [obj.Geometry, obj.PatchBoundaries, obj.PatchInterfaces, ~, obj.BoundaryInterfaces] = mp_geo_load(obj.Surface, args.tolerance);
             obj.NumberPatches = numel(obj.Geometry);
             % if no regions are specified: each patch is own region

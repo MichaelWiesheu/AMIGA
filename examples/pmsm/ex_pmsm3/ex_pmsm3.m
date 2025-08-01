@@ -60,9 +60,9 @@ CircuitSt.addElement(Iu, [0,1]);
 CircuitSt.addElement(Iv, [0,2]);
 CircuitSt.addElement(Iw, [0,3]);
 
-PhaseU = MNA_StrandedConductor(StatorWindings, phaseDefU, CircuitSt, [1,0], "NumberWindings", NumberWindings, "Resistance", 8.95/2, "PlotColor", TUDa_getColor("9c"), "Conductivity", 5.9e7);
-PhaseV = MNA_StrandedConductor(StatorWindings, phaseDefV, CircuitSt, [2,0], "NumberWindings", NumberWindings, "Resistance", 8.95/2, "PlotColor", TUDa_getColor("4c"));
-PhaseW = MNA_StrandedConductor(StatorWindings, phaseDefW, CircuitSt, [3,0], "NumberWindings", NumberWindings, "Resistance", 8.95/2, "PlotColor", TUDa_getColor("1c"));
+PhaseU = MNA_StrandedConductor(StatorWindings, phaseDefU, CircuitSt, [1,0], "NumberWindings", NumberWindings, "Resistance", 11.2/2, "PlotColor", TUDa_getColor("9c"), "Conductivity", 5.9e7);
+PhaseV = MNA_StrandedConductor(StatorWindings, phaseDefV, CircuitSt, [2,0], "NumberWindings", NumberWindings, "Resistance", 11.2/2, "PlotColor", TUDa_getColor("4c"));
+PhaseW = MNA_StrandedConductor(StatorWindings, phaseDefW, CircuitSt, [3,0], "NumberWindings", NumberWindings, "Resistance", 11.2/2, "PlotColor", TUDa_getColor("1c"));
 
 %% Coupling
 Coupling = CPL_HarmonicMortaring(Rotor, 1, Stator, 2);
@@ -155,8 +155,8 @@ for iCurrent = 1:numel(currents)
     
     % core losses
     dTs = deg2rad(sum(gradient(angles)))./omegasMech;
-    [Pcrt, Phrt] = int_steinmetz(RotorCore.Space, RotorCore.Mesh, dTs, AzRt(RotorCore.Space.gnum, :), "length", Rotor.Length);
-    [Pcst, Phst] = int_steinmetz(StatorCore.Space, StatorCore.Mesh, dTs, AzSt(StatorCore.Space.gnum, :), "length", Stator.Length);
+    [Pcrt, Phrt] = int_steinmetz(RotorCore.Space, RotorCore.Mesh, dTs, AzRt(RotorCore.Space.gnum, :), "length", Rotor.Length, "ke", 7.4e-5, "kh", 0.02, "alpha", 1.26, "beta", 1.78);
+    [Pcst, Phst] = int_steinmetz(StatorCore.Space, StatorCore.Mesh, dTs, AzSt(StatorCore.Space.gnum, :), "length", Stator.Length, "ke", 7.4e-5, "kh", 0.02, "alpha", 1.26, "beta", 1.78);
 
     Pcore(iCurrent, :) = pp* (Pcrt+Phrt + Pcst + Phst);
     
@@ -166,32 +166,30 @@ for iCurrent = 1:numel(currents)
     Torques(iCurrent) = mean(Torque);
 end
 %%
-a = 3e-9;
-b = 30e-5;
+a = 2e-9;
+b = 5e-5;
 Pfriction = repmat(rpms.^2.*a + rpms.*b, [numel(currents), 1]);
 
-%%
 Ptotal = Pmech+Pjoule+Pcore+Pfriction;
 Plosses = Pjoule+Pcore+Pfriction;
 eta = 1 - Plosses ./ Ptotal;
 
-%%
+%
 [XX,YY] = meshgrid(rpms, Torques);
 
-%%
+%
 Pmax = 70;
 etaCap = eta;
 etaCap(Ptotal > Pmax) = NaN;
 
 figure(21)
-[c, h] = contourf(XX,YY,etaCap, [0,20,30,60,70,80,87,90,91,92]/100, 'LineColor', 'k');
-clabel(c,h,'interpreter','latex','FontSize',12','Color','k','LabelSpacing' ,200);%from KHK for A01 proposal 
-xlabel('$\mathrm{Speed}\,\mathrm{(rpm)}$','interpreter','latex','FontSize',12);
-ylabel('$\mathrm{Torque}\,\mathrm{(Nm)}$','interpreter','latex','FontSize',12);
-zlabel('$\mathrm{Efficiency}}\,\mathrm{(\%)}$','interpreter','latex','FontSize',12);
-title('Efficiency Map','interpreter','latex','FontSize',16');
-set(gca,'FontSize',12,'TickLabelInterpreter','latex');
-cb = colorbar('FontSize', 12, 'TickLabelInterpreter', 'latex'); % Create colorbar
+[c, h] = contourf(XX,YY,etaCap*100, [0,20,30,60,70,80,87,90,91,92], 'LineColor', 'k');
+clabel(c,h,'interpreter','latex','FontSize',12','Color','k','LabelSpacing' ,200); 
+xlabel("Speed (rpm)");
+ylabel("Torque (Nm)");
+title("Efficiency Map");
+set(gca, "FontSize", 15)
+cb = colorbar();
 title(cb, '$\mathrm{\eta} (\%)$', 'Interpreter', 'latex'); % Set label
 colormap('jet');
 ylim([0,0.13])

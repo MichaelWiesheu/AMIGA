@@ -2,7 +2,7 @@
 
 function [srf, regions, boundaries, params] = GEO_IMrotor_C_1(params)
     arguments
-        params.preview = true;
+        params.preview (1,1) logical = true;
         params.Symmetry = 4;
         params.BARS = 28;              % Number of Rotor Bars
         

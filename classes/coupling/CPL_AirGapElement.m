@@ -28,7 +28,7 @@ classdef CPL_AirGapElement < EQS_Element
                 args.nGaussPoints = [];
                 args.tolerance = 1e-10;
             end
-
+            assert(region1.Length == region2.Length, 'CPL_AirGapElement: The Air Gap Element requires regions 1 and 2 to be of equal length!');
             obj.MaterialParameter = args.MaterialParameter;
             if isa(region1, "IGA_Region")
                 obj.CouplingInterface1 = IGA_CouplingInterface(region1, region1.getBoundaryPatchNumbers(sides1), args.nGaussPoints);

@@ -11,9 +11,9 @@ classdef IGA_RegionThermal < IGA_Region
                 subdivisions (1, 2) double  = [5, 5];
                 degrees (1, 2) double = [2, 2];
                 length (1, 1) double = 1;
-                args.degreeQuadrature = degrees + [1, 1];
+                args.DegreeQuadrature = degrees + [1, 1];
             end
-            obj@IGA_Region(subdivisions, degrees, length, "degreeQuadrature",args.degreeQuadrature);
+            obj@IGA_Region(subdivisions, degrees, length, "DegreeQuadrature", args.DegreeQuadrature);
         end
 
         function generateSpaces(obj)
@@ -62,6 +62,7 @@ classdef IGA_RegionThermal < IGA_Region
                 args.FlattenPlot (1,1) logical = false;
                 args.AbsoluteValues (1,1) logical = false
                 args.Scaling = 1;
+                args.TempOffset = 0;
             end
             obj.checkPlotValues();
             obj.checkRotationUpdate(t);
@@ -80,10 +81,10 @@ classdef IGA_RegionThermal < IGA_Region
                 dofs = obj.Spaces.gnum{patch};
                 if isscalar(obj.Solution.Time)
                     tpatch = obj.Solution.Temperature(dofs);
-                    tpatchPrime = obj.Solution.TemperaturePrime(dofs);
+                    % tpatchPrime = obj.Solution.TemperaturePrime(dofs);
                 else
-                    tpatch = interp1(obj.Solution.Time, obj.Solution.Values(dofs,:)', t)';
-                    tpatchPrime = interp1(obj.Solution.Time, obj.Solution.TemperaturePrime(dofs,:)', t)';
+                    tpatch = interp1(obj.Solution.Time, obj.Solution.Temperature(dofs,:)', t)';
+                    % tpatchPrime = interp1(obj.Solution.Time, obj.Solution.TemperaturePrime(dofs,:)', t)';
                 end
                 % evaluation always at unrotated geometry
                 pnts = obj.getGeoPlotPoints(obj.Geometry(patch).nurbs, obj.Geometry(patch).PlotPointsParam, 0);
@@ -91,7 +92,7 @@ classdef IGA_RegionThermal < IGA_Region
                 % choose correct value
                 switch value
                     case "Temperature"
-                        PlotValue = postprocess_thermal(obj.Geometry(patch).PlotSpaceScalar, tpatch, "T");
+                        PlotValue = postprocess_thermal(obj.Geometry(patch).PlotSpaceScalar, tpatch, "T") - args.TempOffset;
                     case "EnergyDensity"
                         Temperature = postprocess_thermal(obj.Geometry(patch).PlotSpaceScalar, tpatch, "T");
                         PlotValue = mat.getEnergyDensity(Temperature, xEval, yEval);
@@ -105,5 +106,33 @@ classdef IGA_RegionThermal < IGA_Region
 
             obj.PlotTool.updateScalar(args.FigureName, args.ValueName, args.StoreName, "Shading", args.Shading, "EdgeColor", args.EdgeColor);
         end
+
+
+        function plotTemperature(obj, t, args)
+            arguments
+                obj
+                t = 0
+                args.cLimits = [-Inf, Inf];
+                args.Limits {mustBeMember(args.Limits, ["auto", "manual", "method", "mode", "padded", "tickaligned", "tight"])} = "tight";
+            end
+
+            obj.plotScalar("Temperature", t, "FlattenPlot", true, "TempOffset", 273.15);
+            hold on
+            obj.plotBoundary("Temperature", "Temperature", "ColorInterfaces", [1,1,1]*0.3);
+
+            c = colorbar();
+            c.TickLabelInterpreter = 'latex';
+            c.Label.Interpreter = 'latex';
+            c.Label.String = 'Temperature ($^\circ C$)';
+            c.FontSize = 18;
+            c.Label.FontSize = 20;
+            % set(c, "Visible", "off");
+            clim(args.cLimits);
+            set(gca,'DataAspectRatio', [1 1 1e3])
+            xlim(args.Limits);
+            ylim(args.Limits);
+            drawnow();
+        end
+
     end
 end

@@ -31,6 +31,7 @@ function materials = parseFEMMthermal(optionalName)
                     currentMaterial.TK = tkData;
                 else
                     currentMaterial.TK = [];
+                    currentMaterial.TKPoints = 0;
                 end
                 if isempty(materials)
                     materials = currentMaterial;

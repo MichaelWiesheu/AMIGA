@@ -1,20 +1,20 @@
 classdef MAT_Thermal < MAT & EQS_Element
-    properties (Access = protected)
-        IsLinearTH=true;
-        Cp
-        Kappa
+    properties
+        IsLinearTH = true;
+        HeatCapacity % Volumetric [W/(kg*K)]
+        Conductivity % [J/(m^3*K)]
         Tvalues, Kvalues;
         TKspline, TKsplineDer, TKsplineInt;
     end
 
-    methods (Access = public)
+    methods
         function obj = MAT_Thermal(region, regionNumbers, args)
             arguments
                 region;
                 regionNumbers;
                 args.FEMMname = [];
-                args.Kappa = [];
-                args.Cp = [];
+                args.Conductivity = [];
+                args.HeatCapacity = [];
                 args.PlotColor = [0.9,0.9,0.9];
             end
             obj.Region = region;
@@ -28,27 +28,31 @@ classdef MAT_Thermal < MAT & EQS_Element
             obj.NumberDOF = 0;                  % material has no intrinsic dofs but writes to the external space object
             region.setMaterial(obj, regionNumbers);    % assign material to region
 
-            obj.setConductivity(args.Kappa);
-            obj.setCp(args.Cp);
+            obj.setConductivity(args.Conductivity);
+            obj.setHeatCapacity(args.HeatCapacity);
             if ~isempty(args.FEMMname)
                 obj.loadFEMMmaterial(args.FEMMname);
             end
         end
 
-        function Cp = getCp(obj)
-            Cp = obj.Cp;
+        function cp = getHeatCapacity(obj)
+            cp = obj.HeatCapacity;
         end
 
-        function cp = setCp(obj, cp)
-            obj.Cp = cp;
+        function cp = setHeatCapacity(obj, cp)
+            obj.HeatCapacity = cp;
         end
         
         function kappa = getConductivity(obj)
-            kappa = obj.Kappa;
+            kappa = obj.Conductivity;
+        end
+
+        function setLinear(obj, trueFalse)
+            obj.IsLinearTH = trueFalse;
         end
 
         function kappa = setConductivity(obj, kappa)
-            obj.Kappa = kappa;
+            obj.Conductivity = kappa;
         end
 
         function postprocess(obj, t, y, yprime)
@@ -64,7 +68,7 @@ classdef MAT_Thermal < MAT & EQS_Element
                 error('MAT_Thermal: FEMM Material not found');
             end
             obj.setConductivity(materialStruct.Kx);
-            obj.setCp(materialStruct.Kt*1e6);
+            obj.setHeatCapacity(materialStruct.Kt*1e6);
             if isempty(materialStruct.TK)
                 obj.IsLinearTH = true;
             else
@@ -84,7 +88,7 @@ classdef MAT_Thermal < MAT & EQS_Element
         function [Mnonlin, Mlin] = MassMatrix(obj, t, y)
             Mnonlin = sparse(obj.Space.ndof, obj.Space.ndof);
             if nargout == 2 
-                Mlin = obj.Mesh.length*int_u_v(obj.Space, obj.Space, obj.Mesh, obj.getRho()*obj.getCp());
+                Mlin = obj.Mesh.length*int_u_v(obj.Space, obj.Space, obj.Mesh, obj.getHeatCapacity());
             end
         end
 
@@ -92,8 +96,7 @@ classdef MAT_Thermal < MAT & EQS_Element
             Knonlin = sparse(obj.Space.ndof, obj.Space.ndof);
             if obj.IsLinearTH
                 if nargout == 2
-                    kappa = obj.getConductivity();
-                    Klin = - obj.Mesh.length*int_gradu_gradv(obj.Space, obj.Space, obj.Mesh, kappa);
+                    Klin = - obj.Mesh.length*int_gradu_gradv(obj.Space, obj.Space, obj.Mesh, obj.getConductivity());
                 end
             else
                 error("nonlinear material not yet implemented")

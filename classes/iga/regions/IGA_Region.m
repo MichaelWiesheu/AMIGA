@@ -46,12 +46,12 @@ classdef IGA_Region < EQS_System
                 subdivisions (1, 2) double  = [5, 5];
                 degrees (1, 2) double = [2, 2];
                 length (1, 1) double = 1;
-                args.degreeQuadrature = degrees + [1, 1];
+                args.DegreeQuadrature = degrees + [1, 1];
             end
             obj.SubdivisionsPatches = subdivisions;
             obj.FormFunctionDegree = degrees;
             obj.Length = length;
-            obj.DegreeQuadrature = args.degreeQuadrature;
+            obj.DegreeQuadrature = args.DegreeQuadrature;
 
             obj.resetMaterials();
             obj.resetBoundaryConditions();
@@ -65,7 +65,7 @@ classdef IGA_Region < EQS_System
                 surface 
                 regions = [];
                 boundaries = [];
-                args.tolerance = 1e-8;
+                args.Tolerance = 1e-8;
             end
             if isempty(obj.Name)
                 obj.Name = inputname(1);
@@ -73,7 +73,7 @@ classdef IGA_Region < EQS_System
             obj.Surface = surface;
             warning('off', 'nrbderiv:SecondDerivative')
             warning('off', 'geopdes:nrbmultipatch')
-            [obj.Geometry, obj.PatchBoundaries, obj.PatchInterfaces, ~, obj.BoundaryInterfaces] = mp_geo_load(obj.Surface, args.tolerance);
+            [obj.Geometry, obj.PatchBoundaries, obj.PatchInterfaces, ~, obj.BoundaryInterfaces] = mp_geo_load(obj.Surface, args.Tolerance);
             obj.NumberPatches = numel(obj.Geometry);
             % if no regions are specified: each patch is own region
             if isempty(regions)
@@ -833,16 +833,16 @@ classdef IGA_Region < EQS_System
         function plotEvaluationPoints(obj, options)
             arguments
                 obj = IGA_Region;
-                options.plotNumbers (1,1) logical = false;
-                options.fontSize = 16;
+                options.PlotNumbers (1,1) logical = false;
+                options.FontSize = 16;
             end
             xPhysical = zeros(size(obj.EvaluationPointsParam));
             for iPoint = 1:size(obj.EvaluationPointsParam, 2)
                 xPhysical(:,iPoint) = obj.Meshes.msh_patch{obj.EvaluationPatches(iPoint)}.map(obj.EvaluationPointsParam(:, iPoint));
             end
             scatter(xPhysical(1,:), xPhysical(2,:), "black", "filled");
-            if options.plotNumbers
-                text(xPhysical(1,:), xPhysical(2,:), " " +string(1:size(xPhysical,2)), "HorizontalAlignment", "left", "VerticalAlignment", "middle", "FontSize", options.fontSize);
+            if options.PlotNumbers
+                text(xPhysical(1,:), xPhysical(2,:), " " +string(1:size(xPhysical,2)), "HorizontalAlignment", "left", "VerticalAlignment", "middle", "FontSize", options.FontSize);
             end
         end
 

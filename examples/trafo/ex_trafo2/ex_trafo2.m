@@ -87,9 +87,13 @@ tic
 CoupledSim.solveTransient(tSpan, [], @odeIE_sys, options)
 toc
 %% Postprocessing
+step = 1;
 for t = TrafoSim.Solution.Time
     TrafoSim.plotMagneticFluxDensity(t)
+    axis padded
     title("Time: " +t + " s")
     drawnow()
+    write2gif(gca, step, "FileName", "asdf.gif")
+    step = step+1;
 end
 Rectifier.Elements(end).Element.plotSolution();

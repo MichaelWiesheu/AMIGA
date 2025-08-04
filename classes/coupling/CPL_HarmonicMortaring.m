@@ -157,6 +157,14 @@ classdef CPL_HarmonicMortaring < EQS_Element
             end
         end
 
+        function plotSolution(obj)
+            figure()
+            plot(obj.Solution.Time, obj.Solution.Torque, "Color", TUDa_getColor("1b"), LineWidth=1.5);
+            ylabel("Torque (Nm)")
+            xlabel("Time (s)")
+            grid on
+        end
+
         function plotCouplingValues(obj)
             figure;
             idxsin = mod(obj.CouplingInterface1.CouplingIndices, 2) == 1;

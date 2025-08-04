@@ -30,18 +30,15 @@ classdef  EQS_System < EQS_Element
             obj.NumberDOF = obj.NumberDOF + element.NumberDOF;
         end
 
-        function [y0, Jac] = solveStatic(obj, t, y0, verbose)
-            if ~exist("t", "var") || isempty(t)
+        function [y0, Jac] = solveStatic(obj, t, y0, args)
+            arguments
+                obj 
                 t = 0;
-            end
-            if ~exist("y0", "var") || isempty(y0)
                 y0 = zeros(obj.NumberDOF, 1);
+                args.Verbose = true;
             end
             if numel(y0) ~= obj.NumberDOF
                 error("Give an initial condition of the size of number of DOFs");
-            end
-            if ~exist("verbose", "var")
-                verbose = true;
             end
             mytimer("Newton", "start");
             % Initialize matrices, save linear ones for efficiency
@@ -93,7 +90,7 @@ classdef  EQS_System < EQS_Element
                         rnorm = rnorm1;
                         y0 = y1;
                         y0red = y0(obj.K);
-                        if verbose
+                        if args.Verbose
                             disp(['NewtonIter: ' 9 num2str(iNewton) 9 'Residual: ' 9 num2str(rnorm1) 9 'Linesearch ' num2str(iLinesearch)]);
                         end
                         break;
@@ -105,7 +102,7 @@ classdef  EQS_System < EQS_Element
                     rnorm = rnorm1;
                     y0 = y1;
                     y0red = y0(obj.K);
-                    if verbose
+                    if args.Verbose
                         disp(['NewtonIter: ' 9 num2str(iNewton) 9 'Residual: ' 9 num2str(rnorm1) 9 'Linesearch max value ' num2str(iLinesearch)]);
                     end
                 end
@@ -160,20 +157,16 @@ classdef  EQS_System < EQS_Element
             obj.postprocess(obj.TimeSolution.x, y, yprime);
         end
 
-        function y0 = solveHarmonic(obj, t, y0, verbose)
-            if ~exist("t", "var") || isempty(t)
+        function y0 = solveHarmonic(obj, t, y0, args)
+            arguments
+                obj 
                 t = 0;
-            end
-            if ~exist("y0", "var") || isempty(y0)
                 y0 = zeros(obj.NumberDOF, 1);
+                args.Verbose (1,1) logical = true;
+                args.FixpointTolerance = 1e-6;
+                args.PostprocessingSamples = 101;
+                args.PostprocessingFrequencies = 1;
             end
-            if numel(y0) ~= obj.NumberDOF
-                error("Give an initial condition of the size of number of DOFs");
-            end
-            if ~exist("verbose", "var")
-                verbose = true;
-            end
-            tol = 1e-6;
             % Init
             W = obj.OmegaMatrix();
             % Apply boundary conditions
@@ -204,12 +197,12 @@ classdef  EQS_System < EQS_Element
                     % check residual
                     res1 = (-1i*Wred*Mred1 + Kred1)*y1red + Fred1;
                     rnorm1 = res1'*res1;
-                    if rnorm1<rnorm || rnorm1 < tol
+                    if rnorm1<rnorm || rnorm1 < args.FixpointTolerance
                         Kred = Kred1;
                         Mred = Mred1;
                         rnorm = rnorm1;
                         y0red = y1red;
-                        if verbose
+                        if args.Verbose
                             disp(['FixpointIter: ' 9 num2str(iFixpoint) 9 'Residual: ' 9 num2str(rnorm1) 9 'Linesearch ' num2str(iLinesearch)]);
                         end
                         break;
@@ -220,11 +213,11 @@ classdef  EQS_System < EQS_Element
                     Mred = Mred1;
                     rnorm = rnorm1;
                     y0red = y1red;
-                    if verbose
+                    if args.Verbose
                         disp(['FixpointIter: ' 9 num2str(iFixpoint) 9 'Residual: ' 9 num2str(rnorm1) 9 'Linesearch max value ' num2str(iLinesearch)]);
                     end
                 end
-                if rnorm1 < tol
+                if rnorm1 < args.FixpointTolerance
                     break
                 end
             end
@@ -232,7 +225,7 @@ classdef  EQS_System < EQS_Element
             % reconstruct for time solution
             omegas = diag(Wred);
             Tmax = max(2*pi./abs(omegas(omegas~=0)));
-            t = linspace(0, Tmax, 101);
+            t = linspace(0, Tmax*args.PostprocessingFrequencies, args.PostprocessingSamples);
             t(end) = [];
             yred = real(y0red.*exp(1i.*omegas.*t));
             yredprime = real(1i.*omegas.*y0red.*exp(1i.*omegas.*t));

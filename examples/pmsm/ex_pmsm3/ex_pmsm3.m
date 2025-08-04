@@ -136,7 +136,7 @@ for iCurrent = 1:numel(currents)
     for iAngle = 1:numel(angles)
         angle = angles(iAngle);
         Motor.setRotationAngle(angle, "deg");
-        y0 = Motor.solveStatic(angle, y0, false);
+        y0 = Motor.solveStatic(angle, y0, "Verbose", false);
         Torque(iAngle) = Coupling.Solution.Torque *pp;
         Sol(:,iAngle) = Motor.Solution.Values;
         progressbar(iAngle/numel(angles));

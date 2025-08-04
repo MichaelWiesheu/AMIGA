@@ -273,12 +273,11 @@ classdef FEM_Region < EQS_System
                 args.StoreName = "Geometry";
                 args.edgeColor = "none";
                 args.lineWidth = 0.5;
+                args.FocusFigure (1,1) logical = true;
             end
             obj.checkRotationUpdate(t);
 
-            if ~isfield(obj.PlotTool.ColorPlot, args.FigureName) || ~isfield(obj.PlotTool.ColorPlot.(args.FigureName), args.ValueName) || ~isfield(obj.PlotTool.ColorPlot.(args.FigureName).(args.ValueName), args.StoreName)
-                obj.PlotTool.initializeColor(args.FigureName, args.ValueName, args.StoreName, obj.NumberRegions);
-            end
+            obj.PlotTool.initializeColor(args.FigureName, args.ValueName, args.StoreName, obj.NumberRegions, args.FocusFigure);
 
             for iRegion = 1:obj.NumberRegions
                 if isempty(obj.Regions(iRegion).Material)
@@ -323,13 +322,13 @@ classdef FEM_Region < EQS_System
                 ValueName = FigureName;
                 args.LineWidthBoundaries = 1.5;
                 args.ColorBoundaries = "black";
+                args.FocusFigure (1,1) logical = true;
             end
             obj.checkRotationUpdate(t);
 
             % plot boundaries
-            if ~isfield(obj.PlotTool.LinesPlot, FigureName) || ~isfield(obj.PlotTool.LinesPlot.(FigureName), ValueName) || ~isfield(obj.PlotTool.LinesPlot.(FigureName).(ValueName), "Boundaries")
-                obj.PlotTool.initializeLines(FigureName, ValueName, "Boundaries", vertcat(obj.Boundaries.PlotDimensions));
-            end
+            obj.PlotTool.initializeLines(FigureName, ValueName, "Boundaries", vertcat(obj.Boundaries.PlotDimensions), args.FocusFigure);
+            
             for iBnd = 1:numel(obj.Boundaries)
                 xValues = [obj.NodesPlot(obj.Boundaries(iBnd).lines(:,1), 1), obj.NodesPlot(obj.Boundaries(iBnd).lines(:,2), 1)];
                 yValues = [obj.NodesPlot(obj.Boundaries(iBnd).lines(:,1), 2), obj.NodesPlot(obj.Boundaries(iBnd).lines(:,2), 2)];
@@ -408,6 +407,7 @@ classdef FEM_Region < EQS_System
                 FigureName = "Geometry";
                 ValueName = FigureName;
                 args.LineWidthBoundaries = 1.5;
+                args.FocusFigure (1,1) logical = true;
             end
             obj.checkRotationUpdate(t);
                         
@@ -416,9 +416,8 @@ classdef FEM_Region < EQS_System
                 if isprop(checkBC, "BoundaryNumbers")
                     col = checkBC.getPlotColor();
                     bndName = "BC"+iBC;
-                    if ~isfield(obj.PlotTool.LinesPlot, FigureName) || ~isfield(obj.PlotTool.LinesPlot.(FigureName), ValueName) || ~isfield(obj.PlotTool.LinesPlot.(FigureName).(ValueName), bndName)
-                        obj.PlotTool.initializeLines(FigureName, ValueName, bndName, vertcat(obj.Boundaries(checkBC.BoundaryNumbers).PlotDimensions));
-                    end
+                    obj.PlotTool.initializeLines(FigureName, ValueName, bndName, vertcat(obj.Boundaries(checkBC.BoundaryNumbers).PlotDimensions), args.FocusFigure);
+                    
                     for iBnd =  1:numel(checkBC.BoundaryNumbers)
                         bndNr = checkBC.BoundaryNumbers(iBnd);
                         xValues = [obj.NodesPlot(obj.Boundaries(bndNr).lines(:,1), 1), obj.NodesPlot(obj.Boundaries(bndNr).lines(:,2), 1)];

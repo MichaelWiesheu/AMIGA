@@ -113,6 +113,7 @@ classdef FEM_RegionMagnetic < FEM_Region
                 args.FlattenPlot (1,1) logical = false;
                 args.AbsoluteValues (1,1) logical = false
                 args.Scaling = 1;
+                args.FocusFigure (1,1) logical = true;
             end
             obj.checkPlotValues();
             obj.checkRotationUpdate(t);
@@ -121,10 +122,8 @@ classdef FEM_RegionMagnetic < FEM_Region
                 error("Run a solver before plotting results")
             end
 
-            if ~isfield(obj.PlotTool.ScalarPlot, args.FigureName) || ~isfield(obj.PlotTool.ScalarPlot.(args.FigureName), args.ValueName) || ~isfield(obj.PlotTool.ScalarPlot.(args.FigureName).(args.ValueName), args.StoreName)
-                obj.PlotTool.initializeScalar(args.FigureName, args.ValueName, args.StoreName, vertcat(obj.Geometry.PlotDimensions));
-            end
-
+            obj.PlotTool.initializeScalar(args.FigureName, args.ValueName, args.StoreName, vertcat(obj.Geometry.PlotDimensions), args.FocusFigure);
+            
             for region = args.Regions
                 mat = obj.Regions(region).Material;
                 dofs = obj.Spaces.gnum{region};
@@ -197,6 +196,7 @@ classdef FEM_RegionMagnetic < FEM_Region
                 args.Color = "black";
                 args.LineWidth = 0.5;
                 args.Regions = 1:obj.NumberRegions;
+                args.FocusFigure (1,1) logical = true;
             end
 
             obj.checkPlotValues();
@@ -208,9 +208,7 @@ classdef FEM_RegionMagnetic < FEM_Region
                 end
             end
 
-            if ~isfield(obj.PlotTool.VectorPlot, args.FigureName) || ~isfield(obj.PlotTool.VectorPlot.(args.FigureName), args.ValueName) || ~isfield(obj.PlotTool.VectorPlot.(args.FigureName).(args.ValueName), args.StoreName)
-                obj.PlotTool.initializeVector(args.FigureName, args.ValueName, args.StoreName, vertcat(obj.Geometry.PlotDimensionsVector));
-            end
+            obj.PlotTool.initializeVector(args.FigureName, args.ValueName, args.StoreName, vertcat(obj.Geometry.PlotDimensionsVector), args.FocusFigure);
 
             for region = args.Regions
                 mat = obj.Regions(region).Material;
@@ -272,6 +270,7 @@ classdef FEM_RegionMagnetic < FEM_Region
                 args.Regions = 1:obj.NumberRegions;
                 args.AbsoluteValues (1,1) logical = false;
                 args.Scaling = 1;
+                args.FocusFigure (1,1) logical = true;
             end
             obj.checkPlotValues();
             obj.checkRotationUpdate(t);
@@ -291,9 +290,9 @@ classdef FEM_RegionMagnetic < FEM_Region
             % Contour is set to be made of three lines per triangle
             nLines = vertcat(obj.Geometry.PlotDimensions)*args.nLevels; nLines(:,2) = 2;
            
-            obj.PlotTool.initializeLines(args.FigureName, args.ValueName, "ContourLines1", nLines);
-            obj.PlotTool.initializeLines(args.FigureName, args.ValueName, "ContourLines2", nLines);
-            obj.PlotTool.initializeLines(args.FigureName, args.ValueName, "ContourLines3", nLines);
+            obj.PlotTool.initializeLines(args.FigureName, args.ValueName, "ContourLines1", nLines, args.FocusFigure);
+            obj.PlotTool.initializeLines(args.FigureName, args.ValueName, "ContourLines2", nLines, args.FocusFigure);
+            obj.PlotTool.initializeLines(args.FigureName, args.ValueName, "ContourLines3", nLines, args.FocusFigure);
 
             for region = args.Regions
                 mat = obj.Regions(region).Material;

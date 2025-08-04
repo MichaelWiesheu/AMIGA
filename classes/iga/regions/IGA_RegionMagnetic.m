@@ -53,6 +53,7 @@ classdef IGA_RegionMagnetic < IGA_Region
                 args.FlattenPlot (1,1) logical = false;
                 args.AbsoluteValues (1,1) logical = false
                 args.Scaling = 1;
+                args.FocusFigure (1,1) logical = true;
             end
             obj.checkPlotValues();
             obj.checkRotationUpdate(t);
@@ -61,9 +62,7 @@ classdef IGA_RegionMagnetic < IGA_Region
                 error("Run a solver before plotting results")
             end
 
-            if ~isfield(obj.PlotTool.ScalarPlot, args.FigureName) || ~isfield(obj.PlotTool.ScalarPlot.(args.FigureName), args.ValueName) || ~isfield(obj.PlotTool.ScalarPlot.(args.FigureName).(args.ValueName), args.StoreName)
-                obj.PlotTool.initializeScalar(args.FigureName, args.ValueName, args.StoreName, vertcat(obj.Geometry.PlotDimensions));
-            end
+            obj.PlotTool.initializeScalar(args.FigureName, args.ValueName, args.StoreName, vertcat(obj.Geometry.PlotDimensions), args.FocusFigure);
 
             for patch = args.Patches
                 mat = obj.Regions(obj.Geometry(patch).Region).Material;
@@ -142,6 +141,7 @@ classdef IGA_RegionMagnetic < IGA_Region
                 args.Patches = 1:obj.NumberPatches;
                 args.AbsoluteValues (1,1) logical = false;
                 args.Scaling = 1;
+                args.FocusFigure (1,1) logical = true;
             end
             obj.checkPlotValues();
             obj.checkRotationUpdate(t);
@@ -150,9 +150,7 @@ classdef IGA_RegionMagnetic < IGA_Region
                 error("Run a solver before plotting results")
             end
 
-            if ~isfield(obj.PlotTool.ContourPlot, args.FigureName) || ~isfield(obj.PlotTool.ContourPlot.(args.FigureName), args.ValueName) || ~isfield(obj.PlotTool.ContourPlot.(args.FigureName).(args.ValueName), args.StoreName)
-                obj.PlotTool.initializeContour(args.FigureName, args.ValueName, args.StoreName, vertcat(obj.Geometry.PlotDimensions));
-            end
+            obj.PlotTool.initializeContour(args.FigureName, args.ValueName, args.StoreName, vertcat(obj.Geometry.PlotDimensions), args.FocusFigure);
 
             for patch = args.Patches
                 mat = obj.Regions(obj.Geometry(patch).Region).Material;
@@ -243,6 +241,7 @@ classdef IGA_RegionMagnetic < IGA_Region
                 args.Color = "black";
                 args.LineWidth = 0.5;
                 args.Patches = 1:obj.NumberPatches;
+                args.FocusFigure (1,1) logical = true;
             end
 
             obj.checkRotationUpdate(t);
@@ -253,7 +252,7 @@ classdef IGA_RegionMagnetic < IGA_Region
                 end
             end
 
-            obj.PlotTool.initializeVector(args.FigureName, args.ValueName, args.StoreName, vertcat(obj.Geometry.PlotDimensionsVector));
+            obj.PlotTool.initializeVector(args.FigureName, args.ValueName, args.StoreName, vertcat(obj.Geometry.PlotDimensionsVector), args.FocusFigure);
             
             for patch = args.Patches
                 mat = obj.Regions(obj.Geometry(patch).Region).Material;

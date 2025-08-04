@@ -501,10 +501,11 @@ classdef IGA_Region < EQS_System
                 args.FigureName = "Geometry";
                 args.ValueName = "Geometry";
                 args.StoreName = "Geometry";
+                args.FocusFigure (1,1) logical = true;
             end
             obj.checkRotationUpdate(t);
 
-            obj.PlotTool.initializeColor(args.FigureName, args.ValueName, args.StoreName, vertcat(obj.Geometry.PlotDimensions));
+            obj.PlotTool.initializeColor(args.FigureName, args.ValueName, args.StoreName, vertcat(obj.Geometry.PlotDimensions), args.FocusFigure);
             
             for iRegion = 1:obj.NumberRegions
                 patches = obj.Regions(iRegion).Patches;
@@ -537,6 +538,7 @@ classdef IGA_Region < EQS_System
                 args.ColorInterfaces = "none";
                 args.LineWidthBoundaries = 1.5;
                 args.ColorBoundaries = "black";
+                args.FocusFigure (1,1) logical = true;
             end
             obj.checkRotationUpdate(t);
 
@@ -544,7 +546,7 @@ classdef IGA_Region < EQS_System
                 % plot patch interfaces with no material jump
                 InterfacesNoMat = obj.PatchInterfaces(vertcat(obj.PatchInterfaces.IsMaterialInterface) == 0);
                 if ~isempty(InterfacesNoMat)
-                    obj.PlotTool.initializeLines(FigureName, ValueName, "InterfacesNoMat", vertcat(InterfacesNoMat.PlotDimensions));
+                    obj.PlotTool.initializeLines(FigureName, ValueName, "InterfacesNoMat", vertcat(InterfacesNoMat.PlotDimensions), args.FocusFigure);
                     for iInt = 1:numel(InterfacesNoMat)
                         obj.PlotTool.setLines(FigureName, ValueName, "InterfacesNoMat", iInt, ...
                             "XData", InterfacesNoMat(iInt).PlotPointsX, "YData", InterfacesNoMat(iInt).PlotPointsY);
@@ -555,7 +557,7 @@ classdef IGA_Region < EQS_System
                 % plot patch interfaces with material jump
                 InterfacesMat = obj.PatchInterfaces(vertcat(obj.PatchInterfaces.IsMaterialInterface) == 1);
                 if ~isempty(InterfacesMat)
-                    obj.PlotTool.initializeLines(FigureName, ValueName, "InterfacesMat", vertcat(InterfacesMat.PlotDimensions));
+                    obj.PlotTool.initializeLines(FigureName, ValueName, "InterfacesMat", vertcat(InterfacesMat.PlotDimensions), args.FocusFigure);
                     for iInt = 1:numel(InterfacesMat)
                         obj.PlotTool.setLines(FigureName, ValueName, "InterfacesMat", iInt, ...
                             "XData", InterfacesMat(iInt).PlotPointsX, "YData", InterfacesMat(iInt).PlotPointsY);
@@ -565,7 +567,7 @@ classdef IGA_Region < EQS_System
             end
 
             % plot boundaries
-            obj.PlotTool.initializeLines(FigureName, ValueName, "Boundaries", vertcat(obj.PatchBoundaries.PlotDimensions));
+            obj.PlotTool.initializeLines(FigureName, ValueName, "Boundaries", vertcat(obj.PatchBoundaries.PlotDimensions), args.FocusFigure);
             for iBnd = 1:numel(obj.PatchBoundaries)
                 obj.PlotTool.setLines(FigureName, ValueName, "Boundaries", iBnd, ...
                     "XData", obj.PatchBoundaries(iBnd).PlotPointsX, "YData", obj.PatchBoundaries(iBnd).PlotPointsY);

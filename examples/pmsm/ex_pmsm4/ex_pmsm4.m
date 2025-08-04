@@ -113,7 +113,7 @@ progressbar("Angles start")
 for iAngle = 1:numel(angles)
     angle = angles(iAngle);
     Motor.setRotationAngle(angle, "deg");
-    y0 = Motor.solveStatic(time(iAngle), y0, false);
+    y0 = Motor.solveStatic(time(iAngle), y0, "Verbose", false);
     Torques(iAngle) = Coupling.Solution.Torque;
     Sol(:,iAngle) = Motor.Solution.Values;
     progressbar(iAngle/numel(angles))
@@ -130,7 +130,7 @@ progressbar("done")
 %     PhaseU.Phase0 = phases(iPhase);
 %     PhaseV.Phase0 = phases(iPhase);
 %     PhaseW.Phase0 = phases(iPhase);
-%     y0 = Motor.solveStatic(0, y0, false);
+%     y0 = Motor.solveStatic(0, y0, "Verbose", false);
 %     Torques(iPhase) = Coupling.Solution.Torque;
 %     progressbar(iPhase/numel(phases))
 % end

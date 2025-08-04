@@ -9,12 +9,14 @@ classdef PLT_TriangularPattern < PLT_Lines
         %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
         %%%%%%%%%%%%%%%%%%%%%% Scalar Plots %%%%%%%%%%%%%%%%%%%%
         %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-        function initializeScalar(obj, figureName, valueName, storeName, triangleDimensions)
+        function initializeScalar(obj, figureName, valueName, storeName, triangleDimensions, focusFigure)
             % create new figure if it does not exist
             figureObj = findobj('type', 'figure', 'name', figureName);
             if ishandle(figureObj)
                 obj.ScalarPlot.(figureName).("Figure") = figureObj;
-                % figure(figureObj); % focus figure
+                if focusFigure
+                    figure(figureObj); % focus figure
+                end
             elseif ~isfield(obj.ScalarPlot, figureName) || ~isfield(obj.ScalarPlot.(figureName), "Figure") || ~ishandle(obj.ScalarPlot.(figureName).("Figure"))
                 obj.ScalarPlot.(figureName).("Figure") = figure('Name', figureName, 'NumberTitle', 'off');
             end
@@ -119,12 +121,14 @@ classdef PLT_TriangularPattern < PLT_Lines
         %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
         %%%%%%%%%%%%%%%%%%%%%% Color Plots %%%%%%%%%%%%%%%%%%%%%
         %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-        function initializeColor(obj, figureName, valueName, storeName, numberRegions)
+        function initializeColor(obj, figureName, valueName, storeName, numberRegions, focusFigure)
             % create new figure if it does not exist
             figureObj = findobj('type', 'figure', 'name', figureName);
             if ishandle(figureObj)
                 obj.ColorPlot.(figureName).("Figure") = figureObj;
-                % figure(figureObj); % focus figure
+                if focusFigure
+                    figure(figureObj); % focus figure
+                end
             elseif ~isfield(obj.ColorPlot, figureName) || ~isfield(obj.ColorPlot.(figureName), "Figure") || ~ishandle(obj.ColorPlot.(figureName).("Figure"))
                 obj.ColorPlot.(figureName).("Figure") = figure('Name', figureName, 'NumberTitle', 'off');
             end

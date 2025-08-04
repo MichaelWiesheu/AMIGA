@@ -8,13 +8,15 @@ classdef PLT_Lines < handle
         %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
         %%%%%%%%%%%%%%%%%%%%%% Line Plots %%%%%%%%%%%%%%%%%%%%%%
         %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-        function initializeLines(obj, figureName, valueName, storeName, lineDimension)
+        function initializeLines(obj, figureName, valueName, storeName, lineDimension, focusFigure)
             % create new figure if it does not exist
             figureObj = findobj('type', 'figure', 'name', figureName);
             figureName = matlab.lang.makeValidName(figureName);
             if ishandle(figureObj)
                 obj.LinesPlot.(figureName).("Figure") = figureObj;
-                % figure(figureObj); % focus figure
+                if focusFigure
+                    figure(figureObj); % focus figure
+                end
             elseif ~isfield(obj.LinesPlot, figureName) || ~isfield(obj.LinesPlot.(figureName), "Figure") || ~ishandle(obj.LinesPlot.(figureName).("Figure"))
                 obj.LinesPlot.(figureName).("Figure") = figure('Name', figureName, 'NumberTitle', 'off');
             end
@@ -97,13 +99,15 @@ classdef PLT_Lines < handle
         %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
         %%%%%%%%%%%%%%%%%%%%%% Vector Plots %%%%%%%%%%%%%%%%%%%%
         %%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%%
-        function initializeVector(obj, figureName, valueName, storeName, vectorDimension)
+        function initializeVector(obj, figureName, valueName, storeName, vectorDimension, focusFigure)
             % create new figure if it does not exist
             figureObj = findobj('type', 'figure', 'name', figureName);
             figureName = matlab.lang.makeValidName(figureName);
             if ishandle(figureObj)
                 obj.VectorPlot.(figureName).("Figure") = figureObj;
-                % figure(figureObj); % focus figure
+                if focusFigure
+                    figure(figureObj); % focus figure
+                end
             elseif ~isfield(obj.VectorPlot, figureName) || ~isfield(obj.VectorPlot.(figureName), "Figure") || ~ishandle(obj.VectorPlot.(figureName).("Figure"))
                 obj.VectorPlot.(figureName).("Figure") = figure('Name', figureName, 'NumberTitle', 'off');
             end

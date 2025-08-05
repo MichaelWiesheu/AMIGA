@@ -21,7 +21,15 @@ classdef PLT_TriangularPattern < PLT_Lines
                 obj.ScalarPlot.(figureName).("Figure") = figure('Name', figureName, 'NumberTitle', 'off');
             end
             hold on
-            obj.ScalarPlot.(figureName).(valueName).(storeName).Plot = gobjects(1);
+            if ~isfield(obj.ScalarPlot, figureName) || ~isfield(obj.ScalarPlot.(figureName), valueName) || ~isfield(obj.ScalarPlot.(figureName).(valueName), storeName)
+                obj.ScalarPlot.(figureName).(valueName).(storeName).Plot = gobjects(1);
+                obj.resetScalar(figureName, valueName, storeName, triangleDimensions);
+            elseif any(obj.ScalarPlot.(figureName).(valueName).(storeName).triangleDimension ~= triangleDimensions, "all")
+                obj.resetScalar(figureName, valueName, storeName, triangleDimensions);
+            end
+        end
+
+        function resetScalar(obj, figureName, valueName, storeName, triangleDimensions)
             obj.ScalarPlot.(figureName).(valueName).(storeName).triangleDimension = triangleDimensions;
             nFaces = 0;
             nVertices = 0;

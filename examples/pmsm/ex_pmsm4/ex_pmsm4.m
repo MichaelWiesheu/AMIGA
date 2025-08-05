@@ -107,7 +107,6 @@ y0 = Motor.solveStatic();
 angles = 0:1:12;
 time = deg2rad(angles)/omegaMech;
 Torques = zeros(size(angles));
-TorquesInt = zeros(size(angles));
 Sol = zeros(Motor.NumberDOF, numel(angles));
 progressbar("Angles start")
 for iAngle = 1:numel(angles)
@@ -143,7 +142,6 @@ hold on
 symm = 2;
 angleShift = 180/12;    % rotor is shifted in comparison to reference
 plot(angles+angleShift, symm*Torques);
-% plot(angles+angleShift, pp*TorquesInt);
 
 % a = readtable("loadless2.dat");
 a = readtable("load2.dat");

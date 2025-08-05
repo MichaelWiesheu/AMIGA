@@ -41,7 +41,7 @@ IGA_BCperiodic(Stator, 3, 4);
 %% Circuit connection
 phase0 = -20;
 NumberWindings = 328;
-I0 = 0;
+I0 = 0.3;
 pp = 2;
 
 phaseDefU(1).Regions = 3;        phaseDefU(1).Direction = 1;

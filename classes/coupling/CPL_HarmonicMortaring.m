@@ -34,7 +34,7 @@ classdef CPL_HarmonicMortaring < EQS_Element
             end
             
             if abs(obj.CouplingInterface1.Radius - obj.CouplingInterface2.Radius) > args.tolerance
-                warning('CPL_HarmonicMortaring: Radii of coupling circles are different! \t Radius 1: %.10g \t Radius 2: %.10g \t Difference %.10g \n', obj.CouplingInterface1.Radius, obj.CouplingInterface2.Radius, abs(obj.CouplingInterface1.Radius - obj.CouplingInterface2.Radius));
+                warning('CPL_HarmonicMortaring: Radii of coupling circles are different! \t Radius 1: %.10g \t Radius 2: %.10g \t Difference: %.10g \n', obj.CouplingInterface1.Radius, obj.CouplingInterface2.Radius, abs(obj.CouplingInterface1.Radius - obj.CouplingInterface2.Radius));
             end
             % check which region is outside and inside by comparing the first region
             if vecnorm(region1.getRegionCenter(1, true)) < vecnorm(region2.getRegionCenter(1, true))
@@ -148,6 +148,9 @@ classdef CPL_HarmonicMortaring < EQS_Element
             obj.Solution.Time = ts;
             obj.Solution.Values = ys(obj.couplingDOFs, :);
             obj.Solution.Torque = zeros(size(ts));
+            if ~isempty(obj.RotationFunction)
+                obj.Region1.Solution.RotationAngle = obj.RotationFunction(ts);
+            end
             for iT = 1:numel(ts)
                 t = ts(iT);
                 if ~isempty(obj.RotationFunction)

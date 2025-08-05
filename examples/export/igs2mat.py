@@ -46,9 +46,11 @@ if __name__ == "__main__":
             Matlab2GmshMap = [0,2,1,3]
             bndTags.append(boundary_edges[Matlab2GmshMap[patchSide[1]-1]][1])
         gmsh.model.addPhysicalGroup(1, bndTags, physicalTag, bndName)
-        #entities = gmsh.model.getEntitiesForPhysicalGroup(1, bnd)
+        #entities = gmsh.model.getEntitiesForPhysicalGroup(1, physicalTag)
         #if bndName == 'Coupling':
-        #    gmsh.model.mesh.setSize([(1,bnd)], meshSize*0.01)
+        #   for line in entities:
+        #       gmsh.model.mesh.setSize([(1,line)], meshSize*0.01)
+        #       print(physicalTag)
 
     # meshing
     gmsh.option.setNumber("Mesh.CharacteristicLengthMin", meshSize*0.8)

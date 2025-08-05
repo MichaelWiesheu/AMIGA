@@ -6,16 +6,17 @@ addpath(genpath("../../../"));
 %% Rotor Field
 [srfRotor, regionsRotor, boundariesRotor, paramsRotor] = GEO_IMrotor_C_1(preview=false);
 % Discretization
-RotorField = IGA_RegionMagnetic([3,3], [2,2], 0.1);
+RotorField = IGA_RegionMagnetic([6,6], [2,2], 0.1);
 RotorField.importSurface(srfRotor, regionsRotor, boundariesRotor);
 % Materials
 RotorField.resetMaterials();
 RotorCore = MAT_M27(RotorField, 1, "LaminationThickness", 0.635e-4);
 RotorCore.setLinear(true);
 RotorCore.setRelativePermeability(2000);
+RotorCore.setConductivity(0);
 MAT_Air(RotorField, 2);
 RotorBars = MAT_Aluminum(RotorField, 3:9);
-RotorBars.setConductivity(32e6);
+RotorBars.setConductivity(30e6);
 % Boundary conditions
 RotorField.resetBoundaryConditions()
 IGA_BCdirichlet(RotorField, 1);
@@ -60,13 +61,14 @@ end
 %% Stator Field
 [srfStator, regionsStator, boundariesStator, paramsStator] = GEO_DISstator_1(preview=false);
 % Discretization
-StatorField = IGA_RegionMagnetic([2, 2], [2,2], 0.1);
+StatorField = IGA_RegionMagnetic([5, 5], [2,2], 0.1);
 StatorField.importSurface(srfStator, regionsStator, boundariesStator);
 % Materials
 StatorField.resetMaterials();
 StatorCore = MAT_M27(StatorField, 1, "LaminationThickness", 0.635e-4);
 StatorCore.setLinear(true);
 StatorCore.setRelativePermeability(2000);
+StatorCore.setConductivity(0);
 MAT_Air(StatorField, 2);
 StatorWindings = MAT_Copper(StatorField, 3:20);
 StatorWindings.setConductivity(0);
@@ -138,7 +140,7 @@ Stator.addElement(PhaseW);
 
 %% Rotor-Stator Coupling
 Coupling = CPL_HarmonicMortaring(RotorField, 2, StatorField, 2);
-Coupling.setHarmonics("automatic", "SymmetryType", "antiperiodic");
+Coupling.setHarmonics("automatic", "SymmetryType", "antiperiodic", "DofRatio", 0.4);
 
 %% Full Simulation
 MotorSim = EQS_System();

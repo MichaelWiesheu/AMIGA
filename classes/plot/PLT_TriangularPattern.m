@@ -132,6 +132,7 @@ classdef PLT_TriangularPattern < PLT_Lines
         function initializeColor(obj, figureName, valueName, storeName, numberRegions, focusFigure)
             % create new figure if it does not exist
             figureObj = findobj('type', 'figure', 'name', figureName);
+            figureName = matlab.lang.makeValidName(figureName);
             if ishandle(figureObj)
                 obj.ColorPlot.(figureName).("Figure") = figureObj;
                 if focusFigure
@@ -141,9 +142,17 @@ classdef PLT_TriangularPattern < PLT_Lines
                 obj.ColorPlot.(figureName).("Figure") = figure('Name', figureName, 'NumberTitle', 'off');
             end
             hold on
-            obj.ColorPlot.(figureName).(valueName).(storeName).Plot = gobjects(numberRegions, 1);
-            obj.ColorPlot.(figureName).(valueName).(storeName).NumberRegions = numberRegions;
+            % if field does not exist or plot dimension changed: reset values
+            if ~isfield(obj.ColorPlot, figureName) || ~isfield(obj.ColorPlot.(figureName), valueName) || ~isfield(obj.ColorPlot.(figureName).(valueName), storeName)
+                obj.ColorPlot.(figureName).(valueName).(storeName).Plot = gobjects(numberRegions, 1);
+                obj.resetColor(figureName, valueName, storeName, numberRegions);
+            elseif any(obj.ColorPlot.(figureName).(valueName).(storeName).NumberRegions ~= numberRegions, "all")
+                obj.resetColor(figureName, valueName, storeName, numberRegions);
+            end
+        end
 
+        function resetColor(obj, figureName, valueName, storeName, numberRegions)
+            obj.ColorPlot.(figureName).(valueName).(storeName).NumberRegions = numberRegions;
             % for iDim = 1:size(numberRegions, 1)
             %     obj.ColorPlot.(figureName).(valueName).(storeName).Faces = NaN(numberRegions(iDim,:));
             %     obj.ColorPlot.(figureName).(valueName).(storeName).Vertices = NaN(numberRegions(iDim,:));

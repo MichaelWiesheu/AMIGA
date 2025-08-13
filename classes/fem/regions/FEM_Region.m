@@ -58,14 +58,10 @@ classdef FEM_Region < EQS_System
         end
             
         function generateMeshes(obj, degreeQuadrature, length)
-            mytimer("Meshes", "start");
-            obj.NumberRegions = max(obj.Triangles(:,4));
             for iRegion = 1:obj.NumberRegions
-                elemData = obj.Triangles(obj.Triangles(:, 4) == iRegion, :);
-                obj.MeshesEval{iRegion} = MESH_2Dtri(obj.Nodes, elemData(:,1:3), "DegreeQuadrature", degreeQuadrature, "length", length);
+                obj.MeshesEval{iRegion} = MESH_2Dtri(obj.Nodes, obj.Geometry(iRegion).Triangles, "DegreeQuadrature", degreeQuadrature, "length", length);
                 obj.Geometry(iRegion).Area = int_Omega(obj.MeshesEval{iRegion});
             end
-            mytimer("Meshes", "stop");
         end
 
         function importGMSH_m(obj, msh, scaling)

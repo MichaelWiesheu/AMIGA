@@ -112,16 +112,16 @@ classdef ROT_HarmonicMortaring < CPL_HarmonicMortaring
             subplot(2,1,1);
             
             hold on
-            plot(obj.Solution.Time, obj.Solution.Torque)
+            plot(obj.Solution.Time, obj.Solution.Torque, TUDa_getColor("1b"), LineWidth=1.5);
             xlabel("Time (s)");
-            ylabel("Torque (Nm");
+            ylabel("Torque (Nm)");
             grid on
             
             subplot(2,1,2);
             hold on
-            plot(obj.Solution.Time, obj.Solution.Omega)
+            plot(obj.Solution.Time, obj.Solution.Omega, TUDa_getColor("1b"), LineWidth=1.5);
             xlabel("Time (s)");
-            ylabel("Speed (rad/s)");
+            ylabel("Angular Frequency (rad/s)");
             grid on
         end
     end

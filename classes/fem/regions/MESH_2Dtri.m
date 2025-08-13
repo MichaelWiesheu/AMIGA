@@ -11,6 +11,7 @@ classdef MESH_2Dtri
         jacdet;
         length;
         map, map_jac, map_det;
+        map_inv;
 
         quad_param
     end
@@ -62,11 +63,14 @@ classdef MESH_2Dtri
             cy = nodes(elements(:, 3), 2);
             vals = permute(cat(3, [ax-cx, bx-cx], [ay-cy, by-cy]), [3,2,1]);
             rhs = permute([cx, cy], [2,1]);
-            obj.map = @(PTS) permute(tensorprod(vals, PTS, 2, 1) + rhs, [1,3,2]);
+            % PTS: 2xnpts (x nel)
+            obj.map = @(PTS) permute(sum(vals.*permute(PTS, [4,1,3,2]), 2), [1,4,3,2]) + permute(rhs, [1,3,2]);
             obj.map_jac = @(PTS) repmat(permute(vals, [1,2,4,3]), [1, 1, size(PTS, 2)]);
-            obj.map_det = @(PTS) repmat(permute(abs((ax-cx).*(by-cy) - (ay-cy).*(bx-cx)), [2,1]), [size(PTS,2), 1]);
-            % TBD inverse mapping vectorized ?
-            % msh_triangle.msh_region{iRegion}.map_inv{iEl} = @(PTS) [by-cy, -(bx-cx); -(ay-cy), ax-cx]/((ax-cx)*(by-cy) - (ay-cy)*(bx-cx)) *(PTS - [cx;cy]);
+            obj.map_det = @(PTS) repmat(permute(abs((ax-cx).*(by-cy) - (ay-cy).*(bx-cx)), [2,1]), [size(PTS, 2), 1]);
+            
+            % obj.map_inv{iEl} = @(PTS) [by-cy, -(bx-cx); -(ay-cy), ax-cx]/((ax-cx)*(by-cy) - (ay-cy)*(bx-cx)) *(PTS - [cx;cy]);
+            lhs = permute(cat(3, [by-cy, cy-ay], [cx-bx, ax-cx]) ./ ((ax-cx).*(by-cy) - (ay-cy).*(bx-cx)), [2,3,1]);
+            obj.map_inv = @(PTS) permute(sum(lhs.*permute((PTS - permute(cat(3, cx,cy), [3,2,1])), [4,1,3,2]), 2), [1,4,3,2]);
 
             obj.quad_param = [qn{1}; qn{2}];
             obj.geo_map = obj.map(obj.quad_param);

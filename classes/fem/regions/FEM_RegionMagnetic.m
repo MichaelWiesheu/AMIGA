@@ -58,7 +58,7 @@ classdef FEM_RegionMagnetic < FEM_Region
             obj.plotScalar("MagneticFluxDensity", t, "FlattenPlot", true, "EdgeColor", args.EdgeColor);
             % obj.plotContour("MagneticFluxDensity", t, "filled", true, "LineColor", "none", "LevelLimits", args.cLimits);
             hold on
-            obj.plotBoundary("MagneticFluxDensity", "MagneticFluxDensity");
+            obj.plotBoundary(t, "MagneticFluxDensity", "MagneticFluxDensity");
             obj.plotVector("MagneticFluxDensity", t, Scaling=args.Scaling, Color=args.ArrowColor, LineWidth=args.LineWidth);
 
             c = colorbar();
@@ -81,7 +81,7 @@ classdef FEM_RegionMagnetic < FEM_Region
                 args.nLevels = 20;
                 args.LevelLimits = [];
             end
-            obj.plotGeometry(t,false, "FigureName", "MagneticPotentialLines", "ValueName", "MagneticPotentialLines", "StoreName", "Geometry");
+            obj.plotGeometry(t, false, "FigureName", "MagneticPotentialLines", "ValueName", "MagneticPotentialLines", "StoreName", "Geometry");
             obj.plotContour("MagneticVectorPotential", t, "FigureName", "MagneticPotentialLines", "nLevels", args.nLevels, "LevelLimits", args.LevelLimits);
         end
         

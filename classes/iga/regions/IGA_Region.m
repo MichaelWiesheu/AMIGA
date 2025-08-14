@@ -491,7 +491,8 @@ classdef IGA_Region < EQS_System
             
             obj.plotRegions(t, "FigureName", args.FigureName, "ValueName", args.ValueName, "StoreName", args.StoreName);
             obj.plotBoundary(t, args.FigureName, args.ValueName);
-            axis equal
+            daspect([1,1,1]);
+            % axis equal
         end
 
         function plotRegions(obj, t, args)

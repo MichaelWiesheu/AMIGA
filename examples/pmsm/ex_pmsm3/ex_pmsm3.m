@@ -19,7 +19,7 @@ Magnet1 = MAT_Magnet(Rotor, 3, @(x,y) atan2(y,x), "Remanence", 0.41, "RelativePe
 Magnet2 = MAT_Magnet(Rotor, 4, @(x,y) atan2(y,x)+pi, "Remanence", 0.41, "RelativePermeability", 1.1);
 % Boundary Conditions
 Rotor.resetBoundaryConditions()
-IGA_BCfloating(Rotor, 2);
+IGA_BCfloating(Rotor, 1);
 IGA_BCperiodic(Rotor, 3, 4);
 
 %% Stator
@@ -65,7 +65,7 @@ PhaseV = MNA_StrandedConductor(StatorWindings, phaseDefV, CircuitSt, [2,0], "Num
 PhaseW = MNA_StrandedConductor(StatorWindings, phaseDefW, CircuitSt, [3,0], "NumberWindings", NumberWindings, "Resistance", 11.2/2, "PlotColor", TUDa_getColor("1c"));
 
 %% Coupling
-Coupling = CPL_HarmonicMortaring(Rotor, 1, Stator, 2);
+Coupling = CPL_HarmonicMortaring(Rotor, 2, Stator, 2);
 Coupling.setHarmonics("automatic", "SymmetryType", "periodic", "IncludeOffset", true);
 
 %%

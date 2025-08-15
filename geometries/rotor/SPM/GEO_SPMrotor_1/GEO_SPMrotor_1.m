@@ -43,10 +43,10 @@ function [srf, regions, boundaries, params] = GEO_SPMrotor_1(params)
     regions.Magnet1 = [2,8];
 
     % boundary definition
-    boundaries.Coupling.patches = [3,6,9,12];
-    boundaries.Coupling.sides = [4,4,4,4];
     boundaries.Dirichlet.patches = [1,4,7,10];
     boundaries.Dirichlet.sides = [3,3,3,3];
+    boundaries.Coupling.patches = [3,6,9,12];
+    boundaries.Coupling.sides = [4,4,4,4];
     
     % Copy and rotate
     nsrf = numel(srf);

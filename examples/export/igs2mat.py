@@ -41,7 +41,10 @@ if __name__ == "__main__":
     for bndName in boundaryTag2PatchSide:
         physicalTag += 1
         bndTags = []
-        for patchSide in zip(boundaryTag2PatchSide[bndName]['patches'], boundaryTag2PatchSide[bndName]['sides']):
+        patches = np.array(boundaryTag2PatchSide[bndName]['patches']).reshape(-1)
+        sides = np.array(boundaryTag2PatchSide[bndName]['sides']).reshape(-1)
+
+        for patchSide in zip(patches, sides):
             boundary_edges = gmsh.model.getBoundary([(2, patchSide[0])], oriented=False)
             Matlab2GmshMap = [0,2,1,3]
             bndTags.append(boundary_edges[Matlab2GmshMap[patchSide[1]-1]][1])

@@ -1,7 +1,7 @@
 % TBD is this COMPUMAG TEAM benchmark ?
 function [srf, regions, boundaries, params] = GEO_Transformer2(params)
     arguments
-        params.preview = true;
+        params.preview (1,1) logical = true;
         params.L1 = 30e-3;
         params.L2 = 21e-3;
         params.L3 = 63e-3;

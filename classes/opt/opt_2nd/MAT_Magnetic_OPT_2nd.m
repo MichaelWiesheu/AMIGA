@@ -10,7 +10,7 @@ classdef MAT_Magnetic_OPT_2nd < MAT_Magnetic_OPT & OPT_Element_2nd
                 args.FillFactor = 1;
                 args.PlotColor = [0.9,0.3,0.4];
             end
-            args = unpack(args);
+            args = namedargs2cell(args);
             obj@MAT_Magnetic_OPT(region, regionNumbers, args{:});
         end
 
@@ -19,15 +19,15 @@ classdef MAT_Magnetic_OPT_2nd < MAT_Magnetic_OPT & OPT_Element_2nd
             
             indArea = findStructName(obj.OptimizationResponses, "Area");
             if ~isempty(indArea) && ~isempty(obj.Region.dCdP)
-                Lxx(:,:, indArea) = op_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum,:,:), obj.Region.d2CdP2(obj.SpaceGeo.gnum,:,:,:));
+                Lxx(:,:, indArea) = int_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum,:,:), obj.Region.d2CdP2(obj.SpaceGeo.gnum,:,:,:));
             end
             indVolume = findStructName(obj.OptimizationResponses, "Volume");
             if ~isempty(indVolume) && ~isempty(obj.Region.dCdP)
-                Lxx(:,:, indVolume) = obj.Mesh.length*op_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum,:,:), obj.Region.d2CdP2(obj.SpaceGeo.gnum,:,:,:));
+                Lxx(:,:, indVolume) = obj.Mesh.length*int_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum,:,:), obj.Region.d2CdP2(obj.SpaceGeo.gnum,:,:,:));
             end
             indCost = findStructName(obj.OptimizationResponses, "Cost");
             if ~isempty(indCost) && ~isempty(obj.Region.dCdP)
-                Lxx(:,:, indCost) = obj.Mesh.length*obj.getRho()*obj.getCostperKG()*op_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum,:,:), obj.Region.d2CdP2(obj.SpaceGeo.gnum,:,:,:));
+                Lxx(:,:, indCost) = obj.Mesh.length*obj.getRho()*obj.getCostperKG()*int_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum,:,:), obj.Region.d2CdP2(obj.SpaceGeo.gnum,:,:,:));
             end
 
             indTorque = findStructName(obj.OptimizationResponses, "Torque");
@@ -39,9 +39,9 @@ classdef MAT_Magnetic_OPT_2nd < MAT_Magnetic_OPT & OPT_Element_2nd
                
                 if obj.IsLinearMAG
                     nu = obj.getReluctivity();
-                    dT = - obj.Mesh.length*nu*op_D_DP_DP_gradu_u_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, d2CdP2);
+                    dT = - obj.Mesh.length*nu*int_D_DP_DP_gradu_u_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, d2CdP2);
                 else
-                    dT = - obj.Mesh.length*op_D_DP_DP_gradu_u_nu_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, d2CdP2, obj, 1);
+                    dT = - obj.Mesh.length*int_D_DP_DP_gradu_u_nu_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, d2CdP2, obj, 1);
                 end
                 
                 Lxx(:, :, indTorque) = dT;
@@ -65,17 +65,17 @@ classdef MAT_Magnetic_OPT_2nd < MAT_Magnetic_OPT & OPT_Element_2nd
 
                 if obj.IsLinearMAG
                     nu = obj.getReluctivity();
-                    dT = - obj.Mesh.length*nu*op_D_DP_gradu_u_gradv(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, z_T, dCdP);
-                    % dT = dT - nu/obj.Length*op_D_DP_gradu_u_gradv_mp_eval(obj.Spaces, obj.SpacesEval, obj.Spaces, obj.SpacesEval, ...
+                    dT = - obj.Mesh.length*nu*int_D_DP_gradu_u_gradv(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, z_T, dCdP);
+                    % dT = dT - nu/obj.Length*int_D_DP_gradu_u_gradv_mp_eval(obj.Spaces, obj.SpacesEval, obj.Spaces, obj.SpacesEval, ...
                     %         obj.SpacesGeo, obj.SpacesGeoEval, obj.Meshes, obj.MeshesEval, z_T, obj.dCdP, patches)';
                 else
                     % first contribution
-                    dT = - obj.Mesh.length*op_D_DY_DP_gradu_u_nu_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, obj, 1) ...;
-                         - obj.Mesh.length*op_D_DP_gradu_nu_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, obj, 1);
-                    % dT = dT - op_D_DY_DP_gradu_u_nu_gradv_v_mp_eval(obj.Spaces, obj.SpacesEval, obj.Spaces, obj.SpacesEval, ...
+                    dT = - obj.Mesh.length*int_D_DY_DP_gradu_u_nu_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, obj, 1) ...;
+                         - obj.Mesh.length*int_D_DP_gradu_nu_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, obj, 1);
+                    % dT = dT - int_D_DY_DP_gradu_u_nu_gradv_v_mp_eval(obj.Spaces, obj.SpacesEval, obj.Spaces, obj.SpacesEval, ...
                     %     obj.SpacesGeo, obj.SpacesGeoEval, obj.Meshes, obj.MeshesEval, y, z_T, obj.dCdP, mat, obj.Length, patches)';
                     % second contribution
-                    % dT = dT - op_D_DP_gradu_nu_gradv_v_mp_eval(obj.Spaces, obj.SpacesEval, obj.Spaces, obj.SpacesEval, ...
+                    % dT = dT - int_D_DP_gradu_nu_gradv_v_mp_eval(obj.Spaces, obj.SpacesEval, obj.Spaces, obj.SpacesEval, ...
                     %     obj.SpacesGeo, obj.SpacesGeoEval, obj.Meshes, obj.MeshesEval, y, z_T, obj.dCdP, mat, obj.Length, patches)';
                 end
                 Lxy(:, :, indTorque) = sptensor(dT');
@@ -95,7 +95,7 @@ classdef MAT_Magnetic_OPT_2nd < MAT_Magnetic_OPT & OPT_Element_2nd
             if ~isempty(indTorque)
                 z_T = z(:, indTorque);
                 if ~obj.IsLinearMAG
-                    Lyy(:, :, indTorque) = sptensor(- obj.Mesh.length*op_D_DY_DY_gradu_u_nu_gradv_v(obj.Space, obj.Space, obj.Mesh, y, z_T, obj, 1));
+                    Lyy(:, :, indTorque) = sptensor(- obj.Mesh.length*int_D_DY_DY_gradu_u_nu_gradv_v(obj.Space, obj.Space, obj.Mesh, y, z_T, obj, 1));
                 end
             end
         end

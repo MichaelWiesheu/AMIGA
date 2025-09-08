@@ -64,17 +64,17 @@ classdef MAT_Magnet_OPT < MAT_Magnet & OPT_Element
             indCost = findStructName(obj.OptimizationResponses, "Cost");
             if ~isempty(indCost)
                 dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum,:,:);
-                drdx(indCost, :) = obj.getCostperKG()*obj.getRho()*obj.Mesh.length*op_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
+                drdx(indCost, :) = obj.getCostperKG()*obj.getRho()*obj.Mesh.length*int_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
             end
             indVolume = findStructName(obj.OptimizationResponses, "Volume");
             if ~isempty(indVolume)
                 dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum,:,:);
-                drdx(indVolume, :) = obj.Mesh.length*op_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
+                drdx(indVolume, :) = obj.Mesh.length*int_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
             end
             indArea = findStructName(obj.OptimizationResponses, "Area");
             if ~isempty(indArea)
                 dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum,:,:);
-                drdx(indArea, :) = op_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
+                drdx(indArea, :) = int_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
             end
         end
 
@@ -99,7 +99,7 @@ classdef MAT_Magnet_OPT < MAT_Magnet & OPT_Element
                     Step = (obj.OptimizationParameters(indAngle).Max - obj.OptimizationParameters(indAngle).Min)*1e-4;
                     dAngledP = (obj.AngleFunction(x(indAngle)+Step) - angle)/Step;
 
-                    Lx(indTorque, indAngle) = Lx(indTorque, indAngle) + obj.Mesh.length* dAngledP.* z_Torque'* op_d_dalpha_gradv_Br_bot(obj.Space, obj.Mesh, obj);
+                    Lx(indTorque, indAngle) = Lx(indTorque, indAngle) + obj.Mesh.length* dAngledP.* z_Torque'* int_d_dalpha_gradv_Br_bot(obj.Space, obj.Mesh, obj);
                 end
             end
 
@@ -118,12 +118,12 @@ classdef MAT_Magnet_OPT < MAT_Magnet & OPT_Element
             dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum,:,:);
             if obj.IsLinearMAG == true
                 nu = obj.getReluctivity();
-                dedx = - obj.Mesh.length*nu*op_D_DP_gradu_u_gradv(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, dCdP);
+                dedx = - obj.Mesh.length*nu*int_D_DP_gradu_u_gradv(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, dCdP);
             else
-                dedx = - obj.Mesh.length*op_D_DP_gradu_u_nu_gradv(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, dCdP, obj);
+                dedx = - obj.Mesh.length*int_D_DP_gradu_u_nu_gradv(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, dCdP, obj);
             end
 
-            dedx = dedx + obj.Mesh.length*op_D_DP_gradv_Br_bot(obj.Space, obj.SpaceGeo, obj.Mesh, dCdP, obj);
+            dedx = dedx + obj.Mesh.length*int_D_DP_gradv_Br_bot(obj.Space, obj.SpaceGeo, obj.Mesh, dCdP, obj);
             
             % change of RHS due to change of magnetization direction
             if ~isempty(obj.AngleFunction) && ~ isempty(obj.AngleParameter)
@@ -133,7 +133,7 @@ classdef MAT_Magnet_OPT < MAT_Magnet & OPT_Element
                 % Numerical evaluation how parameter changes angle
                 Step = (obj.OptimizationParameters(indAngle).Max - obj.OptimizationParameters(indAngle).Min)*1e-4;
                 dAngledP = (obj.AngleFunction(x(indAngle)+Step) - angle)/Step;
-                dedx(:, indAngle) = dedx(:, indAngle) + obj.Mesh.length*dAngledP*op_d_dalpha_gradv_Br_bot(obj.Space, obj.Mesh, obj);
+                dedx(:, indAngle) = dedx(:, indAngle) + obj.Mesh.length*dAngledP*int_d_dalpha_gradv_Br_bot(obj.Space, obj.Mesh, obj);
             end
         end
     end

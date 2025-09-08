@@ -193,6 +193,29 @@ classdef MAT_Magnetic < MAT & EQS_Element
             Hy = nu.*By;
         end
 
+        % default function for isotropic material
+        function E = getEnergyDensity(obj, Bx, By, ~, ~)
+            B = (Bx.^2 + By.^2).^0.5;
+            if obj.IsLinearMAG
+                E = 1./(2*obj.getPermeability(B)).*B.^2;
+            else
+                E = ppval(obj.HBsplineInt, B);
+            end
+        end
+
+        % default function for isotropic material
+        function C = getCoenergyDensity(obj, Bx, By, ~, ~)
+            if obj.IsLinearMAG
+                C = 1./(2*obj.getPermeability(B)).*B.^2;
+            else
+                C = B.^2./obj.getPermeability(B) - obj.getEnergyDensity(Bx, By);
+            end
+        end
+
+        function D = getDemagnetization(obj, Bx, By, x, y)
+            D = zeros(size(x));
+        end
+
         function Jz = getCurrentDensity(obj, t, AzPrime, reg, x, y)
             % default: plain massive solid
             if obj.IsLaminatedZ || obj.getConductivity() == 0
@@ -246,22 +269,6 @@ classdef MAT_Magnetic < MAT & EQS_Element
                 d2nudB2 = (ppval(obj.HBsplineDer2, B).*B.^2 - 2* ppval(obj.HBsplineDer, B).*B  + 2*ppval(obj.HBspline, B))./(B.^3);
                 B2correct = B(B>obj.Bvalues(end));
                 d2nudB2(B>obj.Bvalues(end)) = -2*(obj.Bvalues(end)-obj.Mu0*obj.Hvalues(end))/obj.Mu0./B2correct.^3; 
-            end
-        end
-
-        function C = getCoenergy(obj, B)
-            if obj.IsLinearMAG
-                C = 1/(2*obj.getPermeability(B))*B.^2;
-            else
-                C = B.^2./obj.getPermeability(B) - obj.getEnergy(B);
-            end
-        end
-        
-        function E = getEnergy(obj, B)
-            if obj.IsLinearMAG
-                E = 1/(2*obj.getPermeability(B))*B.^2;
-            else
-                E = ppval(obj.HBsplineInt, B);
             end
         end
 

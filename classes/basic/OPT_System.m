@@ -1,4 +1,4 @@
-classdef  OPT_System < DAE_System & OPT_Element
+classdef  OPT_System < EQS_System & OPT_Element
     properties
         OptimizationObjectives, NumberOptimizationObjectives;
         OptimizationConstraints, NumberOptimizationConstraints;
@@ -242,7 +242,7 @@ classdef  OPT_System < DAE_System & OPT_Element
                 y0 = obj.lasty;
             end
             mytimer("FirstOrder-Newton", "start");
-            [y, Jac] = obj.solveStatic(t, y0, false);
+            [y, Jac] = obj.solveStatic(t, y0, "Verbose", false);
             mytimer("FirstOrder-Newton", "stop");
             obj.lasty = y;
             mytimer("FirstOrder-Responses", "start");

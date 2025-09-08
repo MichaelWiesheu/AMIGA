@@ -41,7 +41,7 @@ Test-AirGapElement:
   tags:
     - linux
     
-IGA-Examples-Circuit:
+AMIGA-Examples-Circuit:
   stage: test
   script:
     - module load matlab
@@ -50,7 +50,7 @@ IGA-Examples-Circuit:
   tags:
     - linux
     
-IGA-Examples-PMSM:
+AMIGA-Examples-PMSM:
   stage: test
   script:
     - module load matlab
@@ -59,7 +59,7 @@ IGA-Examples-PMSM:
   tags:
     - linux
     
-IGA-Examples-IM:
+AMIGA-Examples-IM:
   stage: test
   script:
     - module load matlab
@@ -68,7 +68,7 @@ IGA-Examples-IM:
   tags:
     - linux
     
-IGA-Examples-Magnet:
+AMIGA-Examples-Magnet:
   stage: test
   script:
     - module load matlab
@@ -87,3 +87,29 @@ IGA-BoundaryCondition:
   tags:
     - linux
 
+AMIGA-Thermal:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests"
+    - matlab -nodesktop -wait -r test_examples_thermal
+  tags:
+    - linux
+    
+AMIGA-Optimization1:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests"
+    - matlab -nodesktop -wait -r test_optimization1
+  tags:
+    - linux
+    
+AMIGA-Optimization2:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests"
+    - matlab -nodesktop -wait -r test_optimization2
+  tags:
+    - linux

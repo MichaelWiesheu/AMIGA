@@ -42,7 +42,7 @@ classdef IGA_RegionMagnetic < IGA_Region
                 obj IGA_RegionMagnetic;
                 value {mustBeMember(value, ["MagneticFluxDensity", "MagneticVectorPotential", ...
                     "MagneticFieldStrength", "Remanence", "Permeability", "Reluctivity", "EnergyDensity", ...
-                    "LossDensity", "CurrentDensity", "Demagnetization", "MagneticForceDensity"])};
+                    "LossDensity", "CurrentDensity", "Demagnetization"])};
                 t=0;
                 args.FigureName = value;
                 args.ValueName = value;
@@ -99,10 +99,9 @@ classdef IGA_RegionMagnetic < IGA_Region
                         Bmag = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatch, "Bmag");
                         PlotValue = mat.getReluctivity(Bmag)*(4*pi*1e-7);
                     case "EnergyDensity"
-                        % Bmag = squeeze(sum(sum(obj.Geometry(patch).PlotValues{2}.* reshape(apatch, 1, 1, 1, []), 4).^2, 1).^0.5);
-                        % PlotValue = mat.getEnergy(Bmag);
-                        disp("TBD x and y")
-                        continue
+                        Bx = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatch, "Bx");
+                        By = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatch, "By");
+                        PlotValue = mat.getEnergyDensity(Bx, By, xEval, yEval);
                     case "CurrentDensity"
                         AzPrime = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatchPrime, "Az");
                         PlotValue = mat.getCurrentDensity(t, AzPrime, reg, xEval, yEval);
@@ -110,11 +109,9 @@ classdef IGA_RegionMagnetic < IGA_Region
                         AzPrime = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatchPrime, "Az");
                         PlotValue = mat.getLossDensity(t, AzPrime, reg, xEval, yEval);
                     case "Demagnetization"
-                        disp("TBD")
-                        continue
-                    case "MagneticForceDensity"
-                        disp("TBD")
-                        continue
+                        Bx = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatch, "Bx");
+                        By = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatch, "By");
+                        PlotValue = mat.getDemagnetization(Bx, By, xEval, yEval);
                 end
                 obj.PlotTool.setScalar(args.FigureName, args.ValueName, args.StoreName, patch, "XData", obj.Geometry(patch).PlotPoints{1}, ...
                     "YData", obj.Geometry(patch).PlotPoints{2}, "ZData", PlotValue, "CData", PlotValue, "flat", args.FlattenPlot, "absolute", args.AbsoluteValues, "scaling", args.Scaling);
@@ -157,14 +154,14 @@ classdef IGA_RegionMagnetic < IGA_Region
                 dofs = obj.Spaces.gnum{patch};
                 if isscalar(obj.Solution.Time)
                     apatch = obj.Solution.Values(dofs);
+                    apatchPrime = obj.Solution.ValuesDer(dofs);
                 else
                     apatch = interp1(obj.Solution.Time, obj.Solution.Values(dofs,:)', t)';
+                    apatchPrime = interp1(obj.Solution.Time, obj.Solution.ValuesDer(dofs,:)', t)';
                 end
                 % evaluation always at unrotated geometry
                 pnts = obj.getGeoPlotPoints(obj.Geometry(patch).nurbs, obj.Geometry(patch).PlotPointsParam, 0);
                 xEval = reshape(pnts{1,1}, [], 1); yEval = reshape(pnts{2,1}, [], 1);
-                % xEval = reshape(obj.Geometry(patch).PlotMeshScalar.geo_map(1,1,:), [], 1);
-                % yEval = reshape(obj.Geometry(patch).PlotMeshScalar.geo_map(2,1,:), [], 1);
                 % choose correct value
                 switch value
                     case "MagneticFluxDensity"
@@ -186,23 +183,19 @@ classdef IGA_RegionMagnetic < IGA_Region
                         Bmag = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatch, "Bmag");
                         PlotValue = mat.getReluctivity(Bmag)*(4*pi*1e-7);
                     case "EnergyDensity"
-                        % Bx = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatch, "Bx");
-                        % By = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatch, "By");
-                        % PlotValue = mat.getEnergy(Bx, By);
-                        disp("TBD x and y")
-                        continue
+                        Bx = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatch, "Bx");
+                        By = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatch, "By");
+                        PlotValue = mat.getEnergyDensity(Bx, By, xEval, yEval);
                     case "CurrentDensity"
                         AzPrime = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatchPrime, "Az");
-                        PlotValue = mat.getCurrentDensity(t, AzPrime, reg, xEval, yEval);
+                        PlotValue = mat.getCurrentDensity(t, AzPrime, patch, xEval, yEval);
                     case "LossDensity"
                         AzPrime = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatchPrime, "Az");
-                        PlotValue = mat.getLossDensity(t, AzPrime, reg, xEval, yEval);
+                        PlotValue = mat.getLossDensity(t, AzPrime, patch, xEval, yEval);
                     case "Demagnetization"
-                        disp("TBD")
-                        continue
-                    case "MagneticForceDensity"
-                        disp("TBD")
-                        continue
+                        Bx = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatch, "Bx");
+                        By = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatch, "By");
+                        PlotValue = mat.getDemagnetization(Bx, By, xEval, yEval);
                 end
                 obj.PlotTool.setContour(args.FigureName, args.ValueName, args.StoreName, patch, "XData", obj.Geometry(patch).PlotPoints{1}, ...
                     "YData", obj.Geometry(patch).PlotPoints{2}, "ZData", reshape(PlotValue, obj.Geometry(patch).PlotDimensions), "absolute", args.AbsoluteValues, "scaling", args.Scaling);
@@ -217,6 +210,7 @@ classdef IGA_RegionMagnetic < IGA_Region
                 obj
                 t = 0;
                 plotRemanence (1,1) logical = true;
+                args.FocusFigure (1,1) logical = true;
                 args.FigureName = "Geometry";
                 args.ValueName = "Geometry";
                 args.StoreName = "Geometry";
@@ -224,15 +218,14 @@ classdef IGA_RegionMagnetic < IGA_Region
             args1 = namedargs2cell(args);
             plotGeometry@IGA_Region(obj, t, args1{:});
             if plotRemanence
-                obj.plotVector("Remanence", t, "FigureName", args.FigureName, "ValueName", args.ValueName, "StoreName", "Remanence", LineWidth=2);
+                obj.plotVector("Remanence", t, "FigureName", args.FigureName, "ValueName", args.ValueName, "StoreName", "Remanence", "LineWidth", 2, "FocusFigure", args.FocusFigure);
             end
         end
 
         function plotVector(obj, value, t, args)
             arguments
                 obj IGA_RegionMagnetic;
-                value {mustBeMember(value, ["MagneticFluxDensity", "MagneticFieldStrength", ...
-                    "Remanence", "MagneticForceDensity"])};
+                value {mustBeMember(value, ["MagneticFluxDensity", "MagneticFieldStrength", "Remanence"])};
                 t=0;
                 args.FigureName = value;
                 args.ValueName = value;
@@ -270,8 +263,6 @@ classdef IGA_RegionMagnetic < IGA_Region
                 % evaluation always at unrotated geometry
                 pnts = obj.getGeoPlotPoints(obj.Geometry(patch).nurbs, obj.Geometry(patch).PlotPointsVectorParam, 0);
                 xEval = reshape(pnts{1,1}, [], 1); yEval = reshape(pnts{2,1}, [], 1);
-                % xEval = reshape(obj.Geometry(patch).PlotMeshVector.geo_map(1,1,:), [], 1);
-                % yEval = reshape(obj.Geometry(patch).PlotMeshVector.geo_map(2,1,:), [], 1);
                 % choose correct value
                 switch value
                     case "MagneticFluxDensity"
@@ -283,9 +274,6 @@ classdef IGA_RegionMagnetic < IGA_Region
                         [PlotValueU, PlotValueV] = mat.getMagneticFieldStrength(Bx, By, xEval, yEval);
                     case "Remanence"
                         [PlotValueU, PlotValueV] = mat.getRemanence(xEval, yEval);
-                    case "MagneticForceDensity"
-                        disp("TBD")
-                        continue
                 end
                 obj.PlotTool.setVector(args.FigureName, args.ValueName, args.StoreName, patch, "XData", obj.Geometry(patch).PlotPointsVector{1}, ...
                     "YData", obj.Geometry(patch).PlotPointsVector{2}, "UData", PlotValueU, "VData", PlotValueV, "Rotation", obj.RotationAngle);

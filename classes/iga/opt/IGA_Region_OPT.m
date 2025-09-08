@@ -21,7 +21,7 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
                 geometryFunction 
                 standardParameters struct = struct("preview", false);
             end
-            standardParameters = unpack(standardParameters);
+            standardParameters = namedargs2cell(standardParameters);
             obj.GeometryFunction = geometryFunction;
             [~,~,~, obj.StandardParameters] = geometryFunction(standardParameters{:});
         end
@@ -41,7 +41,7 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
                         params.(obj.OptimizationParameters(iParam).Name) = x(iParam);
                     end
                 end
-                unpackedParams = unpack(params);
+                unpackedParams = namedargs2cell(params);
                 warning('off', 'geopdes:nrbmultipatch')
                 [srf, regions, boundaries] = obj.GeometryFunction(unpackedParams{:});
     
@@ -55,17 +55,17 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
                     ControlPointsUpdate(ind_loc, 4) = reshape(srf(iPatch).coefs(4, :, :, :), [], 1);
                 end
                 % Apply control point offsets
-                for iCtrlPnt = 1:numel(obj.OptimizationControlPoints)
-                    % paramNr = find(obj.OptimizationControlPoints(iCtrlPnt).Name == vertcat(obj.OptimizationParameters.Name));
-                    paramNr = findStructName(obj.OptimizationParameters, obj.OptimizationControlPoints(iCtrlPnt).Name);
-                    dim = obj.OptimizationControlPoints(iCtrlPnt).Dimension;
-                    for CtrlPntNr = obj.OptimizationControlPoints(iCtrlPnt).Numbers
+                for iCtrlPntOffsets = 1:numel(obj.OptimizationControlPoints)
+                    paramNr = findStructName(obj.OptimizationParameters, obj.OptimizationControlPoints(iCtrlPntOffsets).Name);
+                    dim = obj.OptimizationControlPoints(iCtrlPntOffsets).Dimension;
+                    for iCtrlPnt = 1:numel(obj.OptimizationControlPoints(iCtrlPntOffsets).Numbers)
+                        CtrlPntNr = obj.OptimizationControlPoints(iCtrlPntOffsets).Numbers(iCtrlPnt);
                         if dim == "x"
                             ControlPointsUpdate(CtrlPntNr, 1) = ControlPointsUpdate(CtrlPntNr, 1) + x(paramNr);
                         elseif dim == "y"
                             ControlPointsUpdate(CtrlPntNr, 2) = ControlPointsUpdate(CtrlPntNr, 2) + x(paramNr);
                         elseif dim == "r"
-                            angle = atan2(obj.ControlPoints(CtrlPntNr, 2), obj.ControlPoints(CtrlPntNr, 1));
+                            angle = obj.OptimizationControlPoints(iCtrlPntOffsets).Angles(iCtrlPnt);
                             ControlPointsUpdate(CtrlPntNr, 1) = ControlPointsUpdate(CtrlPntNr, 1) + cos(angle)*x(paramNr);
                             ControlPointsUpdate(CtrlPntNr, 2) = ControlPointsUpdate(CtrlPntNr, 2) + sin(angle)*x(paramNr);
                         end
@@ -110,7 +110,7 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
 
             if ~isempty(obj.GeometryConstraintName)
                 xStruct = obj.xToStruct(x);
-                unpackedStruct = unpack(xStruct);
+                unpackedStruct = namedargs2cell(xStruct);
                 c = obj.GeometryConstraintFunction(unpackedStruct{:});
                 indGeometryConstraints = contains(vertcat(obj.OptimizationResponses.Name), obj.GeometryConstraintName);
                 r(indGeometryConstraints) = c;
@@ -184,7 +184,7 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
 
         function dcdx = geometryConstraintGradient(obj, x)
             xStruct = obj.xToStruct(x);
-            unpackedStruct = unpack(xStruct);
+            unpackedStruct = namedargs2cell(xStruct);
             c0 = obj.GeometryConstraintFunction(unpackedStruct{:});
             
             dcdx = zeros(numel(c0), obj.NumberOptimizationParameters);
@@ -193,7 +193,7 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
                 Step = (obj.OptimizationParameters(iParam).Max - obj.OptimizationParameters(iParam).Min)*1e-6;
                 x1(iParam) = x1(iParam) + Step;
                 xStruct1 = obj.xToStruct(x1);
-                unpackedStruct1 = unpack(xStruct1);
+                unpackedStruct1 = namedargs2cell(xStruct1);
                 c1 = obj.GeometryConstraintFunction(unpackedStruct1{:});
                 dcdx(:, iParam) = (c1-c0)/Step;
             end
@@ -225,16 +225,17 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
                 obj.dCdP(:,:,indUsedParams) = getdCdP(obj.GeometryFunction, obj.StandardParameters, checkParams, obj.SpacesGeo, steps);
             end
             % check optimization control points
-            for iCtrlPnt = 1:numel(obj.OptimizationControlPoints)
-                paramNr = find(obj.OptimizationControlPoints(iCtrlPnt).Name == vertcat(obj.OptimizationParameters.Name));
-                dim = obj.OptimizationControlPoints(iCtrlPnt).Dimension;
-                for CtrlPntNr = obj.OptimizationControlPoints(iCtrlPnt).Numbers
+            for iCtrlPntOffsets = 1:numel(obj.OptimizationControlPoints)
+                paramNr = findStructName(obj.OptimizationParameters, obj.OptimizationControlPoints(iCtrlPntOffsets).Name);
+                dim = obj.OptimizationControlPoints(iCtrlPntOffsets).Dimension;
+                for iCtrlPnt = 1:numel(obj.OptimizationControlPoints(iCtrlPntOffsets).Numbers)
+                    CtrlPntNr = obj.OptimizationControlPoints(iCtrlPntOffsets).Numbers(iCtrlPnt);
                     if dim == "x"
                         obj.dCdP(CtrlPntNr, 1, paramNr) = 1;
                     elseif dim == "y"
                         obj.dCdP(CtrlPntNr, 2, paramNr) = 1;
                     elseif dim == "r"
-                        angle = atan2(obj.ControlPoints(CtrlPntNr, 2), obj.ControlPoints(CtrlPntNr, 1));
+                        angle = obj.OptimizationControlPoints(iCtrlPntOffsets).Angles(iCtrlPnt);
                         obj.dCdP(CtrlPntNr, 1, paramNr) = cos(angle);
                         obj.dCdP(CtrlPntNr, 2, paramNr) = sin(angle);
                     end
@@ -305,6 +306,8 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
             obj.OptimizationControlPoints(pos).Name = name;
             obj.OptimizationControlPoints(pos).Numbers = numbers;
             obj.OptimizationControlPoints(pos).Dimension = dim;
+            % Angle for radial offset fixed from beginning
+            obj.OptimizationControlPoints(pos).Angles = atan2(obj.ControlPoints(numbers, 2), obj.ControlPoints(numbers, 1));
         end
 
         function plotOptimizationControlPoints(obj)
@@ -319,7 +322,7 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
         function plotFunction(obj, x, optimValues, state)
             obj.optimizationUpdate(x);
             % set(gcf, "Name", "Geometry")
-            obj.plotGeometry("FigureName", "Optimization Plot Function");
+            obj.plotGeometry("FigureName", "Optimization Plot Function", "FocusFigure", false);
             nrbexport(obj.Surface, obj.SaveDirectory + "/" + obj.Name+"Opt"+string(optimValues.iteration)+".txt")
         end
 

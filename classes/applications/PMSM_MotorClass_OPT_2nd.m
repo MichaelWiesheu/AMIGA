@@ -1,10 +1,8 @@
-classdef IGA_MotorClass_OPT_2nd < IGA_MotorClass_OPT & OPT_System_2nd
-
-
+classdef PMSM_MotorClass_OPT_2nd < PMSM_MotorClass_OPT & OPT_System_2nd
 
     methods
-        function obj = IGA_MotorClass_OPT_2nd(rotor, stator, coupling)
-            obj@IGA_MotorClass_OPT(rotor, stator, coupling);
+        function obj = PMSM_MotorClass_OPT_2nd(rotor, stator, coupling)
+            obj@PMSM_MotorClass_OPT(rotor, stator, coupling);
         end
 
         function H = hessian_responses(obj, x, t)

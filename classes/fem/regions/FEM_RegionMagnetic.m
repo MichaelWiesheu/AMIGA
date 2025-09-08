@@ -102,7 +102,7 @@ classdef FEM_RegionMagnetic < FEM_Region
                 obj FEM_RegionMagnetic;
                 value {mustBeMember(value, ["MagneticFluxDensity", "MagneticVectorPotential", ...
                     "MagneticFieldStrength", "Remanence", "Permeability", "Reluctivity", "EnergyDensity", ...
-                    "LossDensity", "CurrentDensity", "Demagnetization", "MagneticForceDensity"])};
+                    "LossDensity", "CurrentDensity", "Demagnetization"])};
                 t=0;
                 args.FigureName = value;
                 args.ValueName = value;
@@ -158,10 +158,9 @@ classdef FEM_RegionMagnetic < FEM_Region
                         Bmag = postprocess_magnetic(obj.Geometry(region).PlotSpaceScalar, apatch, "Bmag");
                         PlotValue = mat.getReluctivity(Bmag)*(4*pi*1e-7);
                     case "EnergyDensity"
-                        % Bmag = squeeze(sum(sum(obj.Geometry(region).PlotValues{2}.* reshape(apatch, 1, 1, 1, []), 4).^2, 1).^0.5);
-                        % PlotValue = mat.getEnergy(Bmag);
-                        disp("TBD x and y")
-                        continue
+                        Bx = postprocess_magnetic(obj.Geometry(region).PlotSpaceScalar, apatch, "Bx");
+                        By = postprocess_magnetic(obj.Geometry(region).PlotSpaceScalar, apatch, "By");
+                        PlotValue = mat.getEnergyDensity(Bx, By, xEval, yEval);
                     case "CurrentDensity"
                         AzPrime = postprocess_magnetic(obj.Geometry(region).PlotSpaceScalar, apatchPrime, "Az");
                         PlotValue = mat.getCurrentDensity(t, AzPrime, region, xEval, yEval);
@@ -169,11 +168,9 @@ classdef FEM_RegionMagnetic < FEM_Region
                         AzPrime = postprocess_magnetic(obj.Geometry(region).PlotSpaceScalar, apatchPrime, "Az");
                         PlotValue = mat.getLossDensity(t, AzPrime, region, xEval, yEval);
                     case "Demagnetization"
-                        disp("TBD")
-                        continue
-                    case "MagneticForceDensity"
-                        disp("TBD")
-                        continue
+                        Bx = postprocess_magnetic(obj.Geometry(region).PlotSpaceScalar, apatch, "Bx");
+                        By = postprocess_magnetic(obj.Geometry(region).PlotSpaceScalar, apatch, "By");
+                        PlotValue = mat.getDemagnetization(Bx, By, xEval, yEval);
                 end
                 xRot = [xEval, yEval]*[cos(obj.PlotAngle), sin(obj.PlotAngle); -sin(obj.PlotAngle), cos(obj.PlotAngle)];
                 obj.PlotTool.setScalar(args.FigureName, args.ValueName, args.StoreName, region, "XData", xRot(:,1), ...
@@ -186,8 +183,7 @@ classdef FEM_RegionMagnetic < FEM_Region
         function plotVector(obj, value, t, args)
             arguments
                 obj FEM_RegionMagnetic;
-                value {mustBeMember(value, ["MagneticFluxDensity", "MagneticFieldStrength", ...
-                    "Remanence", "MagneticForceDensity"])};
+                value {mustBeMember(value, ["MagneticFluxDensity", "MagneticFieldStrength", "Remanence"])};
                 t=0;
                 args.FigureName = value;
                 args.ValueName = value;
@@ -224,8 +220,6 @@ classdef FEM_RegionMagnetic < FEM_Region
                     end
                 end
                 % evaluation always at unrotated geometry
-                % pnts = obj.getGeoPlotPoints(obj.Geometry(region).nurbs, obj.Geometry(region).PlotPointsVectorParam, 0);
-                % xEval = reshape(pnts{1,1}, [], 1); yEval = reshape(pnts{2,1}, [], 1);
                 xEval = reshape(obj.Geometry(region).PlotMeshVector.geo_map(1,:,:), [], 1);
                 yEval = reshape(obj.Geometry(region).PlotMeshVector.geo_map(2,:,:), [], 1);
                 % choose correct value
@@ -239,9 +233,6 @@ classdef FEM_RegionMagnetic < FEM_Region
                         [PlotValueU, PlotValueV] = mat.getMagneticFieldStrength(Bx, By, xEval, yEval);
                     case "Remanence"
                         [PlotValueU, PlotValueV] = mat.getRemanence(xEval, yEval);
-                    case "MagneticForceDensity"
-                        disp("TBD")
-                        continue
                 end
                 xRot = [xEval, yEval]*[cos(obj.PlotAngle), sin(obj.PlotAngle); -sin(obj.PlotAngle), cos(obj.PlotAngle)];
                 obj.PlotTool.setVector(args.FigureName, args.ValueName, args.StoreName, region, "XData", xRot(:,1), ...
@@ -257,7 +248,7 @@ classdef FEM_RegionMagnetic < FEM_Region
                 obj FEM_RegionMagnetic;
                 value {mustBeMember(value, ["MagneticFluxDensity", "MagneticVectorPotential", ...
                     "MagneticFieldStrength", "Remanence", "Permeability", "Reluctivity", "EnergyDensity", ...
-                    "LossDensity", "CurrentDensity", "Demagnetization", "MagneticForceDensity"])};
+                    "LossDensity", "CurrentDensity", "Demagnetization"])};
                 t=0;
                 args.FigureName = value;
                 args.ValueName = value;
@@ -299,8 +290,10 @@ classdef FEM_RegionMagnetic < FEM_Region
                 dofs = obj.Spaces.gnum{region};
                 if isscalar(obj.Solution.Time)
                     apatch = obj.Solution.Values(dofs);
+                    apatchPrime = obj.Solution.ValuesDer(dofs);
                 else
                     apatch = interp1(obj.Solution.Time, obj.Solution.Values(dofs,:)', t)';
+                    apatchPrime = interp1(obj.Solution.Time, obj.Solution.ValuesDer(dofs,:)', t)';
                 end
                 % evaluation always at unrotated geometry
                 xEval = permute(obj.Geometry(region).PlotMeshScalar.geo_map(1,:,:), [2,3,1]);
@@ -326,26 +319,21 @@ classdef FEM_RegionMagnetic < FEM_Region
                         Bmag = postprocess_magnetic(obj.Geometry(region).PlotSpaceScalar, apatch, "Bmag");
                         PlotValue = mat.getReluctivity(Bmag)*(4*pi*1e-7);
                     case "EnergyDensity"
-                        % Bx = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatch, "Bx");
-                        % By = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatch, "By");
-                        % PlotValue = mat.getEnergy(Bx, By);
-                        disp("TBD x and y")
-                        continue
+                        Bx = postprocess_magnetic(obj.Geometry(region).PlotSpaceScalar, apatch, "Bx");
+                        By = postprocess_magnetic(obj.Geometry(region).PlotSpaceScalar, apatch, "By");
+                        PlotValue = mat.getEnergyDensity(Bx, By, xEval, yEval);
                     case "CurrentDensity"
                         AzPrime = postprocess_magnetic(obj.Geometry(region).PlotSpaceScalar, apatchPrime, "Az");
-                        PlotValue = mat.getCurrentDensity(t, AzPrime, reg, xEval, yEval);
+                        PlotValue = mat.getCurrentDensity(t, AzPrime, region, xEval, yEval);
                     case "LossDensity"
                         AzPrime = postprocess_magnetic(obj.Geometry(region).PlotSpaceScalar, apatchPrime, "Az");
-                        PlotValue = mat.getLossDensity(t, AzPrime, reg, xEval, yEval);
+                        PlotValue = mat.getLossDensity(t, AzPrime, region, xEval, yEval);
                     case "Demagnetization"
-                        disp("TBD")
-                        continue
-                    case "MagneticForceDensity"
-                        disp("TBD")
-                        continue
+                        Bx = postprocess_magnetic(obj.Geometry(region).PlotSpaceScalar, apatch, "Bx");
+                        By = postprocess_magnetic(obj.Geometry(region).PlotSpaceScalar, apatch, "By");
+                        PlotValue = mat.getDemagnetization(Bx, By, xEval, yEval);
                 end
-                % TBD check rotation
-                % xRot = [xEval, yEval]*[cos(obj.PlotAngle), sin(obj.PlotAngle); -sin(obj.PlotAngle), cos(obj.PlotAngle)];
+                
                 [xEval, yEval] = rotdata(xEval, yEval, obj.PlotAngle);
 
                 zEval = reshape(PlotValue, 3, [])';

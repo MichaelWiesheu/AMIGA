@@ -28,15 +28,17 @@ classdef SPACE_2D
 
             maxNqn = max(cellfun(@(c) size(c, 1), shape_functions_cell));
             maxNsh = max(cellfun(@(c) size(c, 2), shape_functions_cell));
-            % ugly fix in case there is a different number of quadrature
-            % points or shape functions (e.g. for NURBS geometry
-            % functions): fill missing with zeros
+            % ugly fix in case there is a different number of  shape functions
+            % (e.g. for NURBS geometry functions): fill missing with zeros
             for iSpaces = 1:numel(shape_functions_cell)
                 sizeNqn = size(shape_functions_cell{iSpaces}, 1);
                 sizeNsh = size(shape_functions_cell{iSpaces}, 2);
-                if sizeNqn < maxNqn || sizeNsh < maxNqn
-                    shape_functions_cell{iSpaces}(sizeNqn+1:sizeNqn,sizeNsh+1:maxNsh,:) = 0;
-                    shape_function_gradients_cell{iSpaces}(:,sizeNqn+1:sizeNqn,sizeNsh+1:maxNsh,:) = 0;
+                if sizeNqn ~= maxNqn
+                    error("SPACE_2D: Only equal number of quadrature points per element considered!");
+                end
+                if sizeNsh < maxNsh
+                    shape_functions_cell{iSpaces}(:,sizeNsh+1:maxNsh,:) = 0;
+                    shape_function_gradients_cell{iSpaces}(:,:,sizeNsh+1:maxNsh,:) = 0;
                     connectivity_cell{iSpaces}(sizeNsh+1:maxNsh,:) = connectivity_cell{iSpaces}(1,1);
                 end
             end

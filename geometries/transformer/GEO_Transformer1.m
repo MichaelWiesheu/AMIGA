@@ -5,7 +5,7 @@
 
 function [srf, regions, boundaries, params] = GEO_Transformer1(params)
     arguments
-        params.preview = true;
+        params.preview (1,1) logical = true;
         params.a = 0.1;
         params.b = 0.1;
         params.c = 0.1;

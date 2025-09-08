@@ -484,13 +484,14 @@ classdef IGA_Region < EQS_System
             arguments
                 obj
                 t = 0;
+                args.FocusFigure (1,1) logical = true;
                 args.FigureName = "Geometry";
                 args.ValueName = "Geometry";
                 args.StoreName = "Geometry";
             end
             
-            obj.plotRegions(t, "FigureName", args.FigureName, "ValueName", args.ValueName, "StoreName", args.StoreName);
-            obj.plotBoundary(t, args.FigureName, args.ValueName);
+            obj.plotRegions(t, "FigureName", args.FigureName, "ValueName", args.ValueName, "StoreName", args.StoreName, "FocusFigure", args.FocusFigure);
+            obj.plotBoundary(t, args.FigureName, args.ValueName, "FocusFigure", args.FocusFigure);
             daspect([1,1,1]);
             % axis equal
         end

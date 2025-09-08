@@ -80,7 +80,7 @@ classdef  OPT_System_2nd < OPT_System & OPT_Element_2nd
                 y0 = obj.lasty;
             end
             mytimer("SecondOrder-Newton", "start")
-            [y, Jac] = obj.solveStatic(t, y0, false);
+            [y, Jac] = obj.solveStatic(t, y0, "Verbose", false);
             mytimer("SecondOrder-Newton", "stop")
             obj.lasty = y;
 

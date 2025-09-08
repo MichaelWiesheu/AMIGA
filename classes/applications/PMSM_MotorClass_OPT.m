@@ -1,4 +1,4 @@
-classdef IGA_MotorClass_OPT < IGA_MotorClass & OPT_System
+classdef PMSM_MotorClass_OPT < PMSM_MotorClass & OPT_System
 
     properties
         OptimizationAngles;
@@ -7,8 +7,8 @@ classdef IGA_MotorClass_OPT < IGA_MotorClass & OPT_System
     end
 
     methods
-        function obj = IGA_MotorClass_OPT(rotor, stator, coupling)
-            obj@IGA_MotorClass(rotor, stator, coupling);
+        function obj = PMSM_MotorClass_OPT(rotor, stator, coupling)
+            obj@PMSM_MotorClass(rotor, stator, coupling);
         end
 
         function [r, gradr] = response_function(obj, x)

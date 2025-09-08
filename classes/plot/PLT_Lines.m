@@ -184,12 +184,14 @@ classdef PLT_Lines < handle
                 args.Scaling (1,1) double = 0.5;    % only set initially and not updated
                 args.LineWidth (1,1) double = 0.5;
             end
+            figureName = matlab.lang.makeValidName(figureName);
+            
             x = obj.VectorPlot.(figureName).(valueName).(storeName).XData;
             y = obj.VectorPlot.(figureName).(valueName).(storeName).YData;
             u = obj.VectorPlot.(figureName).(valueName).(storeName).UData;
             v = obj.VectorPlot.(figureName).(valueName).(storeName).VData;
             ind = find((u.^2+v.^2).^0.5);
-            figureName = matlab.lang.makeValidName(figureName);
+            
             if ~ishandle(obj.VectorPlot.(figureName).(valueName).(storeName).Plot)
                 obj.VectorPlot.(figureName).(valueName).(storeName).Plot = ...
                 quiver(x(ind), y(ind), u(ind), v(ind), ...

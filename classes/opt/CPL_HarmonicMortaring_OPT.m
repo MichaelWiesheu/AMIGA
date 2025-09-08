@@ -1,8 +1,18 @@
-classdef IGA_HarmonicMortaring_OPT < OPT_Element & IGA_HarmonicMortaring
+classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
 
     methods
-        function obj = IGA_HarmonicMortaring_OPT(region1, sides1, region2, sides2)
-            obj@IGA_HarmonicMortaring(region1, sides1, region2, sides2)
+        function obj = CPL_HarmonicMortaring_OPT(region1, sides1, region2, sides2, args)
+            arguments
+                region1 {mustBeA(region1, {'IGA_Region', 'FEM_Region'})};
+                sides1 (1,:) double;
+                region2 {mustBeA(region2, {'IGA_Region', 'FEM_Region'})};
+                sides2 (1,:) double;
+                args.MaterialParameter = 1/(4*pi*1e-7);
+                args.nGaussPoints = [];
+                args.tolerance = 1e-10;
+            end
+            unpackedargs = namedargs2cell(args);
+            obj@CPL_HarmonicMortaring(region1, sides1, region2, sides2, unpackedargs{:});
         end
 
         function optimizationUpdate(obj, x)
@@ -11,6 +21,8 @@ classdef IGA_HarmonicMortaring_OPT < OPT_Element & IGA_HarmonicMortaring
             % update only for postprocessing maxwell stress tensor!
             obj.CouplingInterface1.generateSpacesAndMeshes();
             obj.CouplingInterface2.generateSpacesAndMeshes();
+            obj.CouplingInterface1.generateCouplingMatrices();
+            obj.CouplingInterface2.generateCouplingMatrices();
         end
 
         function r = responses(obj, t, x, y)
@@ -22,7 +34,7 @@ classdef IGA_HarmonicMortaring_OPT < OPT_Element & IGA_HarmonicMortaring
             indTorque = findStructName(obj.OptimizationResponses, "Torque");
             if ~isempty(indTorque)
                 nu0 = obj.MaterialParameter;
-                r(indTorque) = -nu0*a2'*obj.CouplingInterface2.CouplingMatrixDer*lambda*obj.Region2.Length;
+                r(indTorque) = obj.Sgn2*nu0*a2'*obj.CouplingInterface2.CouplingMatrixDer*lambda*obj.Region2.Length;
             end
         end
 
@@ -35,7 +47,7 @@ classdef IGA_HarmonicMortaring_OPT < OPT_Element & IGA_HarmonicMortaring
             indTorque = findStructName(obj.OptimizationResponses, "Torque");
             if ~isempty(indTorque)
                 nu0 = obj.MaterialParameter;
-                drdy(indTorque, :) = -nu0*[sparse(obj.Region1.NumberDOF, 1); ...
+                drdy(indTorque, :) = obj.Sgn2*nu0*[sparse(obj.Region1.NumberDOF, 1); ...
                     obj.CouplingInterface2.CouplingMatrixDer*lambda; ...
                     obj.CouplingInterface2.CouplingMatrixDer'*a2] *obj.Region2.Length;
             end

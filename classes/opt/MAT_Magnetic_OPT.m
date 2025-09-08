@@ -58,17 +58,17 @@ classdef MAT_Magnetic_OPT < MAT_Magnetic & OPT_Element
             indCost = findStructName(obj.OptimizationResponses, "Cost");
             if ~isempty(indCost)
                 dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum,:,:);
-                drdx(indCost, :) = obj.getCostperKG()*obj.getRho()*obj.Mesh.length*op_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
+                drdx(indCost, :) = obj.getCostperKG()*obj.getRho()*obj.Mesh.length*int_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
             end
             indVolume = findStructName(obj.OptimizationResponses, "Volume");
             if ~isempty(indVolume)
                 dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum,:,:);
-                drdx(indVolume, :) = obj.Mesh.length*op_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
+                drdx(indVolume, :) = obj.Mesh.length*int_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
             end
             indArea = findStructName(obj.OptimizationResponses, "Area");
             if ~isempty(indArea)
                 dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum,:,:);
-                drdx(indArea, :) = op_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
+                drdx(indArea, :) = int_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
             end
         end
 
@@ -77,9 +77,9 @@ classdef MAT_Magnetic_OPT < MAT_Magnetic & OPT_Element
                 dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum,:,:);
                 if obj.IsLinearMAG == true
                     nu = obj.getReluctivity();
-                    dedx = - obj.Mesh.length*nu*op_D_DP_gradu_u_gradv(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, dCdP);
+                    dedx = - obj.Mesh.length*nu*int_D_DP_gradu_u_gradv(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, dCdP);
                 else
-                    dedx = - obj.Mesh.length*op_D_DP_gradu_u_nu_gradv(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, dCdP, obj);
+                    dedx = - obj.Mesh.length*int_D_DP_gradu_u_nu_gradv(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, dCdP, obj);
                 end
             else
                 dedx = zeros(obj.Space.ndof, obj.NumberOptimizationParameters);

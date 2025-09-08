@@ -1,11 +1,11 @@
-classdef IGA_EXCcurrentSine_OPT_2nd < IGA_EXCcurrentSine_OPT & OPT_Element_2nd
+classdef EXC_CurrentSine_OPT_2nd < EXC_CurrentSine_OPT & OPT_Element_2nd
     properties (Access = public)
         d2Current_dIAppdPhase0;
         d2Current_dPhase02;
     end
 
     methods
-        function obj = IGA_EXCcurrentSine_OPT_2nd(material, phasesStruct, iPeak, omega, uvwshift, phase0, args)
+        function obj = EXC_CurrentSine_OPT_2nd(material, phasesStruct, iPeak, omega, uvwshift, phase0, args)
             arguments
                 material 
                 phasesStruct 
@@ -16,7 +16,7 @@ classdef IGA_EXCcurrentSine_OPT_2nd < IGA_EXCcurrentSine_OPT & OPT_Element_2nd
                 args.NumberWindings = 1;
                 args.PlotColor = [0,0,0];
             end
-           obj@IGA_EXCcurrentSine_OPT(material, phasesStruct, iPeak, omega, uvwshift, phase0, NumberWindings=args.NumberWindings, PlotColor=args.PlotColor);
+           obj@EXC_CurrentSine_OPT(material, phasesStruct, iPeak, omega, uvwshift, phase0, NumberWindings=args.NumberWindings, PlotColor=args.PlotColor);
            obj.d2Current_dIAppdPhase0 = @(t) cos(obj.Omega*t + obj.UVWshift + obj.Phase0);
            obj.d2Current_dPhase02 = @(t) -obj.IApp*sin(obj.Omega*t + obj.UVWshift + obj.Phase0);
         end

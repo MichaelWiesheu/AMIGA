@@ -50,5 +50,33 @@ classdef MAT_Magnet < MAT_Magnetic & MAT_Mechanical
             Hx = nu.*(Bx - obj.Br*cos(alpha));
             Hy = nu.*(By - obj.Br*sin(alpha));
         end
+
+        function E = getEnergyDensity(obj, Bx, By, x, y)
+            alpha = obj.Angle(x,y);
+            % rotation in reference system
+            Balpha = Bx.*cos(alpha) + By.*sin(alpha);
+            Bbeta = -Bx.*sin(alpha) + By.*cos(alpha);
+
+            % linear for now
+            Brem = obj.Br;
+
+            B = (Bx.^2+By.^2).^0.5;
+            nu = obj.getReluctivity(B); 
+            % int(B.dH) from Br to Balpha. see https://www.femm.info/wiki/PMEnergy#ref3
+            E = 0.5.*nu.*(Balpha - Brem).^2 + 0.5.*nu.*Bbeta.^2; 
+        end
+
+        function C = getCoenergyDensity(obj, Bx, By, x, y)
+            alpha = obj.Angle(x,y);
+            % rotation in reference system
+            Balpha = Bx.*cos(alpha) + By.*sin(alpha);
+            Bbeta = -Bx.*sin(alpha) + By.*cos(alpha);
+
+            % linear for now
+            B = (Bx.^2+By.^2).^0.5;
+            nu = obj.getReluctivity(B); 
+            % int(H.dB) from -Hc to H. see https://www.femm.info/wiki/PMEnergy#ref3
+            C = 0.5.*nu.*Balpha.^2 + 0.5.*nu.*Bbeta.^2; 
+        end
     end
 end

@@ -94,14 +94,21 @@ Rotor.addOptimizationParameter("RW4", 1e-3, 5e-4, 2e-3);
 Rotor.addOptimizationParameter("RW5", 1e-3, 5e-4, 2e-3);
 Rotor.addOptimizationParameter("WMAG", 4e-3, 3e-3, 8e-3);
 
-optiPoints =    cell2mat({388, 410:420, 398, 438:445, 436, 455:465, 375, 378});
-optiPointsSym = cell2mat({255, 277:287, 265, 305:312, 303, 324:334, 322, 377});
+optiPoints =    {367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 354, 394, 395, 396, 397, 392, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 331, 334};
+optiPointsSym = {246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 233, 273, 274, 275, 276, 271, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 282, 333};
 
 for iPoint = 1:numel(optiPoints)
-    Rotor.addOptimizationControlPointOffset("CP"+num2str(iPoint), [optiPoints(iPoint), optiPointsSym(iPoint)],"r", 0, -2e-3, 0)
+    Rotor.addOptimizationControlPointOffset("CP"+num2str(iPoint), [optiPoints{iPoint}, optiPointsSym{iPoint}],"r", 0, -1.5e-3, 0)
 end
-lastPoint = numel(optiPoints)+1;
-Rotor.addOptimizationControlPointOffset("CP"+lastPoint, [392, 259], "r", 0, -1.5e-4, 0);
+
+% optiPoints =    cell2mat({388, 410:420, 398, 438:445, 436, 455:465, 375, 378});
+% optiPointsSym = cell2mat({255, 277:287, 265, 305:312, 303, 324:334, 322, 377});
+% 
+% for iPoint = 1:numel(optiPoints)
+%     Rotor.addOptimizationControlPointOffset("CP"+num2str(iPoint), [optiPoints(iPoint), optiPointsSym(iPoint)],"r", 0, -2e-3, 0)
+% end
+% lastPoint = numel(optiPoints)+1;
+% Rotor.addOptimizationControlPointOffset("CP"+lastPoint, [392, 259], "r", 0, -1.5e-4, 0);
 
 %%
 Stator.resetOptimizationResponses();

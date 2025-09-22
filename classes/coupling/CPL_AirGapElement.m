@@ -245,6 +245,7 @@ classdef CPL_AirGapElement < EQS_Element
             obj.Solution.Time = ts;
             obj.Solution.Values = ys(obj.internalDOFs, :);
             obj.Solution.Torque = obj.calcTorqueCoupling(ys(obj.internalDOFs, :));
+            obj.Region1.Solution.RotationAngle = zeros(1, numel(ts));
             for iValue = 1:numel(ts)
                 t = ts(iValue);
                 if ~isempty(obj.RotationFunction)

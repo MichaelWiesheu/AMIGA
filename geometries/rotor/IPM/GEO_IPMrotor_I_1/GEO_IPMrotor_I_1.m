@@ -12,7 +12,7 @@ function [srf, regions, boundaries, params, magnetization] = GEO_IPMrotor_I_1(pa
         params.RRI         = 16e-3;             % Rotor Radius Inner
         params.RAG         = 44.5e-3;           % Air Gap Radius
         params.Theta1      = 0.37;              % slit positioning
-        params.Theta2      = 0.37558;           % slit positioning
+        params.Theta2      = 0.00558;           % slit positioning
         params.LW1         = 2e-3;              % slit positioning
         params.LW2         = 3e-3;              % slit positioning
         params.REFINEMENT  = [1,2,3];           % increases number of control points
@@ -29,6 +29,7 @@ function [srf, regions, boundaries, params, magnetization] = GEO_IPMrotor_I_1(pa
     % fixing the air gap for now
     THETA1 = 0.35*6/params.POLES;
     THETA2 = 0.4*6/params.POLES;
+    Theta2 = params.Theta1+params.Theta2;
     
     % setting points
     point{1} = params.RRI*[cos(alpha), -sin(alpha)];
@@ -38,21 +39,21 @@ function [srf, regions, boundaries, params, magnetization] = GEO_IPMrotor_I_1(pa
     point{4} = [dMag, params.MW/2];
     
     point{5} = r6*[cos(alpha), -sin(alpha)];
-    point{6} = r6*[cos(params.Theta2), -sin(params.Theta2)];
+    point{6} = r6*[cos(Theta2), -sin(Theta2)];
     point{7} = r7*[cos(params.Theta1), -sin(params.Theta1)];
 
     point{8} = [dMag + params.MH, -params.MW/2];
     point{9} = [dMag + params.MH, params.MW/2];
 
     point{10} = r7*[cos(params.Theta1), sin(params.Theta1)];    
-    point{11} = r6*[cos(params.Theta2), -sin(params.Theta2)];
+    point{11} = r6*[cos(Theta2), -sin(Theta2)];
     point{12} = r6*[cos(alpha), -sin(alpha)];
 
     point{13} = params.RRO*[cos(alpha), -sin(alpha)];
-    point{14} = params.RRO*[cos(params.Theta2), -sin(params.Theta2)];
+    point{14} = params.RRO*[cos(Theta2), -sin(Theta2)];
     point{15} = params.RRO*[cos(params.Theta1), -sin(params.Theta1)];
     point{16} = params.RRO*[cos(params.Theta1), sin(params.Theta1)];
-    point{17} = params.RRO*[cos(params.Theta2), sin(params.Theta2)];
+    point{17} = params.RRO*[cos(Theta2), sin(Theta2)];
     point{18} = params.RRO*[cos(alpha), sin(alpha)];
     
     point{19} = params.RAG*[cos(alpha), -sin(alpha)];
@@ -64,12 +65,12 @@ function [srf, regions, boundaries, params, magnetization] = GEO_IPMrotor_I_1(pa
     
     % Patch 1 - Bottom Right Iron Part
     LeftSide = nrbline(point{5}, point{6});
-    RightSide  = nrbrefine1D(nrbcirc (params.RRO, center, -alpha, -params.Theta2), params.REFINEMENT(1));
+    RightSide  = nrbrefine1D(nrbcirc (params.RRO, center, -alpha, -Theta2), params.REFINEMENT(1));
     srf(1) = nrbruled(LeftSide, RightSide);
 
     % Patch 2 - Bottom Middle Air Slit
     LeftSide = nrbline(point{6}, point{7});
-    RightSide = nrbcirc(params.RRO, center, -params.Theta2, -params.Theta1);
+    RightSide = nrbcirc(params.RRO, center, -Theta2, -params.Theta1);
     srf(2) = nrbruled(LeftSide, RightSide);
     
     % Patch 3 - Right Iron Part

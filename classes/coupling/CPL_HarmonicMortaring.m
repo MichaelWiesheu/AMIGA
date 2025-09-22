@@ -148,13 +148,12 @@ classdef CPL_HarmonicMortaring < EQS_Element
             obj.Solution.Time = ts;
             obj.Solution.Values = ys(obj.couplingDOFs, :);
             obj.Solution.Torque = zeros(size(ts));
-            if ~isempty(obj.RotationFunction)
-                obj.Region1.Solution.RotationAngle = obj.RotationFunction(ts);
-            end
+            obj.Region1.Solution.RotationAngle = zeros(1, numel(ts));
             for iT = 1:numel(ts)
                 t = ts(iT);
                 if ~isempty(obj.RotationFunction)
                     obj.setRotationAngle(obj.RotationFunction(t));
+                    obj.Region1.Solution.RotationAngle(iT) = obj.RotationFunction(t);
                 end
                 obj.Solution.Torque(iT) = -obj.MaterialParameter*a2(:,iT)'*obj.CouplingInterface2.CouplingMatrixDer*obj.Solution.Values(:,iT)*obj.Region2.Length;
             end

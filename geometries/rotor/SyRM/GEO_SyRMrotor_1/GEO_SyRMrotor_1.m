@@ -17,19 +17,17 @@ function [srf, regions, boundaries, params] = GEO_SyRMrotor_1(params)
         params.InnerBridge (1,1) logical = true;    % Generate inner bridges or set them to air?
     end
     % if barrier number is different from standard and not set: adjust standard parameters
-    if params.BN ~= 3
-        if numel(params.BW) ~= params.BN
-            params.BW = ones(1, params.BN)*sin(pi/params.POLES)*params.RRO*0.3/params.BN;
-        end
-        if numel(params.CW) ~= params.BN
-            params.CW = ones(1, params.BN)*sin(pi/params.POLES)*params.RRO*0.3/params.BN;
-        end
-        if numel(params.WOB) ~= params.BN
-            params.WOB = ones(1, params.BN)*1e-3;
-        end
-        if numel(params.WIB) ~= params.BN
-            params.WIB = ones(1, params.BN)*1e-3;
-        end
+    if numel(params.BW) ~= params.BN
+        params.BW = ones(1, params.BN)*sin(pi/params.POLES)*params.RRO*0.3/params.BN;
+    end
+    if numel(params.CW) ~= params.BN
+        params.CW = ones(1, params.BN)*sin(pi/params.POLES)*params.RRO*0.3/params.BN;
+    end
+    if numel(params.WOB) ~= params.BN
+        params.WOB = ones(1, params.BN)*1e-3;
+    end
+    if numel(params.WIB) ~= params.BN
+        params.WIB = ones(1, params.BN)*1e-3;
     end
 
     % calculated parameters
@@ -60,8 +58,8 @@ function [srf, regions, boundaries, params] = GEO_SyRMrotor_1(params)
     end
     
     % region definitions, will be extended
-    regions.Air = [4];
     regions.Iron = [1,2,3];
+    regions.Air = [4];
     % outer flux carrier
     center = [0,0,0];
     srf(1) = nrbruled(nrbcirc(params.RRI, center, beta/6, beta), nrbline(point{2}, point{3}));
@@ -71,10 +69,10 @@ function [srf, regions, boundaries, params] = GEO_SyRMrotor_1(params)
     srf(3) = nrbruled(nrbcirc(params.RRO-params.WOB(1), center, ang1, ang2), nrbcirc(params.RRO, center, ang1, ang2));
     srf(4) = nrbruled(nrbcirc(params.RRO, center, ang1, ang2), nrbcirc(params.RAG, center, ang1, ang2));
     
-    boundaries.Coupling.patches = [4];
-    boundaries.Coupling.sides = [4];
     boundaries.Dirichlet.patches = [1];
     boundaries.Dirichlet.sides = [3];
+    boundaries.Coupling.patches = [4];
+    boundaries.Coupling.sides = [4];
 
     for iBarrier = 2:params.BN
         bn = (iBarrier-1)*8 - 4;

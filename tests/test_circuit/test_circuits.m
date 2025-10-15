@@ -28,6 +28,20 @@ catch
     exit(1)
 end
 
+try
+    run('test_mona1.m')
+catch
+    disp(['An error has been found in', 'test_mona1.m'])
+    exit(1)
+end
+
+try
+    run('test_mona2.m')
+catch
+    disp(['An error has been found in', 'test_mona2.m'])
+    exit(1)
+end
+
 % MLA/MNA
 try
     run('test_mna_vs_mla.m')

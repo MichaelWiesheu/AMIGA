@@ -12,8 +12,8 @@ function varargout = int_u_v(spu, spv, msh, func)
     end
     coef = permute(func(x{:}), [3,1,4,5,2]);
 
-    shpu = permute(spu.shape_functions, [4,1,5,2,3]); % [dim, nquad, v, u, nel]
-    shpv = permute(spv.shape_functions, [4,1,2,5,3]); % [dim, nquad, v, u, nel]
+    shpu = reshape (spu.shape_functions, spu.ncomp, msh.nqn, 1, spu.nsh_max, msh.nel); % [dim, nquad, v, u, nel]
+    shpv = reshape (spv.shape_functions, spv.ncomp, msh.nqn, spv.nsh_max, 1, msh.nel); % [dim, nquad, v, u, nel]
 
     jacdet = permute(msh.jacdet .* msh.quad_weights, [3,1,4,5,2]);
 

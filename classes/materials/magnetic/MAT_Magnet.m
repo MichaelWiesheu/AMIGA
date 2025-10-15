@@ -1,4 +1,4 @@
-classdef MAT_Magnet < MAT_Magnetic & MAT_Mechanical
+classdef MAT_Magnet < MAT_Magnetic
     properties (Access = public)
         Br;
         Angle;
@@ -28,8 +28,6 @@ classdef MAT_Magnet < MAT_Magnetic & MAT_Mechanical
             obj.Sigma = 1/(1.4e-6);
             obj.Rho = 7600;
             obj.PlotColor = "#00715E";
-            obj.Nu = 0.3;
-            obj.E = 180e9;
         end
         
         function [Fnonlin, Flin] = ForceVector(obj, t, y)

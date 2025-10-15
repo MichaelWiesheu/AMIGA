@@ -18,6 +18,7 @@ classdef FEM_RegionMagnetic < FEM_Region
             for iRegion = 1:numel(obj.Regions)
                 obj.SpacesEval{iRegion} = SPACE_2Dtri(obj.MeshesEval{iRegion}, obj.Geometry(iRegion).Triangles);
                 obj.Spaces.gnum{iRegion} = obj.SpacesEval{iRegion}.gnum;
+                obj.Spaces.ncomp = 1;
             end
             obj.Spaces.ndof = size(obj.Nodes, 1);
             obj.NumberDOF = obj.Spaces.ndof;

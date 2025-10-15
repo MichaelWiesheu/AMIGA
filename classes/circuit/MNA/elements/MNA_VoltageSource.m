@@ -7,7 +7,7 @@ classdef MNA_VoltageSource < EQS_Element
         function obj = MNA_VoltageSource(v)
             obj.NumberDOF = 1;
             if isnumeric(v)
-                obj.Voltage = @(t) v;
+                obj.Voltage = @(t) ones(size(t))*v;
             elseif isa(v, 'function_handle')
                 obj.Voltage = v;
             else

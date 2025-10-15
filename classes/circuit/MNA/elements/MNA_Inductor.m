@@ -1,12 +1,12 @@
 classdef MNA_Inductor < EQS_Element
     properties
-        L;
+        Inductance;
     end
     
     methods
         function obj = MNA_Inductor(L)
             obj.NumberDOF = 1;
-            obj.L = L;
+            obj.Inductance = L;
         end
 
         %%%%%%%% element equations
@@ -16,7 +16,7 @@ classdef MNA_Inductor < EQS_Element
             Mnonlin = sparse(3,3);
             Mlin = [0 0 0; 
 	                0 0 0; 
-	                0 0 obj.L];
+	                0 0 obj.Inductance];
         end
 
         function [Knonlin, Klin] = StiffnessMatrix(obj, t, y)
@@ -40,7 +40,7 @@ classdef MNA_Inductor < EQS_Element
             obj.Solution.Voltage = [1, -1]*ys(1:2, :);
             obj.Solution.Current = ys(3, :);
             obj.Solution.Power = obj.Solution.Voltage.*obj.Solution.Current;
-            obj.Solution.Flux = obj.L*obj.Solution.Current;
+            obj.Solution.Flux = obj.Inductance*obj.Solution.Current;
         end
 
         function plotSolution(obj)

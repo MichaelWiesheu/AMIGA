@@ -73,7 +73,7 @@ classdef MAT < handle
             subRegions = obj.Region.getPatchNumbers(regionNumbers);
             submesh = MESH_2D(obj.Region.MeshesEval(subRegions), "length", obj.Region.Length);
             if nargout > 1
-                subspace = SPACE_2D(obj.Region.SpacesEval(subRegions), obj.Region.Spaces.gnum(subRegions));
+                subspace = SPACE_2D(obj.Region.SpacesEval(subRegions), obj.Region.Spaces.gnum(subRegions), obj.Region.Spaces.ncomp);
             end
             if nargout > 2
                 [~, ~, indices] = intersect(subspace.gnum, obj.Space.gnum);

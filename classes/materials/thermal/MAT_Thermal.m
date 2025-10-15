@@ -24,7 +24,7 @@ classdef MAT_Thermal < MAT & EQS_Element
             % condensing MESH and SPACE coming from the geometry class
             elementNumbers = region.getPatchNumbers(regionNumbers);
             obj.Mesh = MESH_2D(region.MeshesEval(elementNumbers), "length", region.Length);
-            obj.Space = SPACE_2D(region.SpacesEval(elementNumbers), region.Spaces.gnum(elementNumbers));
+            obj.Space = SPACE_2D(region.SpacesEval(elementNumbers), region.Spaces.gnum(elementNumbers), region.Spaces.ncomp);
             obj.NumberDOF = 0;                  % material has no intrinsic dofs but writes to the external space object
             region.setMaterial(obj, regionNumbers);    % assign material to region
 

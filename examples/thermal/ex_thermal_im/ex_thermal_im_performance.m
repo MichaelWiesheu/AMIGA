@@ -97,29 +97,31 @@ Sim.solveTransient(tSpan, y0, @odeIE_sys, params);
 Rotor.plotTemperature(2e4);
 Stator.plotTemperature(2e4);
 
-%% plot cool down data
+%% plot performance data
 time = tSpan(1):60:tSpan(2);
 
 maxTind = find(measurementData.time<tSpan(2), 1, "last");
 figure(10)
 clf
 hold on
+% Simulation
+plot(Rotor.Solution.Time, Rotor.Solution.EvaluationT - 273.15, "Color", TUDa_getColor("1d"));
+plot(Stator.Solution.Time, Stator.Solution.EvaluationT(1,:) - 273.15, "Color", TUDa_getColor("3d"));
+plot(Stator.Solution.Time, Stator.Solution.EvaluationT(2,:) - 273.15, "Color", TUDa_getColor("5d"));
+% Measurement
+plot(time, interp1(measurementData.timeC, measurementData.WEM, time), "Color", TUDa_getColor("1d"), "LineStyle", "--");
+plot(measurementData.time(1:maxTind), measurementData.TMean_ob(1:maxTind), "color", TUDa_getColor("3d"), "LineStyle", "--");
+plot(measurementData.time(1:maxTind), measurementData.TMean_un(1:maxTind), "color", TUDa_getColor("5d"), "LineStyle", "--");
+% ambient
+plot(time, interp1(measurementData.timeAmb, measurementData.TAmb, time), "Color", TUDa_getColor("7d"));
 
-plot(Rotor.Solution.Time, Rotor.Solution.EvaluationT - 273.15);
-plot(Stator.Solution.Time, Stator.Solution.EvaluationT - 273.15);
-
-legendStr = ["Sim Rotor", "Sim Stator Point 1", "Sim Stator Point 2"];
-plot(measurementData.time(1:maxTind), measurementData.TMean_ob(1:maxTind), 'color', TUDa_getColor("3b"));
-plot(measurementData.time(1:maxTind), measurementData.TMean_un(1:maxTind), 'color', TUDa_getColor("9b"));
-plot(time, interp1(measurementData.timeC, measurementData.WEM, time), "Color", TUDa_getColor("1b"));       
-plot(time, interp1(measurementData.timeAmb, measurementData.TAmb, time), "Color", TUDa_getColor("11b"));
-
-legendStr = [legendStr, "Measured Stator Point 1", "Measured Stator Point 2","Measured Rotor", "Measured Ambient"];
-legend(legendStr)
+legend(["Rotor Sim", "Stator Sim 1", "Stator Sim 2", "Rotor Measurement", "Stator Measurement 1", "Stator Measurement 2", "Ambient"])
 
 xlabel('t in s')
 ylabel('T in °C')
 
-%%
+
+%% power over time
 figure
 plot(measurementData.timeN, measurementData.PN)
+

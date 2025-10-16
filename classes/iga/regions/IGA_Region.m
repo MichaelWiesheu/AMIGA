@@ -436,7 +436,6 @@ classdef IGA_Region < EQS_System
         function calculatePlotValuesVector(obj)
             progressbar([obj.Name ': Calculating function space at vector plot points: '])
             for iPatch = 1:obj.NumberPatches
-                % obj.Geometry(iPatch).PlotValuesVector = shp_eval1(obj.Spaces.sp_patch{iPatch}, obj.Geometry(iPatch), obj.Geometry(iPatch).PlotPointsVectorParam, {'value', 'gradient'});
                 [obj.Geometry(iPatch).PlotMeshVector, obj.Geometry(iPatch).PlotSpaceVector] = sp_eval_pnts(obj.Spaces.sp_patch{iPatch}, obj.Geometry(iPatch), obj.Geometry(iPatch).PlotPointsVectorParam); 
                 progressbar(iPatch/obj.NumberPatches);
             end

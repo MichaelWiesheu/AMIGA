@@ -29,6 +29,7 @@ classdef IGA_RegionMechanical < IGA_Region
                 scalar_spaces_mech = cell (obj.Meshes.msh_patch{iPatch}.rdim, 1);
                 for idim = 1:obj.Meshes.msh_patch{iPatch}.rdim
                     scalar_spaces_mech{idim} = sp_bspline(knots, obj.FormFunctionDegree, obj.Meshes.msh_patch{iPatch});
+                    % scalar_spaces_mech{idim} = sp_nurbs(obj.Geometry(iPatch).nurbs, obj.Meshes.msh_patch{iPatch});
                 end
                 spaces{iPatch} = sp_vector(scalar_spaces_mech, obj.Meshes.msh_patch{iPatch});
 
@@ -52,7 +53,7 @@ classdef IGA_RegionMechanical < IGA_Region
         function plotScalar(obj, value, t, args)
             arguments
                 obj IGA_RegionMechanical;
-                value {mustBeMember(value, ["Displacement", "EnergyDensity", "Stress"])};
+                value {mustBeMember(value, ["DisplacementX", "DisplacementY", "Displacement", "StressX", "StressY", "StressVonMises", "EnergyDensity"])};
                 t=0;
                 args.FigureName = value;
                 args.ValueName = value;
@@ -81,10 +82,10 @@ classdef IGA_RegionMechanical < IGA_Region
                 reg = obj.Geometry(patch).Region;
                 dofs = obj.Spaces.gnum{patch};
                 if isscalar(obj.Solution.Time)
-                    tpatch = obj.Solution.Temperature(dofs);
+                    upatch = obj.Solution.Displacement(dofs);
                     % tpatchPrime = obj.Solution.TemperaturePrime(dofs);
                 else
-                    tpatch = interp1(obj.Solution.Time, obj.Solution.Temperature(dofs,:)', t)';
+                    upatch = interp1(obj.Solution.Time, obj.Solution.Displacement(dofs,:)', t)';
                     % tpatchPrime = interp1(obj.Solution.Time, obj.Solution.TemperaturePrime(dofs,:)', t)';
                 end
                 % evaluation always at unrotated geometry
@@ -92,14 +93,12 @@ classdef IGA_RegionMechanical < IGA_Region
                 xEval = reshape(pnts{1,1}, [], 1); yEval = reshape(pnts{2,1}, [], 1);
                 % choose correct value
                 switch value
-                    case "Temperature"
-                        PlotValue = postprocess_thermal(obj.Geometry(patch).PlotSpaceScalar, tpatch, "T") - args.TempOffset;
-                    case "EnergyDensity"
-                        Temperature = postprocess_thermal(obj.Geometry(patch).PlotSpaceScalar, tpatch, "T");
-                        PlotValue = mat.getEnergyDensity(Temperature, xEval, yEval);
-                    case "Conductivity"
-                        Temperature = postprocess_thermal(obj.Geometry(patch).PlotSpaceScalar, tpatch, "T");
-                        PlotValue = mat.getCondutivity(Temperature, xEval, yEval);
+                    case "Displacement"
+                        PlotValue = postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "Displacement");
+                    case "DisplacementX"
+                        PlotValue = postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "DisplacementX");
+                    case "DisplacementY"
+                        PlotValue = postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "DisplacementY");
                 end
                 obj.PlotTool.setScalar(args.FigureName, args.ValueName, args.StoreName, patch, "XData", obj.Geometry(patch).PlotPoints{1}, ...
                     "YData", obj.Geometry(patch).PlotPoints{2}, "ZData", PlotValue, "CData", PlotValue, "flat", args.FlattenPlot, "absolute", args.AbsoluteValues, "scaling", args.Scaling);
@@ -132,6 +131,32 @@ classdef IGA_RegionMechanical < IGA_Region
             xlim(args.Limits);
             ylim(args.Limits);
             drawnow();
+        end
+
+        % overwrite standard function for 2-dimensional spaces
+        function calculatePlotValues(obj)
+            progressbar([obj.Name ': Calculating function space at plot points: '])
+            for iPatch = 1:obj.NumberPatches
+                for iDim = 1:2
+                    [obj.Geometry(iPatch).PlotMeshScalar, spaces_scalar{iDim}] = sp_eval_pnts(obj.Spaces.sp_patch{iPatch}.scalar_spaces{iDim}, obj.Geometry(iPatch), obj.Geometry(iPatch).PlotPointsParam); 
+                end
+                obj.Geometry(iPatch).PlotSpaceScalar = sp_vector(spaces_scalar, obj.Geometry(iPatch).PlotMeshScalar);
+                progressbar(iPatch/obj.NumberPatches);
+            end
+            progressbar('finished');
+        end
+
+        % overwrite standard function for 2-dimensional spaces
+        function calculatePlotValuesVector(obj)
+            progressbar([obj.Name ': Calculating function space at vector plot points: '])
+            for iPatch = 1:obj.NumberPatches
+                for iDim = 1:2
+                    [obj.Geometry(iPatch).PlotMeshVector, spaces_scalar{iDim}] = sp_eval_pnts(obj.Spaces.sp_patch{iPatch}.scalar_spaces{iDim}, obj.Geometry(iPatch), obj.Geometry(iPatch).PlotPointsVectorParam); 
+                end
+                obj.Geometry(iPatch).PlotSpaceVector = sp_vector(spaces_scalar, obj.Geometry(iPatch).PlotMeshVector);
+                progressbar(iPatch/obj.NumberPatches);
+            end
+            progressbar('finished');
         end
 
         % Overwrite standard function for 2-dimensional spaces

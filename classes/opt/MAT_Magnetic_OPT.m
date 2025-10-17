@@ -21,8 +21,8 @@ classdef MAT_Magnetic_OPT < MAT_Magnetic & OPT_Element
             % update spaces and meshes for new geometry
             elementNumbers = obj.Region.getPatchNumbers(obj.RegionNumbers);
             obj.Mesh = MESH_2D(obj.Region.MeshesEval(elementNumbers), "length", obj.Region.Length);
-            obj.Space = SPACE_2D(obj.Region.SpacesEval(elementNumbers), obj.Region.Spaces.gnum(elementNumbers));
-            obj.SpaceGeo = SPACE_2D(obj.Region.SpacesGeoEval(elementNumbers), obj.Region.SpacesGeo.gnum(elementNumbers));
+            obj.Space = SPACE_2D(obj.Region.SpacesEval(elementNumbers), obj.Region.Spaces.gnum(elementNumbers), obj.Region.Spaces.ncomp);
+            obj.SpaceGeo = SPACE_2D(obj.Region.SpacesGeoEval(elementNumbers), obj.Region.SpacesGeo.gnum(elementNumbers), obj.Region.Spaces.ncomp);
             
             for iExc = 1:numel(obj.Excitations)
                 if isa(obj.Excitations(iExc).Excitation, "OPT_Element")

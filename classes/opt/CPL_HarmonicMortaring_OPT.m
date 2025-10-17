@@ -23,6 +23,11 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
             obj.CouplingInterface2.generateSpacesAndMeshes();
             obj.CouplingInterface1.generateCouplingMatrices();
             obj.CouplingInterface2.generateCouplingMatrices();
+
+            indAngle = findStructName(obj.OptimizationParameters, "RotationAngle");
+            if ~isempty(indAngle)
+                obj.setRotationAngle(x(indAngle));
+            end
         end
 
         function r = responses(obj, t, x, y)
@@ -55,14 +60,40 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
 
         function Lx = function_Lx(obj, t, x, y, z)
             Lx = zeros(obj.NumberOptimizationResponses, obj.NumberOptimizationParameters);
+            indAngle = findStructName(obj.OptimizationParameters, "RotationAngle");
+            indTorque = findStructName(obj.OptimizationResponses, "Torque");
+            if  ~isempty(indAngle) && ~isempty(indTorque)
+                z_Torque = z(:,indTorque);
+                a2 = y(obj.a2DOFs);
+                lambda = y(obj.couplingDOFs);
+                Lx(indTorque, indAngle) = z_Torque(obj.a2DOFs)'*obj.Sgn2*obj.CouplingInterface2.CouplingMatrixDer * obj.MaterialParameter * obj.Region2.Length * lambda + ...
+                                          z_Torque(obj.couplingDOFs)'*obj.Sgn2*obj.CouplingInterface2.CouplingMatrixDer' * obj.MaterialParameter * obj.Region2.Length * a2;
+            end
+
         end
 
         function drdx = partial_r_partial_x(obj, t, x, y)
             drdx = sparse(obj.NumberOptimizationResponses, obj.NumberOptimizationParameters);
+
+            indTorque = findStructName(obj.OptimizationResponses, "Torque");
+            indAngle = findStructName(obj.OptimizationParameters, "RotationAngle");
+            if ~isempty(indTorque) && ~isempty(indAngle)
+                a2 = y(obj.a2DOFs);
+                lambda = y(obj.couplingDOFs);
+                nu0 = obj.MaterialParameter;
+                drdx(indTorque,indAngle) = obj.Sgn2*nu0*a2'*obj.CouplingInterface2.CouplingMatrixDer2*lambda*obj.Region2.Length;
+            end
         end
 
         function dedx = partial_e_partial_x(obj, t, x, y)
             dedx = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberOptimizationParameters);
+            indAngle = findStructName(obj.OptimizationParameters, "RotationAngle");
+            if  ~isempty(indAngle)
+                a2 = y(obj.a2DOFs);
+                lambda = y(obj.couplingDOFs);
+                dedx(obj.a2DOFs, indAngle) = obj.Sgn2*obj.CouplingInterface2.CouplingMatrixDer * obj.MaterialParameter * obj.Region2.Length * lambda;
+                dedx(obj.couplingDOFs, indAngle) = obj.Sgn2*obj.CouplingInterface2.CouplingMatrixDer' * obj.MaterialParameter * obj.Region2.Length * a2;
+            end
         end
 
         function plotFunction(obj, x, optimValues, state)

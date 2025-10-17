@@ -91,6 +91,15 @@ classdef IGA_RegionMechanical < IGA_Region
                 % evaluation always at unrotated geometry
                 pnts = obj.getGeoPlotPoints(obj.Geometry(patch).nurbs, obj.Geometry(patch).PlotPointsParam, 0);
                 xEval = reshape(pnts{1,1}, [], 1); yEval = reshape(pnts{2,1}, [], 1);
+
+                if args.UseDisplacement
+                    ux = args.DisplacementScaling*postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "DisplacementX");
+                    uy = args.DisplacementScaling*postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "DisplacementY");
+                else
+                    ux = zeros(size(xEval));
+                    uy = zeros(size(yEval));
+                end
+
                 % choose correct value
                 switch value
                     case "Displacement"
@@ -99,9 +108,17 @@ classdef IGA_RegionMechanical < IGA_Region
                         PlotValue = postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "DisplacementX");
                     case "DisplacementY"
                         PlotValue = postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "DisplacementY");
+                    case "StressVonMises"
+                        PlotValue = postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "StressVonMises");
+                    case "StressX" 
+                        PlotValue = postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "StressX");
+                    case "StressY"
+                        PlotValue = postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "StressY");
                 end
-                obj.PlotTool.setScalar(args.FigureName, args.ValueName, args.StoreName, patch, "XData", obj.Geometry(patch).PlotPoints{1}, ...
-                    "YData", obj.Geometry(patch).PlotPoints{2}, "ZData", PlotValue, "CData", PlotValue, "flat", args.FlattenPlot, "absolute", args.AbsoluteValues, "scaling", args.Scaling);
+                obj.PlotTool.setScalar(args.FigureName, args.ValueName, args.StoreName, patch, "XData", xEval+ux, ...
+                    "YData", yEval+uy, "ZData", PlotValue, "CData", PlotValue, "flat", args.FlattenPlot, "absolute", args.AbsoluteValues, "scaling", args.Scaling);
+                % % obj.PlotTool.setScalar(args.FigureName, args.ValueName, args.StoreName, patch, "XData", obj.Geometry(patch).PlotPoints{1}, ...
+                % %     "YData", obj.Geometry(patch).PlotPoints{2}, "ZData", PlotValue, "CData", PlotValue, "flat", args.FlattenPlot, "absolute", args.AbsoluteValues, "scaling", args.Scaling);
             end
 
             obj.PlotTool.updateScalar(args.FigureName, args.ValueName, args.StoreName, "Shading", args.Shading, "EdgeColor", args.EdgeColor);

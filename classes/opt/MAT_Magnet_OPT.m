@@ -25,8 +25,8 @@ classdef MAT_Magnet_OPT < MAT_Magnet & OPT_Element
             % update spaces and meshes for new geometry
             elementNumbers = obj.Region.getPatchNumbers(obj.RegionNumbers);
             obj.Mesh = MESH_2D(obj.Region.MeshesEval(elementNumbers), "length", obj.Region.Length);
-            obj.Space = SPACE_2D(obj.Region.SpacesEval(elementNumbers), obj.Region.Spaces.gnum(elementNumbers));
-            obj.SpaceGeo = SPACE_2D(obj.Region.SpacesGeoEval(elementNumbers), obj.Region.SpacesGeo.gnum(elementNumbers));
+            obj.Space = SPACE_2D(obj.Region.SpacesEval(elementNumbers), obj.Region.Spaces.gnum(elementNumbers), obj.Region.Spaces.ncomp);
+            obj.SpaceGeo = SPACE_2D(obj.Region.SpacesGeoEval(elementNumbers), obj.Region.SpacesGeo.gnum(elementNumbers), obj.Region.Spaces.ncomp);
             % update remanence direction
             if ~isempty(obj.AngleFunction) && ~isempty(obj.AngleParameter)
                 indAngle = findStructName(obj.OptimizationParameters, obj.AngleParameter);

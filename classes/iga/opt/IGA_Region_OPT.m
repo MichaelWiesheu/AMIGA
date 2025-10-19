@@ -221,7 +221,7 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
             end
 
             obj.dCdP = zeros([size(obj.ControlPoints), obj.NumberOptimizationParameters]);
-            if usedParams > 1
+            if usedParams > 0
                 obj.dCdP(:,:,indUsedParams) = getdCdP(obj.GeometryFunction, obj.StandardParameters, checkParams, obj.SpacesGeo, steps);
             end
             % check optimization control points

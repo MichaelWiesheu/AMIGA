@@ -38,9 +38,9 @@ classdef MNA_SolidConductor < EQS_Element & MNA_CircuitInterface
             obj.Conductance = sum(vertcat(obj.Phases.Conductance));
         end
 
-        % Field:        M_sigma*a'   = (-K_nu*a) + Q*A.T*u
-        % Circuit:      Mcrc*phi_crc = K_crc*phi + A*i 
-        % Coupling:     Q.T*a'       = G*A.T*u - i
+        % Field:        M_sigma*a'   = (-K_nu*a) + Q*A.T*phi
+        % Circuit:      (M_crc*phi'  = (K_crc*phi) + A*i 
+        % Coupling:     Q.T*a'       = G*A.T*phi - i
         function [Mnonlin, Mlin] = MassMatrix(obj, t, y)
             Mnonlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
             if nargout == 2

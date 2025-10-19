@@ -1,5 +1,9 @@
 classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
 
+    properties
+        RadiusName
+    end
+
     methods
         function obj = CPL_HarmonicMortaring_OPT(region1, sides1, region2, sides2, args)
             arguments
@@ -16,9 +20,6 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
         end
 
         function optimizationUpdate(obj, x)
-            % Coupling interface must not change!!
-            % change of coupling matrices is not included here
-            % update only for postprocessing maxwell stress tensor!
             obj.CouplingInterface1.generateSpacesAndMeshes();
             obj.CouplingInterface2.generateSpacesAndMeshes();
             obj.CouplingInterface1.generateCouplingMatrices();
@@ -83,6 +84,14 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
                 nu0 = obj.MaterialParameter;
                 drdx(indTorque,indAngle) = obj.Sgn2*nu0*a2'*obj.CouplingInterface2.CouplingMatrixDer2*lambda*obj.Region2.Length;
             end
+            indRadius = findStructName(obj.OptimizationParameters, obj.RadiusName);
+            if ~isempty(indTorque) && ~isempty(indRadius)
+                a2 = y(obj.a2DOFs);
+                lambda = y(obj.couplingDOFs);
+                nu0 = obj.MaterialParameter;
+                R = obj.CouplingInterface2.Radius;
+                drdx(indTorque,indRadius) = 1/R*obj.Sgn2*nu0*a2'*obj.CouplingInterface2.CouplingMatrixDer*lambda*obj.Region2.Length;
+            end
         end
 
         function dedx = partial_e_partial_x(obj, t, x, y)
@@ -94,6 +103,23 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
                 dedx(obj.a2DOFs, indAngle) = obj.Sgn2*obj.CouplingInterface2.CouplingMatrixDer * obj.MaterialParameter * obj.Region2.Length * lambda;
                 dedx(obj.couplingDOFs, indAngle) = obj.Sgn2*obj.CouplingInterface2.CouplingMatrixDer' * obj.MaterialParameter * obj.Region2.Length * a2;
             end
+
+            indRadius = findStructName(obj.OptimizationParameters, obj.RadiusName);
+            if  ~isempty(indRadius)
+                a1 = y(obj.a1DOFs);
+                a2 = y(obj.a2DOFs);
+                lambda = y(obj.couplingDOFs);
+                R = obj.CouplingInterface1.Radius;
+                dedx(obj.a2DOFs, indRadius) = 1/R*obj.Sgn2*obj.CouplingInterface2.CouplingMatrix * obj.MaterialParameter * obj.Region2.Length * lambda;
+                dedx(obj.couplingDOFs, indRadius) = 1/R*obj.Sgn2*obj.CouplingInterface2.CouplingMatrix' * obj.MaterialParameter * obj.Region2.Length * a2;
+                dedx(obj.a1DOFs, indRadius) = 1/R*obj.Sgn1*obj.CouplingInterface1.CouplingMatrix * obj.MaterialParameter * obj.Region1.Length * lambda;
+                dedx(obj.couplingDOFs, indRadius) = dedx(obj.couplingDOFs, indRadius) + 1/R*obj.Sgn1*obj.CouplingInterface1.CouplingMatrix' * obj.MaterialParameter * obj.Region1.Length * a1;
+            end
+        end
+
+        function addOptimizationrRadius(obj, name, initVal, minVal, maxVal)
+            obj.addOptimizationParameter(name, initVal, minVal, maxVal);
+            obj.RadiusName = name;
         end
 
         function plotFunction(obj, x, optimValues, state)

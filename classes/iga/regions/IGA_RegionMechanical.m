@@ -109,11 +109,20 @@ classdef IGA_RegionMechanical < IGA_Region
                     case "DisplacementY"
                         PlotValue = postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "DisplacementY");
                     case "StressVonMises"
-                        PlotValue = postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "StressVonMises");
+                        strain = postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "Strain");
+                        stress = mat.getStress(strain);
+                        sigxx = stress(1,:);
+                        sigyy = stress(2,:);
+                        sigxy = stress(3,:);
+                        PlotValue = sqrt(sigxx.*sigxx+sigyy.*sigyy-sigxx.*sigyy+3*sigxy.*sigxy) / 1e6;
                     case "StressX" 
-                        PlotValue = postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "StressX");
+                        strain = postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "Strain");
+                        stress = mat.getStress(strain);
+                        PlotValue = stress(1,:) / 1e6;
                     case "StressY"
-                        PlotValue = postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "StressY");
+                        strain = postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "Strain");
+                        stress = mat.getStress(strain);
+                        PlotValue = stress(2,:) / 1e6;
                 end
                 obj.PlotTool.setScalar(args.FigureName, args.ValueName, args.StoreName, patch, "XData", xEval+ux, ...
                     "YData", yEval+uy, "ZData", PlotValue, "CData", PlotValue, "flat", args.FlattenPlot, "absolute", args.AbsoluteValues, "scaling", args.Scaling);

@@ -49,7 +49,7 @@ classdef MAT_Magnet_OPT < MAT_Magnet & OPT_Element
                 r(indVolume) = obj.getVolume();
             end
             indArea = findStructName(obj.OptimizationResponses, "Area");
-            if ~isempty(indArea)
+            if ~isempty(indArea) 
                 r(indArea) = obj.getArea();
             end
         end
@@ -62,17 +62,17 @@ classdef MAT_Magnet_OPT < MAT_Magnet & OPT_Element
             drdx = zeros(obj.NumberOptimizationResponses, obj.NumberOptimizationParameters);
             
             indCost = findStructName(obj.OptimizationResponses, "Cost");
-            if ~isempty(indCost)
+            if ~isempty(indCost) && ~isempty(obj.Region.dCdP)
                 dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum,:,:);
                 drdx(indCost, :) = obj.getCostperKG()*obj.getRho()*obj.Mesh.length*int_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
             end
             indVolume = findStructName(obj.OptimizationResponses, "Volume");
-            if ~isempty(indVolume)
+            if ~isempty(indVolume) && ~isempty(obj.Region.dCdP)
                 dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum,:,:);
                 drdx(indVolume, :) = obj.Mesh.length*int_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
             end
             indArea = findStructName(obj.OptimizationResponses, "Area");
-            if ~isempty(indArea)
+            if ~isempty(indArea) && ~isempty(obj.Region.dCdP)
                 dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum,:,:);
                 drdx(indArea, :) = int_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
             end

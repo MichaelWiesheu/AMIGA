@@ -56,10 +56,10 @@ classdef MNA_StrandedConductor < EQS_Element & MNA_CircuitInterface
             Knonlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
             if nargout == 2
                 Klin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
-                Klin(obj.iDOF, obj.iDOF) = -obj.Rcoil;
                 Klin(obj.aDOFs, obj.iDOF) = obj.X;
                 Klin(obj.phiDOFs, obj.iDOF) = obj.A;
                 Klin(obj.iDOF, obj.phiDOFs) = obj.A';
+                Klin(obj.iDOF, obj.iDOF) = -obj.Rcoil;
             end
         end
 

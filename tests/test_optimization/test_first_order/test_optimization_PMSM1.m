@@ -6,7 +6,7 @@ addpath(genpath("../../../"));
 %% Rotor
 mytimer("all", "start");
 % Geometry
-[srfRotor, regionsRotor, boundariesRotor, paramsRotor, mag] = GEO_IPMrotor_I_1(preview=false);
+[srfRotor, regionsRotor, boundariesRotor, paramsRotor, mag] = GEO_IPMrotor_I_1(preview=false, RAG=44.5e-3);
 % srfRotor = 'plots/2025-01-22-09-49/RotorOpt3.txt';
 % Discretization
 Rotor = IGA_RegionMagnetic_OPT([3, 3], [2,2], 0.1);
@@ -86,6 +86,7 @@ RotorMagnet.addOptimizationResponse("Cost");
 Rotor.addOptimizationParameter("MW", 19e-3, 7e-3, 23e-3);
 Rotor.addOptimizationParameter("MH", 7e-3, 3e-3, 10e-3);
 Rotor.addOptimizationParameter("MAG", 7e-3, 6e-3, 15e-3);
+Rotor.addOptimizationParameter("RAG", 44.5e-3, 44.25e-3, 44.75e-3);
 
 Rotor.addOptimizationControlPointOffset("CP1", [146, 94], "r", 0, -1e-3, 0);
 Rotor.addOptimizationControlPointOffset("CP2", [147, 95], "r", 0, -1e-3, 0);
@@ -101,6 +102,7 @@ Rotor.addOptimizationControlPointOffset("CP11", [127, 122], "r", 0, -1e-3, 0);
 Rotor.addOptimizationControlPointOffset("CP12", [126, 123], "r", 0, -1e-3, 0);
 Rotor.addOptimizationControlPointOffset("CP13", [125, 124], "r", 0, -1e-3, 0);
 
+Rotor.setGeometryFunction(@GEO_IPMrotor_I_1);
 
 Stator.resetOptimizationResponses();
 Stator.resetOptimizationParameters();
@@ -109,14 +111,17 @@ Stator.addOptimizationResponse("Torque");
 
 Stator.addOptimizationParameter("Phase0", 0, -deg2rad(20), deg2rad(20));
 Stator.addOptimizationParameter("IApp", 10, 8, 11);
+Stator.addOptimizationParameter("RAG", 44.5e-3, 44.25e-3, 44.75e-3);
 
-Rotor.setGeometryFunction(@GEO_IPMrotor_I_1);
-% Stator.GeometryFunction = @(p) GEO_DISstator_1(p);
+Stator.setGeometryFunction(@GEO_DISstator_1, paramsStator);
 
 Coupling.resetOptimizationResponses();
 Coupling.addOptimizationResponse("Torque");
 Coupling.addOptimizationResponse("TorqueSTD");
 Coupling.addOptimizationResponse("TorqueMEAN");
+
+Coupling.resetOptimizationParameters();
+Coupling.addOptimizationrRadius("RAG", 44.5e-3, 44.25e-3, 44.75e-3);
 
 %%
 Motor = PMSM_MotorClass_OPT(Rotor, Stator, Coupling);
@@ -188,14 +193,13 @@ xlabel("Rotation angle")
 ylabel("Torque (Nm/m)")
 set(gca, "FontSize",12)
 
-
 %% Numerical tests for derivatives: responses
 x0 = x0opt;
 [r0, gradrAna] = Motor.response_function(x0);
 
 gradrAna = full(gradrAna);
-
-steps = (Motor.UpperBounds - Motor.LowerBounds)*1e-4;
+%%
+steps = (Motor.UpperBounds - Motor.LowerBounds)*1e-6;
 gradrNum = zeros(size(gradrAna));
 
 for iParam = 1:numel(x0)
@@ -209,7 +213,7 @@ for iParam = 1:numel(x0)
 end
 %%
 e_rel = 1e-3;
-e_abs = 1e-1;
+e_abs = 1e-3;
 
 err_responses = abs(gradrNum-gradrAna)./(max(abs(gradrAna*e_rel), e_abs*ones(size(gradrAna))));
 
@@ -289,3 +293,29 @@ valuesAnum = gradcNum(indicesFail);
 assert(maxErr<1, "Error norm must be smaller than one")
 
 
+
+% %% More delicate tests
+% rng(42);
+% x0 = x0opt;
+% y0 = rand(Motor.NumberDOF, 1);
+% Motor.optimizationUpdate(x0);
+% [Knonlin, Klin] = Motor.StiffnessMatrix(0, y0);
+% [Fnonlin, Flin] = Motor.ForceVector(0, y0);
+% e0 = (Knonlin + Klin)*y0 + Fnonlin + Flin;
+% 
+% dedx_ana = Motor.partial_e_partial_x(0, x0, y0);
+% dedx_num = zeros(size(dedx_ana));
+% 
+% steps = (Motor.UpperBounds - Motor.LowerBounds)*1e-5;
+% 
+% for iParam = 1:5%numel(x0)
+%     Step = steps(iParam);
+%     x1 = x0;
+%     x1(iParam) = x1(iParam) + Step;
+%     Motor.optimizationUpdate(x1);
+%     [Knonlin, Klin] = Motor.StiffnessMatrix(0, y0);
+%     [Fnonlin, Flin] = Motor.ForceVector(0, y0);
+%     e1 = (Knonlin + Klin)*y0 + Fnonlin + Flin;
+% 
+%     dedx_num(:, iParam) = (e1-e0)/Step;
+% end

@@ -54,16 +54,15 @@ classdef IGA_RegionMagnetic_OPT <  IGA_RegionMagnetic & IGA_Region_OPT
         end
 
         function [Bmag, Bmagder] = BMagEvalPoints(obj, y, numbers)
-            disp("TBD update to new version")
             GapShapeGradX = reshape(sparse(double(obj.EvaluationShapeValues{2}(numbers,1,:))), numel(numbers), []);
             GapShapeGradY = reshape(sparse(double(obj.EvaluationShapeValues{2}(numbers,2,:))), numel(numbers), []);
 
-            BmagValues = ((GapShapeGradX*y/obj.Length).^2 + (GapShapeGradY*y/obj.Length).^2).^0.5;
+            BmagValues = ((GapShapeGradX*y).^2 + (GapShapeGradY*y).^2).^0.5;
             Bmag = mean(BmagValues);
             if nargout == 2
-                Ni_x_ui = GapShapeGradX*y/obj.Length;
-                Ni_y_ui = GapShapeGradY*y/obj.Length;
-                Bmagder = sum((GapShapeGradX.*Ni_x_ui +  GapShapeGradY.*Ni_y_ui)./BmagValues, 1)./obj.Length./numel(numbers);
+                Ni_x_ui = GapShapeGradX*y;
+                Ni_y_ui = GapShapeGradY*y;
+                Bmagder = sum((GapShapeGradX.*Ni_x_ui +  GapShapeGradY.*Ni_y_ui)./BmagValues, 1)./numel(numbers);
             end
         end
     end

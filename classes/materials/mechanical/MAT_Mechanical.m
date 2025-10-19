@@ -48,7 +48,19 @@ classdef MAT_Mechanical < MAT & EQS_Element
 
         function setLinear(obj, trueFalse)
             obj.IsLinearMECH = trueFalse;
-        end        
+        end     
+
+        function stress = getStress(obj, strain)
+            arguments
+                obj 
+                strain (3,:) double;
+            end
+            % lets just assume plane stress for now
+            nu = obj.getPoissonRatio();
+            E = obj.getYoungsModulus();
+            C = E/(1-nu^2)* [1, nu, 0; nu, 1, 0; 0, 0, (1-nu)/2];
+            stress = tensorprod(C, strain, 2, 1);
+        end
 
         function postprocess(obj, t, y, yprime)
             obj.Solution.Time = t;
@@ -71,8 +83,8 @@ classdef MAT_Mechanical < MAT & EQS_Element
                 if nargout == 2
                     nu = obj.getPoissonRatio();
                     E = obj.getYoungsModulus();
-                    lambda = nu*E/((1+nu)*(1-2*nu));
-                    mu = E/(2*(1+nu));
+                    % lambda = nu*E/((1+nu)*(1-2*nu));
+                    % mu = E/(2*(1+nu));
                     % Klin = - obj.Mesh.length*op_su_ev(obj.Space, obj.Space, obj.Mesh, lambda, mu);
                     % plane stress
                     C = E/(1-nu^2)* [1, nu, 0; nu, 1, 0; 0, 0, (1-nu)/2];

@@ -250,41 +250,41 @@ classdef  OPT_System < EQS_System & OPT_Element
             mytimer("FirstOrder-Responses", "stop");
 
             if nargout == 2
-                % adjoint equation
-                mytimer("FirstOrder-Adjoint", "start");
-                drdx = obj.partial_r_partial_x(t, x, y);
-                drdy = obj.partial_r_partial_y(t, x, y);
-                drdyBC = drdy(:, obj.K) + drdy(:, obj.R)*obj.G;
-                zk = -(Jac'\drdyBC');
-                % reconstruct full adjoint
-                zr = obj.G*zk;
-                z = zeros(obj.NumberDOF, obj.NumberOptimizationResponses);
-                z(obj.K, :) = zk;
-                z(obj.R, :) = zr;
-                mytimer("FirstOrder-Adjoint", "stop");
-                mytimer("FirstOrder-Lx", "start");
-                Lx = obj.function_Lx(t, x, y, z);
-                gradr = drdx + Lx;
-                mytimer("FirstOrder-Lx", "stop");
-
-                % mytimer("FirstOrder-Gradient", "start");
-                % mytimer("Building-Gradients", "start");
+                % % adjoint equation
+                % mytimer("FirstOrder-Adjoint", "start");
                 % drdx = obj.partial_r_partial_x(t, x, y);
-                % dedx = obj.partial_e_partial_x(t, x, y);
                 % drdy = obj.partial_r_partial_y(t, x, y);
-                % mytimer("Building-Gradients", "stop");
-                % % Applying boundary conditions
-                % dedxBC = dedx(obj.K, :) + obj.G'*(dedx(obj.R, :));
                 % drdyBC = drdy(:, obj.K) + drdy(:, obj.R)*obj.G;
-                % mytimer("FirstOrder-Gradient", "stop");
-                % 
-                % mytimer("FirstOrder-GradientSolve", "start");
-                % if obj.NumberOptimizationObjectives > obj.NumberOptimizationParameters
-                %     gradr = drdx - drdyBC*(Jac\dedxBC);        % direct method
-                % else
-                %     gradr = drdx - (Jac'\drdyBC')'*dedxBC;     % adjoint method
-                % end
-                % mytimer("FirstOrder-GradientSolve", "stop");
+                % zk = -(Jac'\drdyBC');
+                % % reconstruct full adjoint
+                % zr = obj.G*zk;
+                % z = zeros(obj.NumberDOF, obj.NumberOptimizationResponses);
+                % z(obj.K, :) = zk;
+                % z(obj.R, :) = zr;
+                % mytimer("FirstOrder-Adjoint", "stop");
+                % mytimer("FirstOrder-Lx", "start");
+                % Lx = obj.function_Lx(t, x, y, z);
+                % gradr = drdx + Lx;
+                % mytimer("FirstOrder-Lx", "stop");
+
+                mytimer("FirstOrder-Gradient", "start");
+                mytimer("Building-Gradients", "start");
+                drdx = obj.partial_r_partial_x(t, x, y);
+                dedx = obj.partial_e_partial_x(t, x, y);
+                drdy = obj.partial_r_partial_y(t, x, y);
+                mytimer("Building-Gradients", "stop");
+                % Applying boundary conditions
+                dedxBC = dedx(obj.K, :) + obj.G'*(dedx(obj.R, :));
+                drdyBC = drdy(:, obj.K) + drdy(:, obj.R)*obj.G;
+                mytimer("FirstOrder-Gradient", "stop");
+
+                mytimer("FirstOrder-GradientSolve", "start");
+                if obj.NumberOptimizationObjectives > obj.NumberOptimizationParameters
+                    gradr = drdx - drdyBC*(Jac\dedxBC);        % direct method
+                else
+                    gradr = drdx - (Jac'\drdyBC')'*dedxBC;     % adjoint method
+                end
+                mytimer("FirstOrder-GradientSolve", "stop");
             end
             obj.lastx = x;
             mytimer("FirstOrder", "stop");

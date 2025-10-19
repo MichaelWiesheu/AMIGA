@@ -82,6 +82,7 @@ RotorMagnet1.addOptimizationResponse("Area");
 RotorMagnet2.addOptimizationResponse("Area");
 
 Rotor.addOptimizationResponse("SurfaceSmoothness");
+Rotor.addOptimizationResponse("Cost");
 Rotor.addGeometryConstraintFunction("RotorConstraints", @GEO_IPMrotor_V_1_constr);
 
 Rotor.addOptimizationParameter("DMAG", 30e-3, 20e-3, 40e-3);
@@ -134,21 +135,23 @@ Coupling.addOptimizationResponse("TorqueSTD");
 Coupling.addOptimizationResponse("TorqueMEAN");
 
 %%
-% Motor = PMSM_MotorClass_OPT(Rotor, Stator, Coupling);
-Motor = PMSM_MotorClass_OPT_2nd(Rotor, Stator, Coupling);
+Motor = PMSM_MotorClass_OPT(Rotor, Stator, Coupling);
+% Motor = PMSM_MotorClass_OPT_2nd(Rotor, Stator, Coupling);
 Motor.OptimizationAngles = deg2rad([0:1:29]);
-Motor.NewtonTolerance = 1e-10;
+Motor.NewtonTolerance = 1e-16;
 
 %%
 Motor.resetOptimizationConstraints();
 Motor.resetOptimizationObjectives();
 
-Motor.addOptimizationObjective("Area", 10000);
-% Motor.addOptimizationObjective("Cost", 1);
+% Motor.addOptimizationObjective("Area", 10000);
+Motor.addOptimizationObjective("Cost", 1);
 Motor.addOptimizationObjective("TorqueSTD", 100);
-Motor.addOptimizationObjective("SurfaceSmoothness", 1e3);
+Motor.addOptimizationObjective("SurfaceSmoothness", 1e4); % theo
+% Motor.addOptimizationObjective("SurfaceSmoothness", 1e3);
 
-Motor.addOptimizationConstraint("TorqueMEAN", ">", 2.3/4, 1);
+Motor.addOptimizationConstraint("TorqueMEAN", ">", 2.3/4, 100);
+% Motor.addOptimizationConstraint("TorqueMEAN", ">", 2.3/4);
 
 Motor.addOptimizationConstraint("RotorConstraints1", "<", 0)
 Motor.addOptimizationConstraint("RotorConstraints2", "<", 0)
@@ -161,4 +164,7 @@ Motor.addOptimizationConstraint("RotorConstraints8", "<", 0)
 Motor.addOptimizationConstraint("RotorConstraints9", "<", 0)
 
 %%
-xopt = Motor.optimize();
+opts.OptimalityTolerance = 1e-6;
+opts.StepTolerance = 1e-10;
+
+xopt = Motor.optimize([], opts);

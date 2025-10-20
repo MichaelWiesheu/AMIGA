@@ -117,7 +117,7 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
             end
         end
 
-        function addOptimizationrRadius(obj, name, initVal, minVal, maxVal)
+        function addOptimizationRadius(obj, name, initVal, minVal, maxVal)
             obj.addOptimizationParameter(name, initVal, minVal, maxVal);
             obj.RadiusName = name;
         end

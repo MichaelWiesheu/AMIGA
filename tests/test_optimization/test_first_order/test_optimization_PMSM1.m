@@ -121,7 +121,7 @@ Coupling.addOptimizationResponse("TorqueSTD");
 Coupling.addOptimizationResponse("TorqueMEAN");
 
 Coupling.resetOptimizationParameters();
-Coupling.addOptimizationrRadius("RAG", 44.5e-3, 44.25e-3, 44.75e-3);
+Coupling.addOptimizationRadius("RAG", 44.5e-3, 44.25e-3, 44.75e-3);
 
 %%
 Motor = PMSM_MotorClass_OPT(Rotor, Stator, Coupling);

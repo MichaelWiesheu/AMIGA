@@ -34,7 +34,7 @@ classdef  OPT_System < EQS_System & OPT_Element
             obj.updateOptimizationParameters();
         end
 
-        function addOptimizationConstraint(obj, name, type, value, scaling)
+        function addOptimizationConstraint(obj, name, type, refValue, scaling)
             assert(any(type == ["<", ">", "="]));
             if ~exist("scaling", "var")
                 scaling = 1;
@@ -44,7 +44,7 @@ classdef  OPT_System < EQS_System & OPT_Element
                 assert(~any(name == vertcat(obj.OptimizationConstraints.Name)), "This constraint has already been added to the system!");
             end
             obj.OptimizationConstraints(pos).Name = name;
-            obj.OptimizationConstraints(pos).Value = value;
+            obj.OptimizationConstraints(pos).RefValue = refValue;
             obj.OptimizationConstraints(pos).Type = type;
             obj.OptimizationConstraints(pos).Scaling = scaling;
             obj.NumberOptimizationConstraints = obj.NumberOptimizationConstraints + 1;
@@ -193,7 +193,7 @@ classdef  OPT_System < EQS_System & OPT_Element
             for iConstraint = 1:numel(obj.OptimizationConstraints)
                 ind_constr = obj.OptimizationConstraints(iConstraint).Index; 
                 scale = obj.OptimizationConstraints(iConstraint).Scaling;
-                value = obj.OptimizationConstraints(iConstraint).Value;
+                value = obj.OptimizationConstraints(iConstraint).RefValue;
                 type = obj.OptimizationConstraints(iConstraint).Type;
 
                 if type == "<" || type == "="

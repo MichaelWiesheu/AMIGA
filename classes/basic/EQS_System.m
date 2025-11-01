@@ -5,7 +5,7 @@ classdef  EQS_System < EQS_Element
         tSpan;
         NewtonMaxIter = 50;
         LinesearchMaxIter = 10;
-        NewtonTolerance = 1e-8;
+        NewtonTolerance = 1e-12;
         Mlin, Klin, Flin;
     end
 

@@ -2,7 +2,7 @@ function solODE = odeIE_sys(func, tspan, y0red, opts)
     % Default settings
     Stats = 'on';
     Verbose = 'on';
-    FunctionTolerance = 1e-6;
+    FunctionTolerance = 1e-16;
     Step = 1e-3;
     MaxNewton = 50;
     verbose = true;
@@ -71,7 +71,7 @@ function solODE = odeIE_sys(func, tspan, y0red, opts)
         [b, db] = opts.System.getBCvalues(t1);
         Fbc = (Klin(K, R) + Knonlin(K, R) + G'*Klin(R, R) + G'*Knonlin(R, R))*H*b ...
               - G'*Mlin(R, R)*H*db;
-        % calculate residual
+        % calculate residual (ydot = 0 because we start with previous step)
         res = -Kred*y1red - Fred - Fbc;
         rnorm = res'*res;
         

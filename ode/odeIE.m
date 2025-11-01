@@ -2,7 +2,7 @@ function solODE = odeIE(func, tspan, y0, opts)
     % Default settings
     Stats = 'on';
     Verbose = 'on';
-    FunctionTolerance = 1e-12;
+    FunctionTolerance = 1e-16;
     Step = 1e-3;
     MaxNewton = 50;
     solver='odeIE';

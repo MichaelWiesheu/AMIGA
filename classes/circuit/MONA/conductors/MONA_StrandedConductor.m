@@ -75,7 +75,7 @@ classdef MONA_StrandedConductor < EQS_Element & MNA_CircuitInterface
             obj.Solution.Time = ts;
             obj.Solution.Voltage = obj.A'*ysprime(obj.psiDOFs, :);
             obj.Solution.Current = ysprime(obj.qDOF, :);
-            obj.Solution.Flux = obj.X'*ys(obj.aDOFs, :);
+            obj.Solution.FluxLinkage = obj.X'*ys(obj.aDOFs, :);
             obj.Solution.PowerLoss = -obj.Rcoil*obj.Solution.Current.^2;
         end
 
@@ -152,10 +152,10 @@ classdef MONA_StrandedConductor < EQS_Element & MNA_CircuitInterface
             title("Current")
             grid on
             subplot(3,1,3)
-            plot(obj.Solution.Time, obj.Solution.Flux, "Color", TUDa_getColor("1b"), LineWidth=1.5)
-            ylabel("Magnetic Flux (Wb)")
+            plot(obj.Solution.Time, obj.Solution.FluxLinkage, "Color", TUDa_getColor("1b"), LineWidth=1.5)
+            ylabel("Magnetic Flux Linkage (Wb)")
             xlabel("Time (s)")
-            title("Flux")
+            title("Flux Linkage")
             grid on
         end
     end

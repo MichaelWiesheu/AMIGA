@@ -2,7 +2,7 @@ function solODE = odeTRA(func, tspan, y0, opts)
     % Default settings
     Stats = 'on';
     Verbose = 'on';
-    FunctionTolerance = 1e-6;
+    FunctionTolerance = 1e-16;
     Step = 1e-3;
     MaxNewton = 50;
     solver='odeTRA';
@@ -46,7 +46,7 @@ function solODE = odeTRA(func, tspan, y0, opts)
 
         % iter-detailed
         opts = optimoptions('fsolve', 'Display', 'off', 'FunctionTolerance', FunctionTolerance, ...
-        'SpecifyObjectiveGradient', true, 'CheckGradients', false, MaxIterations=MaxNewton);
+        'SpecifyObjectiveGradient', true, MaxIterations=MaxNewton);
 
         [yk1, res, flag, output] = fsolve(solve, yk, opts);
         

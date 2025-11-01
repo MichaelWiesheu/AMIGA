@@ -55,7 +55,7 @@ classdef MAT_Mechanical < MAT & EQS_Element
                 obj 
                 strain (3,:) double;
             end
-            % lets just assume plane stress for now
+            % lets just assume plain stress for now
             nu = obj.getPoissonRatio();
             E = obj.getYoungsModulus();
             C = E/(1-nu^2)* [1, nu, 0; nu, 1, 0; 0, 0, (1-nu)/2];
@@ -83,10 +83,7 @@ classdef MAT_Mechanical < MAT & EQS_Element
                 if nargout == 2
                     nu = obj.getPoissonRatio();
                     E = obj.getYoungsModulus();
-                    % lambda = nu*E/((1+nu)*(1-2*nu));
-                    % mu = E/(2*(1+nu));
-                    % Klin = - obj.Mesh.length*op_su_ev(obj.Space, obj.Space, obj.Mesh, lambda, mu);
-                    % plane stress
+                    % plain stress
                     C = E/(1-nu^2)* [1, nu, 0; nu, 1, 0; 0, 0, (1-nu)/2];
                     Klin = - obj.Mesh.length*int_eu_C_ev(obj.Space, obj.Space, obj.Mesh, C);
                 end

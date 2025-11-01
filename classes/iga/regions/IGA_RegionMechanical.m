@@ -44,6 +44,31 @@ classdef IGA_RegionMechanical < IGA_Region
             progressbar('finished');
         end
 
+        % function [Knonlin, Klin] = StiffnessMatrix(obj, t, y) 
+        %     Knonlin = sparse(obj.NumberDOF, obj.NumberDOF);
+        %     Klin = sparse(obj.NumberDOF, obj.NumberDOF);
+        %     for iMat = 1:numel(obj.Regions)
+        %         patches = obj.Regions(iMat).Patches;
+        %         nu = obj.Regions(iMat).Material.getPoissonRatio();
+        %         E = obj.Regions(iMat).Material.getYoungsModulus();
+        %         lambda = nu*E/((1+nu)*(1-2*nu));
+        %         mu = E/(2*(1+nu));
+        %         Klin = Klin - obj.Length*op_su_ev_mp(obj.Spaces, obj.Spaces, obj.Meshes, @(x,y) lambda*ones(size(x)), @(x,y) mu*ones(size(x)), patches);
+        %     end
+        % end
+        % 
+        % function [Fnonlin, Flin] = ForceVector(obj, t, y)
+        %     Fnonlin = sparse(obj.NumberDOF, 1);
+        %     Flin = sparse(obj.NumberDOF, 1);
+        %     for iMat = 1:numel(obj.Regions)
+        %         patches = obj.Regions(iMat).Patches;
+        %         rho = obj.Regions(iMat).Material.getRho();
+        %         omega = 15000;
+        %         m_r_omega2 = @(x,y) rho*omega^2 .* cat(1, reshape (cos(atan2(y,x)).* sqrt(x.^2 + y.^2), [1, size(x)]), reshape (sin(atan2(y,x)).* sqrt(x.^2 + y.^2), [1, size(x)]));
+        %         Flin = Flin + obj.Length*op_f_v_mp(obj.Spaces, obj.Meshes, m_r_omega2, patches);
+        %     end
+        % end
+
 
         function postprocess(obj, ts, ys, ~)
             obj.Solution.Time = ts;
@@ -53,7 +78,7 @@ classdef IGA_RegionMechanical < IGA_Region
         function plotScalar(obj, value, t, args)
             arguments
                 obj IGA_RegionMechanical;
-                value {mustBeMember(value, ["DisplacementX", "DisplacementY", "Displacement", "StressX", "StressY", "StressVonMises", "EnergyDensity"])};
+                value {mustBeMember(value, ["Displacement", "DisplacementX", "DisplacementY", "StressVonMises", "StressX", "StressY", "EnergyDensity"])};
                 t=0;
                 args.FigureName = value;
                 args.ValueName = value;
@@ -65,8 +90,7 @@ classdef IGA_RegionMechanical < IGA_Region
                 args.AbsoluteValues (1,1) logical = false
                 args.Scaling = 1;
                 args.FocusFigure (1,1) logical = true;
-                args.UseDisplacement (1,1) logical = false;
-                args.DisplacementScaling = 1;
+                args.DisplacementScaling = 0;
             end
             obj.checkPlotValues();
             obj.checkRotationUpdate(t);
@@ -92,7 +116,7 @@ classdef IGA_RegionMechanical < IGA_Region
                 pnts = obj.getGeoPlotPoints(obj.Geometry(patch).nurbs, obj.Geometry(patch).PlotPointsParam, 0);
                 xEval = reshape(pnts{1,1}, [], 1); yEval = reshape(pnts{2,1}, [], 1);
 
-                if args.UseDisplacement
+                if args.DisplacementScaling ~= 0
                     ux = args.DisplacementScaling*postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "DisplacementX");
                     uy = args.DisplacementScaling*postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "DisplacementY");
                 else
@@ -195,15 +219,15 @@ classdef IGA_RegionMechanical < IGA_Region
             for iBnd = 1:numel(boundaryNumbersRight)
                 % extract left boundary
                 bndNrLeft = boundaryNumbersLeft(iBnd);
-                patchLeft = obj.Boundaries(bndNrLeft).patches;
-                sideLeft = obj.Boundaries(bndNrLeft).faces;
+                patchLeft = obj.PatchBoundaries(bndNrLeft).patches;
+                sideLeft = obj.PatchBoundaries(bndNrLeft).faces;
                 localDOFsLeft = obj.Spaces.boundary.gnum{bndNrLeft};
                 globalDOFsLeft = obj.Spaces.boundary.dofs(localDOFsLeft);
                 nrbLeft = nrbextract(obj.Geometry(patchLeft).nurbs, sideLeft);
                 % extract right boundary
                 bndNrRight = boundaryNumbersRight(iBnd);
-                patchRight = obj.Boundaries(bndNrRight).patches;
-                sideRight = obj.Boundaries(bndNrRight).faces;
+                patchRight = obj.PatchBoundaries(bndNrRight).patches;
+                sideRight = obj.PatchBoundaries(bndNrRight).faces;
                 localDOFsRight = obj.Spaces.boundary.gnum{bndNrRight};
                 globalDOFsRight = obj.Spaces.boundary.dofs(localDOFsRight);
                 nrbRight = nrbextract(obj.Geometry(patchRight).nurbs, sideRight);

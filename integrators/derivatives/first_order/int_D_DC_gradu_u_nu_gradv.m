@@ -17,8 +17,8 @@ function varargout = int_D_DC_gradu_u_nu_gradv(spu, spv, spg, msh, u, mat)
     B_mag = (sum(gradu_times_u.^2, 1)).^0.5;
     B_cond = 1e-8; % avoid zero division
     B_mag(B_mag<=B_cond) = B_cond;
-    nu = mat.getNuNonlinear(B_mag);
-    dnudB = mat.getNuPrimeNonlinear(B_mag);
+    nu = mat.getReluctivity(B_mag);
+    dnudB = mat.getNuPrime(B_mag);
 
     dK1dC = -weights.*jacdet.*nu.*sum(gradG.*gradv, 1).*gradu_times_u;
     dK2dC = -weights.*jacdet.*nu.*sum(gradG.*gradu_times_u, 1).*gradv;

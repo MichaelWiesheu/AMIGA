@@ -44,32 +44,6 @@ classdef IGA_RegionMechanical < IGA_Region
             progressbar('finished');
         end
 
-        % function [Knonlin, Klin] = StiffnessMatrix(obj, t, y) 
-        %     Knonlin = sparse(obj.NumberDOF, obj.NumberDOF);
-        %     Klin = sparse(obj.NumberDOF, obj.NumberDOF);
-        %     for iMat = 1:numel(obj.Regions)
-        %         patches = obj.Regions(iMat).Patches;
-        %         nu = obj.Regions(iMat).Material.getPoissonRatio();
-        %         E = obj.Regions(iMat).Material.getYoungsModulus();
-        %         lambda = nu*E/((1+nu)*(1-2*nu));
-        %         mu = E/(2*(1+nu));
-        %         Klin = Klin - obj.Length*op_su_ev_mp(obj.Spaces, obj.Spaces, obj.Meshes, @(x,y) lambda*ones(size(x)), @(x,y) mu*ones(size(x)), patches);
-        %     end
-        % end
-        % 
-        % function [Fnonlin, Flin] = ForceVector(obj, t, y)
-        %     Fnonlin = sparse(obj.NumberDOF, 1);
-        %     Flin = sparse(obj.NumberDOF, 1);
-        %     for iMat = 1:numel(obj.Regions)
-        %         patches = obj.Regions(iMat).Patches;
-        %         rho = obj.Regions(iMat).Material.getRho();
-        %         omega = 15000;
-        %         m_r_omega2 = @(x,y) rho*omega^2 .* cat(1, reshape (cos(atan2(y,x)).* sqrt(x.^2 + y.^2), [1, size(x)]), reshape (sin(atan2(y,x)).* sqrt(x.^2 + y.^2), [1, size(x)]));
-        %         Flin = Flin + obj.Length*op_f_v_mp(obj.Spaces, obj.Meshes, m_r_omega2, patches);
-        %     end
-        % end
-
-
         function postprocess(obj, ts, ys, ~)
             obj.Solution.Time = ts;
             obj.Solution.Displacement = ys;
@@ -103,14 +77,11 @@ classdef IGA_RegionMechanical < IGA_Region
 
             for patch = args.Patches
                 mat = obj.Regions(obj.Geometry(patch).Region).Material;
-                reg = obj.Geometry(patch).Region;
                 dofs = obj.Spaces.gnum{patch};
                 if isscalar(obj.Solution.Time)
                     upatch = obj.Solution.Displacement(dofs);
-                    % tpatchPrime = obj.Solution.TemperaturePrime(dofs);
                 else
                     upatch = interp1(obj.Solution.Time, obj.Solution.Displacement(dofs,:)', t)';
-                    % tpatchPrime = interp1(obj.Solution.Time, obj.Solution.TemperaturePrime(dofs,:)', t)';
                 end
                 % evaluation always at unrotated geometry
                 pnts = obj.getGeoPlotPoints(obj.Geometry(patch).nurbs, obj.Geometry(patch).PlotPointsParam, 0);
@@ -123,6 +94,7 @@ classdef IGA_RegionMechanical < IGA_Region
                     ux = zeros(size(xEval));
                     uy = zeros(size(yEval));
                 end
+                [x, y] = rotdata(xEval+ux, yEval+uy, obj.PlotAngle);
 
                 % choose correct value
                 switch value
@@ -148,10 +120,8 @@ classdef IGA_RegionMechanical < IGA_Region
                         stress = mat.getStress(strain);
                         PlotValue = stress(2,:) / 1e6;
                 end
-                obj.PlotTool.setScalar(args.FigureName, args.ValueName, args.StoreName, patch, "XData", xEval+ux, ...
-                    "YData", yEval+uy, "ZData", PlotValue, "CData", PlotValue, "flat", args.FlattenPlot, "absolute", args.AbsoluteValues, "scaling", args.Scaling);
-                % % obj.PlotTool.setScalar(args.FigureName, args.ValueName, args.StoreName, patch, "XData", obj.Geometry(patch).PlotPoints{1}, ...
-                % %     "YData", obj.Geometry(patch).PlotPoints{2}, "ZData", PlotValue, "CData", PlotValue, "flat", args.FlattenPlot, "absolute", args.AbsoluteValues, "scaling", args.Scaling);
+                obj.PlotTool.setScalar(args.FigureName, args.ValueName, args.StoreName, patch, "XData", x, ...
+                    "YData", y, "ZData", PlotValue, "CData", PlotValue, "flat", args.FlattenPlot, "absolute", args.AbsoluteValues, "scaling", args.Scaling);
             end
 
             obj.PlotTool.updateScalar(args.FigureName, args.ValueName, args.StoreName, "Shading", args.Shading, "EdgeColor", args.EdgeColor);
@@ -164,23 +134,22 @@ classdef IGA_RegionMechanical < IGA_Region
                 args.cLimits = [-Inf, Inf];
                 args.Limits {mustBeMember(args.Limits, ["auto", "manual", "method", "mode", "padded", "tickaligned", "tight"])} = "tight";
             end
-
-            obj.plotScalar("Displacement", t, "FlattenPlot", true, "TempOffset", 273.15);
-            hold on
-            obj.plotBoundary(t, "Displacement", "Displacement", "ColorInterfaces", [1,1,1]*0.3);
-
-            c = colorbar();
-            c.TickLabelInterpreter = 'latex';
-            c.Label.Interpreter = 'latex';
-            c.Label.String = 'TBD ($^\circ C$)';
-            c.FontSize = 18;
-            c.Label.FontSize = 20;
-            % set(c, "Visible", "off");
-            clim(args.cLimits);
-            set(gca,'DataAspectRatio', [1 1 1e3])
-            xlim(args.Limits);
-            ylim(args.Limits);
-            drawnow();
+            % obj.plotScalar("Displacement", t, "FlattenPlot", true);
+            % hold on
+            % obj.plotBoundary(t, "FigureName", "Displacement", "ValueName", "Displacement", "ColorInterfaces", [1,1,1]*0.3);
+            % 
+            % c = colorbar();
+            % c.TickLabelInterpreter = 'latex';
+            % c.Label.Interpreter = 'latex';
+            % c.Label.String = 'TBD ($^\circ C$)';
+            % c.FontSize = 18;
+            % c.Label.FontSize = 20;
+            % % set(c, "Visible", "off");
+            % clim(args.cLimits);
+            % set(gca,'DataAspectRatio', [1 1 1e3])
+            % xlim(args.Limits);
+            % ylim(args.Limits);
+            % drawnow();
         end
 
         % overwrite standard function for 2-dimensional spaces
@@ -193,6 +162,7 @@ classdef IGA_RegionMechanical < IGA_Region
                 obj.Geometry(iPatch).PlotSpaceScalar = sp_vector(spaces_scalar, obj.Geometry(iPatch).PlotMeshScalar);
                 progressbar(iPatch/obj.NumberPatches);
             end
+            % TBD boundaries and interfaces??
             progressbar('finished');
         end
 
@@ -248,5 +218,168 @@ classdef IGA_RegionMechanical < IGA_Region
                 end
             end
         end
+    
+        % Overwrite standard function for deformation
+        function plotGeometry(obj, t, args)
+            arguments
+                obj
+                t = 0;
+                args.FigureName = "Geometry";
+                args.ValueName = "Geometry";
+                args.StoreName = "Geometry";
+                args.FocusFigure (1,1) logical = true;
+                args.DisplacementScaling = 0;
+            end
+            
+            obj.plotRegions(t, "FigureName", args.FigureName, "ValueName", args.ValueName, "StoreName", args.StoreName, "FocusFigure", args.FocusFigure, "DisplacementScaling", args.DisplacementScaling);
+            obj.plotBoundary(t, "FigureName", args.FigureName, "ValueName", args.ValueName, "FocusFigure", args.FocusFigure, "DisplacementScaling", args.DisplacementScaling);
+            daspect([1,1,1]);
+            % axis equal
+        end
+
+
+        % Overwrite standard function for deformation
+        function plotRegions(obj, t, args)
+            arguments
+                obj
+                t = 0;
+                args.FigureName = "Geometry";
+                args.ValueName = "Geometry";
+                args.StoreName = "Geometry";
+                args.FocusFigure (1,1) logical = true;
+                args.DisplacementScaling = 0;
+            end
+            obj.checkRotationUpdate(t);
+
+            obj.PlotTool.initializeColor(args.FigureName, args.ValueName, args.StoreName, vertcat(obj.Geometry.PlotDimensions), args.FocusFigure);
+
+            for iRegion = 1:obj.NumberRegions
+                patches = obj.Regions(iRegion).Patches;
+                if isempty(obj.Regions(iRegion).Material)
+                    col = "white";
+                    alph = 1;
+                    warning("IGA_RegionMechanical:MaterialNotDefined: Material for region %i is not yet defined!", iRegion)
+                else
+                    col = obj.Regions(iRegion).Material.getPlotColor();
+                    alph = obj.Regions(iRegion).Material.getPlotAlpha();
+                end
+                for patch = patches
+                    xPlot = reshape(obj.Geometry(patch).PlotPoints{1}, [], 1); yPlot = reshape(obj.Geometry(patch).PlotPoints{2}, [], 1);
+                    if args.DisplacementScaling ~= 0
+                        dofs = obj.Spaces.gnum{patch};
+                        if isscalar(obj.Solution.Time)
+                            upatch = obj.Solution.Displacement(dofs);
+                        else
+                            upatch = interp1(obj.Solution.Time, obj.Solution.Displacement(dofs,:)', t)';
+                        end
+                        ux = args.DisplacementScaling*postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "DisplacementX");
+                        uy = args.DisplacementScaling*postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "DisplacementY");
+                        [ux, uy] = rotdata(ux, uy, obj.PlotAngle);
+                    else
+                        ux = zeros(size(xPlot));
+                        uy = zeros(size(yPlot));
+                    end
+                    xValues = reshape(xPlot+ux, size(obj.Geometry(patch).PlotPoints{1}));
+                    yValues = reshape(yPlot+uy, size(obj.Geometry(patch).PlotPoints{2}));
+
+                    obj.PlotTool.setColor(args.FigureName, args.ValueName, args.StoreName, patch, "XData", xValues, ...
+                        "YData", yValues, "Color", col, "Alpha", alph);
+                end
+            end 
+            drawOrder = horzcat(obj.Regions.Patches);
+            obj.PlotTool.updateColor(args.FigureName, args.ValueName, args.StoreName, drawOrder);
+        end
+
+        function [uxLine, uyLine] = getBoundaryDisplacement(obj, patchNr, side, scaling)
+            if scaling == 0
+                uxLine = 0;
+                uyLine = 0;
+                return
+            end
+            dofs = obj.Spaces.gnum{patchNr};
+            if isscalar(obj.Solution.Time)
+                upatch = obj.Solution.Displacement(dofs);
+            else
+                upatch = interp1(obj.Solution.Time, obj.Solution.Displacement(dofs,:)', t)';
+            end
+            ux = scaling*postprocess_mechanical(obj.Geometry(patchNr).PlotSpaceScalar, upatch, "DisplacementX");
+            uy = scaling*postprocess_mechanical(obj.Geometry(patchNr).PlotSpaceScalar, upatch, "DisplacementY");
+            [ux, uy] = rotdata(ux, uy, obj.PlotAngle);
+            % patch values
+            uxPatch = reshape(ux, obj.Geometry(patchNr).PlotDimensions);
+            uyPatch = reshape(uy, obj.Geometry(patchNr).PlotDimensions);
+            % extract side
+            switch side
+                case 1
+                    xBnd = uxPatch(1, :); yBnd = uyPatch(1,:);
+                case 2
+                    xBnd = uxPatch(end, :); yBnd = uyPatch(end, :);
+                case 3
+                    xBnd = uxPatch(:, 1); yBnd = uyPatch(:, 1);
+                case 4
+                    xBnd = uxPatch(:, end); yBnd = uyPatch(:, end);
+            end
+            uxLine = [reshape(xBnd(1:end-1), [], 1), reshape(xBnd(2:end), [], 1)];
+            uyLine = [reshape(yBnd(1:end-1), [], 1), reshape(yBnd(2:end), [], 1)];
+        end
+
+        % Overwrite standard function for deformation
+        function plotBoundary(obj, t, args)
+            arguments
+                obj 
+                t = 0;
+                args.FigureName = "Geometry";
+                args.ValueName = "Geometry";
+                args.LineWidthMaterials = 1.5;
+                args.ColorMaterials = "black";
+                args.LineWidthInterfaces = 0.5;
+                args.ColorInterfaces = "none";
+                args.LineWidthBoundaries = 1.5;
+                args.ColorBoundaries = "black";
+                args.FocusFigure (1,1) logical = true;
+                args.DisplacementScaling = 0;
+            end
+            obj.checkRotationUpdate(t);
+            if ~isempty(obj.PatchInterfaces)
+                % plot patch interfaces with no material jump
+                InterfacesNoMat = obj.PatchInterfaces(vertcat(obj.PatchInterfaces.IsMaterialInterface) == 0);
+                if ~isempty(InterfacesNoMat)
+                    obj.PlotTool.initializeLines(args.FigureName, args.ValueName, "InterfacesNoMat", vertcat(InterfacesNoMat.PlotDimensions), args.FocusFigure);
+                    for iInt = 1:numel(InterfacesNoMat)
+                        patchNr = InterfacesNoMat(iInt).patch1;
+                        side = InterfacesNoMat(iInt).side1;
+                        [ux, uy] = obj.getBoundaryDisplacement(patchNr, side, args.DisplacementScaling);
+                        obj.PlotTool.setLines(args.FigureName, args.ValueName, "InterfacesNoMat", iInt, ...
+                            "XData", InterfacesNoMat(iInt).PlotPointsX+ux, "YData", InterfacesNoMat(iInt).PlotPointsY+uy);
+                    end
+                    obj.PlotTool.updateLines(args.FigureName, args.ValueName, "InterfacesNoMat", "LineWidth", args.LineWidthInterfaces, "EdgeColor", args.ColorInterfaces);
+                end
+    
+                % plot patch interfaces with material jump
+                InterfacesMat = obj.PatchInterfaces(vertcat(obj.PatchInterfaces.IsMaterialInterface) == 1);
+                if ~isempty(InterfacesMat)
+                    obj.PlotTool.initializeLines(args.FigureName, args.ValueName, "InterfacesMat", vertcat(InterfacesMat.PlotDimensions), args.FocusFigure);
+                    for iInt = 1:numel(InterfacesMat)
+                        patchNr = InterfacesMat(iInt).patch1;
+                        side = InterfacesMat(iInt).side1;
+                        [ux, uy] = obj.getBoundaryDisplacement(patchNr, side, args.DisplacementScaling);
+                        obj.PlotTool.setLines(args.FigureName, args.ValueName, "InterfacesMat", iInt, ...
+                            "XData", InterfacesMat(iInt).PlotPointsX+ux, "YData", InterfacesMat(iInt).PlotPointsY+uy);
+                    end
+                    obj.PlotTool.updateLines(args.FigureName, args.ValueName, "InterfacesMat", "LineWidth", args.LineWidthMaterials, "EdgeColor", args.ColorMaterials);
+                end
+            end
+            % plot boundaries
+            obj.PlotTool.initializeLines(args.FigureName, args.ValueName, "Boundaries", vertcat(obj.PatchBoundaries.PlotDimensions), args.FocusFigure);
+            for iBnd = 1:numel(obj.PatchBoundaries)
+                patchNr = obj.PatchBoundaries(iBnd).patches;
+                side = obj.PatchBoundaries(iBnd).faces;
+                [ux, uy] = obj.getBoundaryDisplacement(patchNr, side, args.DisplacementScaling);
+                obj.PlotTool.setLines(args.FigureName, args.ValueName, "Boundaries", iBnd, ...
+                    "XData", obj.PatchBoundaries(iBnd).PlotPointsX+ux, "YData", obj.PatchBoundaries(iBnd).PlotPointsY+uy);
+            end
+            obj.PlotTool.updateLines(args.FigureName, args.ValueName, "Boundaries", "LineWidth", args.LineWidthBoundaries, "EdgeColor", args.ColorBoundaries);
+        end
+    
     end
 end

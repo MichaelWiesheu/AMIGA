@@ -1,4 +1,4 @@
-function varargout = int_D_DC_DC_gradv_Br_bot_times_z(spv, spg, msh, material, z)
+function varargout = int_D_DC_DC_gradv_v_Br_bot(spv, spg, msh, material, z)
     zel = zeros(size(spv.connectivity));
     for iel = 1:msh.nel
         zel(:, iel) = z(spv.connectivity(:, iel));

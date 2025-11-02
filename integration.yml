@@ -87,6 +87,24 @@ IGA-BoundaryCondition:
   tags:
     - linux
 
+IGA-Derivatives-D-DC:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests/test_derivatives"
+    - matlab -nodesktop -wait -r test_int_D_DC
+  tags:
+    - linux
+
+IGA-Derivatives-D-DC-DC:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests/test_derivatives"
+    - matlab -nodesktop -wait -r test_int_D_DC_DC
+  tags:
+    - linux
+
 AMIGA-Thermal:
   stage: test
   script:

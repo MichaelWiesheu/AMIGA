@@ -310,7 +310,7 @@ classdef IGA_RegionMagnetic < IGA_Region
             obj.plotScalar("MagneticFluxDensity", t, "FlattenPlot", true);
             % obj.plotContour("MagneticFluxDensity", t, "filled", true, "LineColor", "none", "LevelLimits", args.cLimits);
             hold on
-            obj.plotBoundary(t, "MagneticFluxDensity", "MagneticFluxDensity", "ColorInterfaces", [1,1,1]*0.3);
+            obj.plotBoundary(t, "FigureName", "MagneticFluxDensity", "ValueName", "MagneticFluxDensity", "ColorInterfaces", [1,1,1]*0.3);
             obj.plotVector("MagneticFluxDensity", t, Scaling=args.Scaling, Color=args.ArrowColor, LineWidth=args.LineWidth);
 
             c = colorbar();

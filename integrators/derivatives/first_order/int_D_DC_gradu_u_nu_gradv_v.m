@@ -1,5 +1,5 @@
 
-function varargout = int_D_DC_gradu_u_nu_gradv_v(spu, spv, spg, msh, u, v, mat, len)
+function varargout = int_D_DC_gradu_u_nu_gradv_v(spu, spv, spg, msh, u, v, mat)
 
     uel = zeros(size(spu.connectivity));
     vel = zeros(size(spv.connectivity));
@@ -10,7 +10,7 @@ function varargout = int_D_DC_gradu_u_nu_gradv_v(spu, spv, spg, msh, u, v, mat, 
 
     gradG = permute(spg.shape_function_gradients, [1,2,5,6,3,4]);
     gradv = permute(spv.shape_function_gradients, [1,2,3,5,6,4]);
-    gradu = permute(spu.shape_function_gradients, [1,2,5,3,6,4])/len;
+    gradu = permute(spu.shape_function_gradients, [1,2,5,3,6,4]);
 
     jacdet = permute(msh.jacdet, [3,1,4,5,6,2]);
     weights = permute(msh.quad_weights, [3,1,4,5,6,2]);

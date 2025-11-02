@@ -28,8 +28,6 @@ function varargout = int_D_DC_gradu_nu_gradv(spu, spv, spg, msh, u, mat)
     gradv = permute(spv.shape_function_gradients, [1,2,3,5,6,4]);
     gradu = permute(spu.shape_function_gradients, [1,2,5,3,6,4]);
 
-    % % gradG_iel_mod = reshape (gradG(:,:,:,:,iel), msh.ndim, 1, msh.nqn, 1, 1, spgP.nsh_max);
-
     jacdet = permute(msh.jacdet, [3,1,4,5,6,2]);
     weights = permute(msh.quad_weights, [3,1,4,5,6,2]);
 
@@ -37,8 +35,8 @@ function varargout = int_D_DC_gradu_nu_gradv(spu, spv, spg, msh, u, mat)
     B_mag = (sum(gradNi_ui.^2, 1)).^0.5;
     B_cond = 1e-8; % avoid zero division
     B_mag(B_mag<=B_cond) = B_cond;
-    nu = mat.getNuNonlinear(B_mag);
-    dnudB = mat.getNuPrimeNonlinear(B_mag);
+    nu = mat.getReluctivity(B_mag);
+    dnudB = mat.getNuPrime(B_mag);
 
 
     dK1dC = -weights.*jacdet.*nu.*sum(gradG.*gradv, 1).*gradu;

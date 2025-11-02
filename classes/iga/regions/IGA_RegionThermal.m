@@ -117,7 +117,7 @@ classdef IGA_RegionThermal < IGA_Region
 
             obj.plotScalar("Temperature", t, "FlattenPlot", true, "TempOffset", 273.15);
             hold on
-            obj.plotBoundary(t, "Temperature", "Temperature", "ColorInterfaces", [1,1,1]*0.3);
+            obj.plotBoundary(t, "FigureName", "Temperature", "ValueName", "Temperature", "ColorInterfaces", [1,1,1]*0.3);
 
             c = colorbar();
             c.TickLabelInterpreter = 'latex';

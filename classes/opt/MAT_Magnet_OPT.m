@@ -88,8 +88,6 @@ classdef MAT_Magnet_OPT < MAT_Magnet & OPT_Element
                 nu = obj.getReluctivity();
                 Lx(indTorque, :) = - obj.Mesh.length*nu*int_D_DP_z_grady_y_gradv(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_Torque, dCdP)...
                                    + obj.Mesh.length*int_D_DP_z_gradv_Br_bot(obj.Space, obj.SpaceGeo, obj.Mesh, z_Torque, dCdP, obj);
-                % Lx(indTorque, :) = - obj.Mesh.length*int_D_DP_z_grady_y_nu_gradv(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_Torque, dCdP, obj) ...
-                %                    + obj.Mesh.length*int_D_DP_z_gradv_Br_bot(obj.Space, obj.SpaceGeo, obj.Mesh, z_Torque, dCdP, obj);
                 
                 % change of RHS due to change of magnetization direction
                 if ~isempty(obj.AngleFunction) && ~isempty(obj.AngleParameter)

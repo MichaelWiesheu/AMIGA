@@ -490,7 +490,7 @@ classdef IGA_Region < EQS_System
             end
             
             obj.plotRegions(t, "FigureName", args.FigureName, "ValueName", args.ValueName, "StoreName", args.StoreName, "FocusFigure", args.FocusFigure);
-            obj.plotBoundary(t, args.FigureName, args.ValueName, "FocusFigure", args.FocusFigure);
+            obj.plotBoundary(t, "FigureName", args.FigureName, "ValueName", args.ValueName, "FocusFigure", args.FocusFigure);
             daspect([1,1,1]);
             % axis equal
         end
@@ -527,12 +527,12 @@ classdef IGA_Region < EQS_System
             obj.PlotTool.updateColor(args.FigureName, args.ValueName, args.StoreName, drawOrder);
         end
 
-        function plotBoundary(obj, t, FigureName, ValueName, args)
+        function plotBoundary(obj, t, args)
             arguments
                 obj 
                 t = 0;
-                FigureName = "Geometry";
-                ValueName = FigureName;
+                args.FigureName = "Geometry";
+                args.ValueName = "Geometry";
                 args.LineWidthMaterials = 1.5;
                 args.ColorMaterials = "black";
                 args.LineWidthInterfaces = 0.5;
@@ -547,33 +547,33 @@ classdef IGA_Region < EQS_System
                 % plot patch interfaces with no material jump
                 InterfacesNoMat = obj.PatchInterfaces(vertcat(obj.PatchInterfaces.IsMaterialInterface) == 0);
                 if ~isempty(InterfacesNoMat)
-                    obj.PlotTool.initializeLines(FigureName, ValueName, "InterfacesNoMat", vertcat(InterfacesNoMat.PlotDimensions), args.FocusFigure);
+                    obj.PlotTool.initializeLines(args.FigureName, args.ValueName, "InterfacesNoMat", vertcat(InterfacesNoMat.PlotDimensions), args.FocusFigure);
                     for iInt = 1:numel(InterfacesNoMat)
-                        obj.PlotTool.setLines(FigureName, ValueName, "InterfacesNoMat", iInt, ...
+                        obj.PlotTool.setLines(args.FigureName, args.ValueName, "InterfacesNoMat", iInt, ...
                             "XData", InterfacesNoMat(iInt).PlotPointsX, "YData", InterfacesNoMat(iInt).PlotPointsY);
                     end
-                    obj.PlotTool.updateLines(FigureName, ValueName, "InterfacesNoMat", "LineWidth", args.LineWidthInterfaces, "EdgeColor", args.ColorInterfaces);
+                    obj.PlotTool.updateLines(args.FigureName, args.ValueName, "InterfacesNoMat", "LineWidth", args.LineWidthInterfaces, "EdgeColor", args.ColorInterfaces);
                 end
     
                 % plot patch interfaces with material jump
                 InterfacesMat = obj.PatchInterfaces(vertcat(obj.PatchInterfaces.IsMaterialInterface) == 1);
                 if ~isempty(InterfacesMat)
-                    obj.PlotTool.initializeLines(FigureName, ValueName, "InterfacesMat", vertcat(InterfacesMat.PlotDimensions), args.FocusFigure);
+                    obj.PlotTool.initializeLines(args.FigureName, args.ValueName, "InterfacesMat", vertcat(InterfacesMat.PlotDimensions), args.FocusFigure);
                     for iInt = 1:numel(InterfacesMat)
-                        obj.PlotTool.setLines(FigureName, ValueName, "InterfacesMat", iInt, ...
+                        obj.PlotTool.setLines(args.FigureName, args.ValueName, "InterfacesMat", iInt, ...
                             "XData", InterfacesMat(iInt).PlotPointsX, "YData", InterfacesMat(iInt).PlotPointsY);
                     end
-                    obj.PlotTool.updateLines(FigureName, ValueName, "InterfacesMat", "LineWidth", args.LineWidthMaterials, "EdgeColor", args.ColorMaterials);
+                    obj.PlotTool.updateLines(args.FigureName, args.ValueName, "InterfacesMat", "LineWidth", args.LineWidthMaterials, "EdgeColor", args.ColorMaterials);
                 end
             end
 
             % plot boundaries
-            obj.PlotTool.initializeLines(FigureName, ValueName, "Boundaries", vertcat(obj.PatchBoundaries.PlotDimensions), args.FocusFigure);
+            obj.PlotTool.initializeLines(args.FigureName, args.ValueName, "Boundaries", vertcat(obj.PatchBoundaries.PlotDimensions), args.FocusFigure);
             for iBnd = 1:numel(obj.PatchBoundaries)
-                obj.PlotTool.setLines(FigureName, ValueName, "Boundaries", iBnd, ...
+                obj.PlotTool.setLines(args.FigureName, args.ValueName, "Boundaries", iBnd, ...
                     "XData", obj.PatchBoundaries(iBnd).PlotPointsX, "YData", obj.PatchBoundaries(iBnd).PlotPointsY);
             end
-            obj.PlotTool.updateLines(FigureName, ValueName, "Boundaries", "LineWidth", args.LineWidthBoundaries, "EdgeColor", args.ColorBoundaries);
+            obj.PlotTool.updateLines(args.FigureName, args.ValueName, "Boundaries", "LineWidth", args.LineWidthBoundaries, "EdgeColor", args.ColorBoundaries);
         end
 
         function plotKnotLines(obj)

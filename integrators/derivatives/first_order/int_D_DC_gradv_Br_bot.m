@@ -1,9 +1,11 @@
 
 function varargout = int_D_DC_gradv_Br_bot(spv, spg, msh, material)
 
-    nu = material.getNuLinear();
-    alpha = material.Angle;
-    Br_bot = material.Br * [-sin(alpha); cos(alpha)];
+    nu = material.getReluctivity();
+    Br = material.Br;
+    alpha = material.Angle(msh.geo_map(1,:,:), msh.geo_map(2,:,:));
+    nbot = [-sin(alpha); cos(alpha)];
+    nbot = permute(nbot, [1,2,4,5,6,3]);
     
     gradG = permute(spg.shape_function_gradients, [1,2,5,6,3,4]);
     gradv = permute(spv.shape_function_gradients, [1,2,3,5,6,4]);
@@ -11,8 +13,8 @@ function varargout = int_D_DC_gradv_Br_bot(spv, spg, msh, material)
     jacdet = permute(msh.jacdet, [3,1,4,5,6,2]);
     weights = permute(msh.quad_weights, [3,1,4,5,6,2]);
 
-    db1dC = -weights.*jacdet.*nu.*sum(gradG.*Br_bot, 1).*gradv;
-    db2dC = weights.*jacdet.*nu.*gradG.*sum(Br_bot.*gradv, 1);
+    db1dC = -weights.*jacdet.*nu.*sum(gradG.*Br.*nbot, 1).*gradv;
+    db2dC = weights.*jacdet.*nu.*gradG.*sum(Br.*nbot.*gradv, 1);
 
     dbdC = squeeze(sum(db1dC + db2dC, 2));
 

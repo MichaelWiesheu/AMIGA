@@ -135,8 +135,8 @@ Coupling.addOptimizationResponse("TorqueSTD");
 Coupling.addOptimizationResponse("TorqueMEAN");
 
 %%
-Motor = PMSM_MotorClass_OPT(Rotor, Stator, Coupling);
-% Motor = PMSM_MotorClass_OPT_2nd(Rotor, Stator, Coupling);
+% Motor = PMSM_MotorClass_OPT(Rotor, Stator, Coupling);
+Motor = PMSM_MotorClass_OPT_2nd(Rotor, Stator, Coupling);
 Motor.OptimizationAngles = deg2rad([0:1:29]);
 Motor.NewtonTolerance = 1e-16;
 
@@ -166,5 +166,7 @@ Motor.addOptimizationConstraint("RotorConstraints9", "<", 0)
 %%
 opts.OptimalityTolerance = 1e-6;
 opts.StepTolerance = 1e-10;
+opts.InitBarrierParam = 1e-5;
+opts.BarrierParamUpdate = 'predictor-corrector';
 
 xopt = Motor.optimize([], opts);

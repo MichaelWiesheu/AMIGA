@@ -38,8 +38,8 @@ function varargout = int_D_DC_DC_gradu_nu_gradv(spu, spv, spg, msh, u, mat)
     B_mag = (sum(gradNjuj.^2, 1)).^0.5;
     B_cond = 1e-8; % avoid zero division
     B_mag(B_mag<=B_cond) = B_cond;
-    nu = mat.getNuNonlinear(B_mag);
-    dnudB = mat.getNuPrimeNonlinear(B_mag);
+    nu = mat.getReluctivity(B_mag);
+    dnudB = mat.getNuPrime(B_mag);
     dnu2dB2 = mat.getd2nudB2(B_mag);
 
     dBdCkd = -sum(gradNjuj.*gradGk, 1).*permute(gradNjuj, [2,1,3,4,5,6,7,8,9])./B_mag;

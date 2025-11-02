@@ -2,7 +2,7 @@ function values = postprocess_mechanical(evalSpace, u, type)
     arguments
         evalSpace  
         u (:,1) double
-        type {mustBeMember(type, ["Displacement", "DisplacementX", "DisplacementY"])}
+        type {mustBeMember(type, ["Displacement", "DisplacementX", "DisplacementY", "Strain"])}
     end
 
     ndof_comp = prod (evalSpace.ndof_dir, 2);
@@ -26,6 +26,15 @@ function values = postprocess_mechanical(evalSpace, u, type)
             values = reshape(sum(evalSpace.scalar_spaces{1}.shape_functions.*permute(uEl{1}, [3,1,2]), 2), [], 1);
         case "DisplacementY"
             values = reshape(sum(evalSpace.scalar_spaces{2}.shape_functions.*permute(uEl{2}, [3,1,2]), 2), [], 1);
+        case "Strain"
+            nel = size(evalSpace.scalar_spaces{1}.shape_functions, 3);
+            values = zeros(3, nel);
+            % eps_xx
+            values(1,:) = sum(evalSpace.scalar_spaces{1}.shape_function_gradients(1, :, :, :).*permute(uEl{1}, [3,4,1,2]), 3);
+            % eps_yy
+            values(2,:) = sum(evalSpace.scalar_spaces{2}.shape_function_gradients(2, :, :, :).*permute(uEl{2}, [3,4,1,2]), 3);
+            % 2*epx_xy
+            values(3,:) = sum(evalSpace.scalar_spaces{1}.shape_function_gradients(2, :, :, :).*permute(uEl{1}, [3,4,1,2]), 3) + ...
+                          sum(evalSpace.scalar_spaces{2}.shape_function_gradients(1, :, :, :).*permute(uEl{2}, [3,4,1,2]), 3);
     end
-
 end

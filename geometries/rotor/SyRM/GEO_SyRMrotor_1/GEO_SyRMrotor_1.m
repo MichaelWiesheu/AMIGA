@@ -16,6 +16,19 @@ function [srf, regions, boundaries, params] = GEO_SyRMrotor_1(params)
         params.WIB = [3e-3, 2e-3, 1e-3];            % Width Inner Bridge
         params.InnerBridge (1,1) logical = true;    % Generate inner bridges or set them to air?
     end
+    % check if scalar values are given, in this case repeat the values
+    if isscalar(params.BW)
+        params.BW = repmat(params.BW, [1, params.BN]);
+    end
+    if isscalar(params.CW)
+        params.CW = repmat(params.CW, [1, params.BN]);
+    end
+    if isscalar(params.WOB)
+        params.WOB = repmat(params.WOB, [1, params.BN]);
+    end
+    if isscalar(params.WIB)
+        params.WIB = repmat(params.WIB, [1, params.BN]);
+    end
     % if barrier number is different from standard and not set: adjust standard parameters
     if numel(params.BW) ~= params.BN
         params.BW = ones(1, params.BN)*sin(pi/params.POLES)*params.RRO*0.3/params.BN;

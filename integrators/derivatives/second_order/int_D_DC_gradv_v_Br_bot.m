@@ -1,5 +1,5 @@
 
-function varargout = int_D_DC_gradv_Br_bot_times_z(spv, spg, msh, material, z)
+function varargout = int_D_DC_gradv_v_Br_bot(spv, spg, msh, material, z)
 
     zel = zeros(size(spv.connectivity));
     for iel = 1:msh.nel
@@ -39,6 +39,6 @@ function varargout = int_D_DC_gradv_Br_bot_times_z(spv, spg, msh, material, z)
         varargout{2} = cols;
         varargout{3} = dbdC;
     else
-        error ('int_D_DC_gradv_Br_bot_times_z: wrong number of output arguments')
+        error ('int_D_DC_gradv_v_Br_bot: wrong number of output arguments')
     end
 end

@@ -20,7 +20,7 @@ function varargout = int_eu_C_ev(spu, spv, msh, C)
     Bv(3,2,:,:,:,:,:) = gradv(2,1,:,:,:,:,:);
     
     % Bv'*C*Bu
-    BvCBu = sum(sum(Bu.*permute(C, [2,3,1]), 1) .* permute(Bv, [2,3,1,4,5,6,7]), 3);
+    BvCBu = sum(permute(Bv, [2,3,1,4,5,6,7]).*sum(Bu.*permute(C, [2,3,1]), 1), 3);
     % many values in BvCBu are zero, due to stupid ordering of multi-dimensinoal spaces in GeoPDEs.
     BvCBu = reshape(sum(BvCBu, [1,2]), msh.nqn, spv.nsh_max, spu.nsh_max, msh.nel);
 

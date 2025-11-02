@@ -41,7 +41,7 @@ classdef MAT_Magnetic_OPT_2nd < MAT_Magnetic_OPT & OPT_Element_2nd
                     nu = obj.getReluctivity();
                     dT = - obj.Mesh.length*nu*int_D_DP_DP_gradu_u_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, d2CdP2);
                 else
-                    dT = - obj.Mesh.length*int_D_DP_DP_gradu_u_nu_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, d2CdP2, obj, 1);
+                    dT = - obj.Mesh.length*int_D_DP_DP_gradu_u_nu_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, d2CdP2, obj);
                 end
                 
                 Lxx(:, :, indTorque) = dT;

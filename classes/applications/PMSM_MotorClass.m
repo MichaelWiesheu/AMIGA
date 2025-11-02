@@ -39,9 +39,9 @@ classdef PMSM_MotorClass < EQS_System
             unpackedArgs = namedargs2cell(args);
 
             obj.Rotor.plotRegions(t, unpackedArgs{:});
-            obj.Rotor.plotBoundary(t, args.FigureName, args.ValueName);
+            obj.Rotor.plotBoundary(t, "FigureName", args.FigureName, "ValueName", args.ValueName);
             obj.Stator.plotRegions(t, unpackedArgs{:});
-            obj.Stator.plotBoundary(t, args.FigureName, args.ValueName);
+            obj.Stator.plotBoundary(t, "FigureName", args.FigureName, "ValueName", args.ValueName);
             if plotRemanence
                 obj.Rotor.plotVector("Remanence", t, "FigureName", args.FigureName, "ValueName", args.ValueName, "StoreName", "Remanence", LineWidth=2);
                 obj.Stator.plotVector("Remanence", t, "FigureName", args.FigureName, "ValueName", args.ValueName, "StoreName", "Remanence", LineWidth=2);
@@ -83,8 +83,8 @@ classdef PMSM_MotorClass < EQS_System
             hold on
             obj.Stator.plotScalar("MagneticFluxDensity", t, "FlattenPlot", true);
             
-            obj.Rotor.plotBoundary(t, "MagneticFluxDensity", "MagneticFluxDensity");%, "ColorInterfaces", [1,1,1]*0.3);
-            obj.Stator.plotBoundary(t, "MagneticFluxDensity", "MagneticFluxDensity");%, "ColorInterfaces", [1,1,1]*0.3);
+            obj.Rotor.plotBoundary(t, "FigureName", "MagneticFluxDensity", "ValueName", "MagneticFluxDensity");%, "ColorInterfaces", [1,1,1]*0.3);
+            obj.Stator.plotBoundary(t, "FigureName", "MagneticFluxDensity", "ValueName", "MagneticFluxDensity");%, "ColorInterfaces", [1,1,1]*0.3);
             obj.Rotor.plotVector("MagneticFluxDensity", t, Scaling=args.Scaling, Color=args.Color, LineWidth=args.LineWidth);
             obj.Stator.plotVector("MagneticFluxDensity", t, Scaling=args.Scaling, Color=args.Color, LineWidth=args.LineWidth);
             

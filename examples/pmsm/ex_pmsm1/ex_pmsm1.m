@@ -133,7 +133,7 @@ opts.Step = T/nSteps;
 Motor.solveTransient([0, T], y0, @odeIE_sys, opts);
 TorqueComparison(:,3) = Coupling.Solution.Torque;
 % Trapezodial Rule
-Motor.solveTransient([0, T], y0, @odeTRA, opts);
+Motor.solveTransient([0, T], y0, @odeTRA_sys, opts);
 TorqueComparison(:,4) = Coupling.Solution.Torque;
 
 %% Torque Comparison

@@ -110,14 +110,6 @@ for iPoint = 1:numel(optiPoints)
     Rotor.addOptimizationControlPointOffset("CP"+num2str(iPoint), [optiPoints{iPoint}, optiPointsSym{iPoint}],"r", 0, -1.5e-3, 0)
 end
 
-% optiPoints =    cell2mat({388, 410:420, 398, 438:445, 436, 455:465, 375, 378});
-% optiPointsSym = cell2mat({255, 277:287, 265, 305:312, 303, 324:334, 322, 377});
-% 
-% for iPoint = 1:numel(optiPoints)
-%     Rotor.addOptimizationControlPointOffset("CP"+num2str(iPoint), [optiPoints(iPoint), optiPointsSym(iPoint)],"r", 0, -2e-3, 0)
-% end
-% lastPoint = numel(optiPoints)+1;
-% Rotor.addOptimizationControlPointOffset("CP"+lastPoint, [392, 259], "r", 0, -1.5e-4, 0);
 
 %%
 Stator.resetOptimizationResponses();
@@ -135,23 +127,19 @@ Coupling.addOptimizationResponse("TorqueSTD");
 Coupling.addOptimizationResponse("TorqueMEAN");
 
 %%
-% Motor = PMSM_MotorClass_OPT(Rotor, Stator, Coupling);
 Motor = PMSM_MotorClass_OPT_2nd(Rotor, Stator, Coupling);
-Motor.OptimizationAngles = deg2rad([0:1:29]);
+Motor.OptimizationAngles = deg2rad([0:10:20]);
 Motor.NewtonTolerance = 1e-16;
 
 %%
 Motor.resetOptimizationConstraints();
 Motor.resetOptimizationObjectives();
 
-% Motor.addOptimizationObjective("Area", 10000);
 Motor.addOptimizationObjective("Cost", 1);
 Motor.addOptimizationObjective("TorqueSTD", 100);
-Motor.addOptimizationObjective("SurfaceSmoothness", 1e4); % theo
-% Motor.addOptimizationObjective("SurfaceSmoothness", 1e3);
+Motor.addOptimizationObjective("SurfaceSmoothness", 1e4);
 
 Motor.addOptimizationConstraint("TorqueMEAN", ">", 2.3/4, 100);
-% Motor.addOptimizationConstraint("TorqueMEAN", ">", 2.3/4);
 
 Motor.addOptimizationConstraint("RotorConstraints1", "<", 0)
 Motor.addOptimizationConstraint("RotorConstraints2", "<", 0)
@@ -167,6 +155,7 @@ Motor.addOptimizationConstraint("RotorConstraints9", "<", 0)
 opts.OptimalityTolerance = 1e-6;
 opts.StepTolerance = 1e-10;
 opts.InitBarrierParam = 1e-5;
-opts.BarrierParamUpdate = 'predictor-corrector';
+opts.BarrierParamUpdate = 'monotone';
+opts.MaxIter = 2;
 
 xopt = Motor.optimize([], opts);

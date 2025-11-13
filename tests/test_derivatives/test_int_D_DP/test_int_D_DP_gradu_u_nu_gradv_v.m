@@ -25,7 +25,7 @@ K = v'*int_gradu_u_nu_gradv(space, space, mesh, u, mat);
 dCdP = getdCdP(@GEO_Test, allParams, testParams, space_geo_mp);
 
 %%
-dK_dP_ana = int_D_DP_z_grady_y_nu_gradv(space, space, space_geo, mesh, u, v, dCdP, mat);
+dK_dP_ana = int_D_DP_gradu_u_nu_gradv_v(space, space, space_geo, mesh, u, v, dCdP, mat);
 dK_dP_num = zeros(size(dK_dP_ana));
 
 %%

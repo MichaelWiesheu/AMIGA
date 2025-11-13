@@ -153,6 +153,7 @@ ylim([0, 4]);
 title("Torque");
 legend(["Matlab", "FEMAG"])
 
+assert (abs(mean(symm*Torques) - mean(a.M)) < 0.01);
 
 %% Transient simulation
 % nSteps = 40;

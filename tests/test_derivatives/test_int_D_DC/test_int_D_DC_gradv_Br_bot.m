@@ -9,8 +9,8 @@ addpath(genpath("../../../"));
 %%
 srf = GEO_Test(preview=false);
 
-[space, mesh, space_geo, geo_conn] = test_generate_spaces(srf);
-ControlPoints = test_modify_surface(srf, geo_conn, space_geo.ndof);
+[space, mesh, space_geo, space_geo_mp] = test_generate_spaces(srf);
+ControlPoints = test_modify_surface(srf, space_geo_mp, space_geo.ndof);
 
 mat = test_MAT_Magnet(1.5, @(x,y) ones(size(x)));
 b = int_gradv_Br_bot(space, mesh, mat);
@@ -25,7 +25,7 @@ progressbar('Init: ')
 Step = 1e-4;
 for Index = 1:space_geo.ndof
     for Dim = 1:2
-        [~, srf1] = test_modify_surface(srf, geo_conn, space_geo.ndof, "Numbers", Index, "Dimensions", Dim, "Change", Step);
+        [~, srf1] = test_modify_surface(srf, space_geo_mp, space_geo.ndof, "Numbers", Index, "Dimensions", Dim, "Change", Step);
 
         [space1, mesh1] = test_generate_spaces(srf1);
         

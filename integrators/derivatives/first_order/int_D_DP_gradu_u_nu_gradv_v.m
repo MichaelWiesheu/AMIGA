@@ -1,12 +1,12 @@
 
-function zdKdP = int_D_DP_z_grady_y_nu_gradv(spu, spv, spg, msh, y, z, dCdP, mat)
+function zdKdP = int_D_DP_gradu_u_nu_gradv_v(spu, spv, spg, msh, u, v, dCdP, mat)
     nParams = size(dCdP, 3);
-    yel = zeros(size(spu.connectivity));
-    zel = zeros(size(spu.connectivity));
+    uel = zeros(size(spu.connectivity));
+    vel = zeros(size(spu.connectivity));
     dCdPel = zeros([size(spg.connectivity, 1), msh.ndim, nParams, msh.nel]);
     for iel = 1:msh.nel
-        yel(:, iel) = y(spu.connectivity(:, iel));
-        zel(:, iel) = z(spu.connectivity(:, iel));
+        uel(:, iel) = u(spu.connectivity(:, iel));
+        vel(:, iel) = v(spu.connectivity(:, iel));
         dCdPel(:, :, :, iel) = dCdP(spg.connectivity(:, iel), 1:msh.ndim, :);
     end
 
@@ -17,23 +17,23 @@ function zdKdP = int_D_DP_z_grady_y_nu_gradv(spu, spv, spg, msh, y, z, dCdP, mat
     jacdet = permute(msh.jacdet, [3,1,4,5,6,2]);
     weights = permute(msh.quad_weights, [3,1,4,5,6,2]);
 
-    gradv_times_z = sum(gradv.*permute(zel, [3,4,1,5,6,2]), 3);
+    gradv_v = sum(gradv.*permute(vel, [3,4,1,5,6,2]), 3);
 
-    gradu_times_u = sum(gradu.*permute(yel, [3,4,5,1,6,2]), 4);
-    B_mag = (sum(gradu_times_u.^2, 1)).^0.5;
+    gradu_u = sum(gradu.*permute(uel, [3,4,5,1,6,2]), 4);
+    B_mag = (sum(gradu_u.^2, 1)).^0.5;
     B_cond = 1e-8; % avoid zero division
     B_mag(B_mag<=B_cond) = B_cond;
 
     nu = mat.getReluctivity(B_mag);
     dnudB = mat.getNuPrime(B_mag);
 
-    zdK1dC = -weights.*jacdet.*nu.*sum(gradG.*gradv_times_z, 1).*gradu_times_u;
-    zdK2dC = -weights.*jacdet.*nu.*sum(gradG.*gradu_times_u, 1).*gradv_times_z;
+    zdK1dC = -weights.*jacdet.*nu.*sum(gradG.*gradv_v, 1).*gradu_u;
+    zdK2dC = -weights.*jacdet.*nu.*sum(gradG.*gradu_u, 1).*gradv_v;
 
-    zdK3dC = weights.*jacdet.*nu.*gradG.*sum(gradu_times_u.*gradv_times_z, 1);
+    zdK3dC = weights.*jacdet.*nu.*gradG.*sum(gradu_u.*gradv_v, 1);
 
-    zdK4dC = -weights.*jacdet.*sum(gradu_times_u.*gradv_times_z, 1).*dnudB./B_mag...
-        .*gradu_times_u.*sum((gradG.*gradu_times_u), 1); 
+    zdK4dC = -weights.*jacdet.*sum(gradu_u.*gradv_v, 1).*dnudB./B_mag...
+        .*gradu_u.*sum((gradG.*gradu_u), 1); 
 
     zdKdC = sum(zdK1dC + zdK2dC + zdK3dC + zdK4dC, 2);
 

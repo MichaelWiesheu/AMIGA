@@ -95,6 +95,15 @@ IGA-Derivatives-D-DC:
     - matlab -nodesktop -wait -r test_int_D_DC
   tags:
     - linux
+    
+IGA-Derivatives-D-DP:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests/test_derivatives"
+    - matlab -nodesktop -wait -r test_int_D_DP
+  tags:
+    - linux
 
 IGA-Derivatives-D-DC-DC:
   stage: test

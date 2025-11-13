@@ -1,6 +1,6 @@
 % TBD, faster version for newton solving
 
-function varargout = int_gradu_nu_gradv_times_u(spu, spv, msh, u, material)
+function varargout = int_gradu_u_nu_gradv(spu, spv, msh, u, material)
     uel = zeros(size(spu.connectivity));
     for iel = 1:msh.nel
         uel(:, iel) = u(spu.connectivity(:, iel));
@@ -28,6 +28,6 @@ function varargout = int_gradu_nu_gradv_times_u(spu, spv, msh, u, material)
         varargout{2} = cols;
         varargout{3} = values;
     else
-        error('int_gradu_nu_gradv_times_u: wrong number of output arguments')
+        error('int_gradu_u_nu_gradv: wrong number of output arguments')
     end
 end

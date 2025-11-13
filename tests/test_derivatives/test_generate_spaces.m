@@ -1,4 +1,4 @@
-function [space, mesh, space_geo, space_geo_connectivity] = test_generate_spaces(srf, args)
+function [space, mesh, space_geo, space_mp_geo] = test_generate_spaces(srf, args)
     arguments
         srf 
         args.Subdivisions = [5,5];
@@ -42,7 +42,6 @@ function [space, mesh, space_geo, space_geo_connectivity] = test_generate_spaces
     mesh = MESH_2D(mshEval);
     if nargout >= 3
         space_geo = SPACE_2D(spaceEvalGeo, space_mp_geo.gnum, 1);
-        space_geo_connectivity = space_mp_geo.gnum;
     end
 end
 

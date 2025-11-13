@@ -16,6 +16,7 @@ Rotor.importSurface(srfRotor, regionsRotor, boundariesRotor);
 % Materials
 Rotor.resetMaterials();
 RotorCore = MAT_M27(Rotor, 1, "LaminationThickness", 0.5e-3);
+RotorCore.FastRHSassembly = false;
 % RotorCore.Sigma = 0;
 MAT_Air(Rotor, 2);
 Magnet1 = MAT_Magnet(Rotor, 3, mag(1), "Remanence", 1.4);

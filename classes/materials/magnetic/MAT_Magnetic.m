@@ -13,6 +13,7 @@ classdef MAT_Magnetic < MAT & EQS_Element
         LaminationThickness;
         FillFactor;
         CurrentPostprocessing;
+        FastRHSassembly = true;  % determine if Knonlin is explicicely built or as Knonlin*a at the RHS
     end
 
     methods (Access = public)
@@ -63,11 +64,10 @@ classdef MAT_Magnetic < MAT & EQS_Element
         end
 
         function [Knonlin, Klin] = StiffnessMatrix(obj, t, y)
-            % if obj.IsLinearMAG
-                Knonlin = sparse(obj.Space.ndof, obj.Space.ndof);
-            % else
-                % Knonlin = - obj.Mesh.length*int_gradu_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
-            % end
+            Knonlin = sparse(obj.Space.ndof, obj.Space.ndof);
+            if ~obj.IsLinearMAG && ~obj.FastRHSassembly
+                Knonlin = - obj.Mesh.length*int_gradu_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
+            end
 
             if nargout == 2
                 if obj.IsLinearMAG
@@ -80,10 +80,9 @@ classdef MAT_Magnetic < MAT & EQS_Element
         end
 
         function [Fnonlin, Flin] = ForceVector(obj, t, y)
-            if obj.IsLinearMAG
-                Fnonlin = zeros(obj.Space.ndof, 1);
-            else
-                Fnonlin = - obj.Mesh.length*int_gradu_nu_gradv_times_u(obj.Space, obj.Space, obj.Mesh, y, obj);
+            Fnonlin = zeros(obj.Space.ndof, 1);
+            if obj.FastRHSassembly && ~obj.IsLinearMAG
+                Fnonlin = - obj.Mesh.length*int_gradu_u_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
             end
             Flin = zeros(obj.Space.ndof, 1);
             for iExc = 1:numel(obj.Excitations)
@@ -103,7 +102,11 @@ classdef MAT_Magnetic < MAT & EQS_Element
             if obj.IsLinearMAG
                 J = sparse(obj.Space.ndof, obj.Space.ndof);
             else
-                J = - obj.Mesh.length*int_d_dy_gradu_u_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
+                if obj.FastRHSassembly
+                    J = - obj.Mesh.length*int_D_Du_gradu_u_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
+                else
+                    J = - obj.Mesh.length*int_d_du_gradu_u_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
+                end
             end
         end
 
@@ -187,7 +190,7 @@ classdef MAT_Magnetic < MAT & EQS_Element
 
         % default function for isotropic material
         function [Hx, Hy] = getMagneticFieldStrength(obj, Bx, By, x, y)
-            B = (Bx.^2+Bx.^2).^0.5;
+            B = (Bx.^2+By.^2).^0.5;
             nu = obj.getReluctivity(B);
             Hx = nu.*Bx;
             Hy = nu.*By;

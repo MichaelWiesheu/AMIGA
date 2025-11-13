@@ -1,5 +1,5 @@
-% total derivaitve d(K*u)/du for fast version with RHS assembly of K*u
-function varargout = int_D_Du_gradu_u_nu_gradv(spu, spv, msh, a, material)
+% partial derivative d(K)/du *u for slow/full version with Knonlin assembly
+function varargout = int_del_delu_gradu_u_nu_gradv(spu, spv, msh, a, material)
     ael = zeros(size(spu.connectivity));
     for iel = 1:msh.nel
         ael(:, iel) = a(spu.connectivity(:, iel));
@@ -18,9 +18,9 @@ function varargout = int_D_Du_gradu_u_nu_gradv(spu, spv, msh, a, material)
 
     dnu_dB = material.getNuPrime(B_mag);
     
-    % values = reshape(sum(sum(gradv.*gradNi_ui, 1).*(sum(gradNi_ui.*gradu, 1)).*jacdet.*dnu_dB./B_mag, 2), [], 1);
-    nu = material.getReluctivity(B_mag);
-    values = reshape(sum(sum(gradv.*gradu, 1).*nu.*jacdet + sum(gradv.*gradNi_ui, 1).*(sum(gradNi_ui.*gradu, 1)).*jacdet.*dnu_dB./B_mag, 2), [], 1);
+    values = reshape(sum(sum(gradv.*gradNi_ui, 1).*(sum(gradNi_ui.*gradu, 1)).*jacdet.*dnu_dB./B_mag, 2), [], 1);
+    % nu = material.getReluctivity(B_mag);
+    % values = reshape(sum(sum(gradv.*gradu, 1).*nu.*jacdet + sum(gradv.*gradNi_ui, 1).*(sum(gradNi_ui.*gradu, 1)).*jacdet.*dnu_dB./B_mag, 2), [], 1);
 
     rows = reshape(repmat(permute(spv.connectivity, [1,3,2]), 1, size(spu.connectivity, 1), 1), [], 1);
     cols = reshape(repmat(permute(spu.connectivity, [3,1,2]), size(spv.connectivity, 1), 1, 1), [], 1);
@@ -32,7 +32,7 @@ function varargout = int_D_Du_gradu_u_nu_gradv(spu, spv, msh, a, material)
         varargout{2} = cols;
         varargout{3} = values;
     else
-        error ('int_D_Du_gradu_u_nu_gradv: wrong number of output arguments')
+        error ('int_d_du_gradu_u_nu_gradv: wrong number of output arguments')
     end
 end
 

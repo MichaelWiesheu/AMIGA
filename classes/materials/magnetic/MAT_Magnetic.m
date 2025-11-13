@@ -103,9 +103,9 @@ classdef MAT_Magnetic < MAT & EQS_Element
                 J = sparse(obj.Space.ndof, obj.Space.ndof);
             else
                 if obj.FastRHSassembly
-                    J = - obj.Mesh.length*int_D_Du_gradu_u_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
-                else
                     J = - obj.Mesh.length*int_d_du_gradu_u_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
+                else
+                    J = - obj.Mesh.length*int_del_delu_gradu_u_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
                 end
             end
         end

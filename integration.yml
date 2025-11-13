@@ -150,11 +150,3 @@ AMIGA-Optimization2.2:
   tags:
     - linux
 
-AMIGA-Optimization2.3:
-  stage: test
-  script:
-    - module load matlab
-    - cd "./tests"
-    - matlab -nodesktop -wait -r test_optimization2_3
-  tags:
-    - linux

@@ -1,9 +1,9 @@
-function varargout = int_D_DC_DC_gradv_v_Br_bot(spv, spg, msh, material, z)
-    zel = zeros(size(spv.connectivity));
+function varargout = int_D_DC_DC_gradv_v_Br_bot(spv, spg, msh, material, v)
+    vel = zeros(size(spv.connectivity));
     for iel = 1:msh.nel
-        zel(:, iel) = z(spv.connectivity(:, iel));
+        vel(:, iel) = v(spv.connectivity(:, iel));
     end
-    zel = permute(zel, [3,4,5,6,1,7,8,9,2]);
+    vel = permute(vel, [3,4,5,6,1,7,8,9,2]);
 
     nu = material.getReluctivity();
     alpha = material.Angle(0,0);
@@ -16,19 +16,19 @@ function varargout = int_D_DC_DC_gradv_v_Br_bot(spv, spg, msh, material, z)
     weights = permute(msh.quad_weights, [3,4,5,1,6,7,8,9,2]);
 
     gradNi = permute(spv.shape_function_gradients, [1,5,6,2,3,7,8,9,4]);
-    gradNizi = sum(gradNi.*zel, 5);
+    gradNivi = sum(gradNi.*vel, 5);
     gradGk = permute(spg.shape_function_gradients, [1,5,6,2,7,8,3,9,4]);
     gradGl = permute(spg.shape_function_gradients, [1,5,6,2,7,8,9,3,4]);
 
     % DkdDlegradNi = gradGk.*permute(gradGl, [2,1,3,4,5,6,7,8,9]).*permute(gradNi, [3,2,1,4,5,6,7,8,9]);
     % DleDkdgradNi = permute(DkdDlegradNi, [1,3,2,4,5,6,8,7,9]);
-    DkdDlegradNizi = gradGk.*permute(gradGl, [2,1,3,4,5,6,7,8,9]).*permute(gradNizi, [3,2,1,4,5,6,7,8,9]);
-    DleDkdgradNizi = gradGl.*permute(gradGk, [3,2,1,4,5,6,7,8,9]).*permute(gradNizi, [2,1,3,4,5,6,7,8,9]);
+    DkdDlegradNivi = gradGk.*permute(gradGl, [2,1,3,4,5,6,7,8,9]).*permute(gradNivi, [3,2,1,4,5,6,7,8,9]);
+    DleDkdgradNivi = gradGl.*permute(gradGk, [3,2,1,4,5,6,7,8,9]).*permute(gradNivi, [2,1,3,4,5,6,7,8,9]);
 
     % DkdgradNi = gradGk.*permute(gradNi, [2,1,3,4,5,6,7,8,9]);
     % DlegradNi = permute(DkdgradNi, [1,3,2,4,5,6,8,7,9]);
-    DkdgradNizi = gradGk.*permute(gradNizi, [2,1,3,4,5,6,7,8,9]);
-    DlegradNizi = gradGl.*permute(gradNizi, [3,2,1,4,5,6,7,8,9]);
+    DkdgradNivi = gradGk.*permute(gradNivi, [2,1,3,4,5,6,7,8,9]);
+    DlegradNivi = gradGl.*permute(gradNivi, [3,2,1,4,5,6,7,8,9]);
 
     TrDkd = permute(gradGk, [2,1,3,4,5,6,7,8,9]);
     TrDle = permute(gradGl, [3,2,1,4,5,6,7,8,9]);
@@ -39,15 +39,15 @@ function varargout = int_D_DC_DC_gradv_v_Br_bot(spv, spg, msh, material, z)
     TrDkdDle(:,1,2,:,:,:,:,:,:) = TrDkdDle21;
 
 
-    b11 = sum(weights.*sum(DleDkdgradNizi.*Br_bot, 1).*jacdet, 4);
-    b12 = sum(weights.*sum(DkdDlegradNizi.*Br_bot, 1).*jacdet, 4);
-    b13 = sum(-weights.*sum(DkdgradNizi.*Br_bot, 1).*jacdet.*TrDle, 4);
+    b11 = sum(weights.*sum(DleDkdgradNivi.*Br_bot, 1).*jacdet, 4);
+    b12 = sum(weights.*sum(DkdDlegradNivi.*Br_bot, 1).*jacdet, 4);
+    b13 = sum(-weights.*sum(DkdgradNivi.*Br_bot, 1).*jacdet.*TrDle, 4);
 
     dbdCdC1 = b11 + b12 + b13;
 
-    b21 = sum(-weights.*sum(DlegradNizi.*Br_bot, 1).*jacdet.*TrDkd, 4);
-    b22 = sum(weights.*sum(gradNizi.*Br_bot, 1).*jacdet.*TrDle.*TrDkd, 4);
-    b23 = sum(-weights.*sum(gradNizi.*Br_bot, 1).*jacdet.*TrDkdDle, 4);
+    b21 = sum(-weights.*sum(DlegradNivi.*Br_bot, 1).*jacdet.*TrDkd, 4);
+    b22 = sum(weights.*sum(gradNivi.*Br_bot, 1).*jacdet.*TrDle.*TrDkd, 4);
+    b23 = sum(-weights.*sum(gradNivi.*Br_bot, 1).*jacdet.*TrDkdDle, 4);
 
     dbdCdC2 = b21 + b22 + b23;
 
@@ -85,6 +85,6 @@ function varargout = int_D_DC_DC_gradv_v_Br_bot(spv, spg, msh, material, z)
         varargout{1} = [dimk, dimd, diml, dime];
         varargout{2} = values;
     else
-        error ('int_D_DC_DC_gradv_Br_bot_times_z: wrong number of output arguments')
+        error ('int_D_DC_DC_gradv_v_Br_bot: wrong number of output arguments')
     end
 end

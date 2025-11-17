@@ -1,11 +1,11 @@
 
-function varargout = int_D_DC_gradv_v_Br_bot(spv, spg, msh, material, z)
+function varargout = int_D_DC_gradv_v_Br_bot(spv, spg, msh, material, v)
 
-    zel = zeros(size(spv.connectivity));
+    vel = zeros(size(spv.connectivity));
     for iel = 1:msh.nel
-        zel(:, iel) = z(spv.connectivity(:, iel));
+        vel(:, iel) = v(spv.connectivity(:, iel));
     end
-    zel = permute(zel, [3,4,1,5,6,2]);
+    vel = permute(vel, [3,4,1,5,6,2]);
 
     nu = material.getReluctivity();
     alpha = material.Angle(msh.geo_map(1,:,:), msh.geo_map(2,:,:));
@@ -15,13 +15,13 @@ function varargout = int_D_DC_gradv_v_Br_bot(spv, spg, msh, material, z)
     
     gradG = permute(spg.shape_function_gradients, [1,2,5,6,3,4]);
     gradNi = permute(spv.shape_function_gradients, [1,2,3,5,6,4]);
-    gradNizi = sum(gradNi.*zel, 3);
+    gradNivi = sum(gradNi.*vel, 3);
 
     jacdet = permute(msh.jacdet, [3,1,4,5,6,2]);
     weights = permute(msh.quad_weights, [3,1,4,5,6,2]);
 
-    db1dC = -weights.*jacdet.*nu.*sum(gradG.*Br_bot, 1).*gradNizi;
-    db2dC = weights.*jacdet.*nu.*gradG.*sum(Br_bot.*gradNizi, 1);
+    db1dC = -weights.*jacdet.*nu.*sum(gradG.*Br_bot, 1).*gradNivi;
+    db2dC = weights.*jacdet.*nu.*gradG.*sum(Br_bot.*gradNivi, 1);
 
     dbdC = squeeze(sum(db1dC + db2dC, 2));
 

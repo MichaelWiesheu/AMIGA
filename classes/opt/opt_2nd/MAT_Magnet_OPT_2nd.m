@@ -44,7 +44,7 @@ classdef MAT_Magnet_OPT_2nd < MAT_Magnet_OPT & OPT_Element_2nd
                 if obj.IsLinearMAG
                     nu = obj.getReluctivity();
                     dT = - obj.Mesh.length*nu*int_D_DP_DP_gradu_u_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, d2CdP2) ...
-                         + obj.Mesh.length*int_D_DP_DP_gradv_Br_bot_times_z(obj.Space, obj.SpaceGeo, obj.Mesh, z_T, dCdP, d2CdP2, obj);
+                         + obj.Mesh.length*int_D_DP_DP_gradv_v_Br_bot(obj.Space, obj.SpaceGeo, obj.Mesh, z_T, dCdP, d2CdP2, obj);
                 else
                     error("only linear magnet implemented");
                     % dT = - obj.Mesh.length*int_D_DP_DP_gradu_u_nu_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, d2CdP2, obj, 1);
@@ -87,17 +87,9 @@ classdef MAT_Magnet_OPT_2nd < MAT_Magnet_OPT & OPT_Element_2nd
                 if obj.IsLinearMAG
                     nu = obj.getReluctivity();
                     dT = - obj.Mesh.length*nu*int_D_DP_gradu_u_gradv(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, z_T, dCdP);
-                    % dT = dT - nu/obj.Length*int_D_DP_gradu_u_gradv_mp_eval(obj.Spaces, obj.SpacesEval, obj.Spaces, obj.SpacesEval, ...
-                    %         obj.SpacesGeo, obj.SpacesGeoEval, obj.Meshes, obj.MeshesEval, z_T, obj.dCdP, patches)';
                 else
-                    % first contribution
                     dT = - obj.Mesh.length*int_D_DY_DP_gradu_u_nu_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, obj, 1) ...;
                          - obj.Mesh.length*int_D_DP_gradu_nu_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, obj, 1);
-                    % dT = dT - int_D_DY_DP_gradu_u_nu_gradv_v_mp_eval(obj.Spaces, obj.SpacesEval, obj.Spaces, obj.SpacesEval, ...
-                    %     obj.SpacesGeo, obj.SpacesGeoEval, obj.Meshes, obj.MeshesEval, y, z_T, obj.dCdP, mat, obj.Length, patches)';
-                    % second contribution
-                    % dT = dT - int_D_DP_gradu_nu_gradv_v_mp_eval(obj.Spaces, obj.SpacesEval, obj.Spaces, obj.SpacesEval, ...
-                    %     obj.SpacesGeo, obj.SpacesGeoEval, obj.Meshes, obj.MeshesEval, y, z_T, obj.dCdP, mat, obj.Length, patches)';
                 end
                 Lxy(:, :, indTorque) = sptensor(dT');
                 % Lxy(:, :, indTorque) = dT';
@@ -116,7 +108,7 @@ classdef MAT_Magnet_OPT_2nd < MAT_Magnet_OPT & OPT_Element_2nd
             if ~isempty(indTorque)
                 z_T = z(:, indTorque);
                 if ~obj.IsLinearMAG
-                    Lyy(:, :, indTorque) = sptensor(- obj.Mesh.length*int_D_DY_DY_gradu_u_nu_gradv_v(obj.Space, obj.Space, obj.Mesh, y, z_T, obj, 1));
+                    Lyy(:, :, indTorque) = sptensor(- obj.Mesh.length*int_D_DY_DY_gradu_u_nu_gradv_v(obj.Space, obj.Space, obj.Mesh, y, z_T, obj));
                 end
             end
         end

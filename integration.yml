@@ -86,6 +86,15 @@ IGA-BoundaryCondition:
     - matlab -nodesktop -wait -r test_BC
   tags:
     - linux
+    
+IGA-Derivatives-D-DY:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests/test_derivatives"
+    - matlab -nodesktop -wait -r test_int_D_DY
+  tags:
+    - linux
 
 IGA-Derivatives-D-DC:
   stage: test
@@ -102,6 +111,15 @@ IGA-Derivatives-D-DP:
     - module load matlab
     - cd "./tests/test_derivatives"
     - matlab -nodesktop -wait -r test_int_D_DP
+  tags:
+    - linux
+    
+IGA-Derivatives-D-DP-DP:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests/test_derivatives"
+    - matlab -nodesktop -wait -r test_int_D_DP_DP
   tags:
     - linux
 

@@ -1,4 +1,4 @@
-function varargout = int_D_DY_DY_gradu_u_nu_gradv_v(spu, spv, msh, u, v, mat, len)
+function varargout = int_D_DY_DY_gradu_u_nu_gradv_v(spu, spv, msh, u, v, mat)
     uel = zeros(size(spu.connectivity));
     vel = zeros(size(spv.connectivity));
     for iel = 1:msh.nel
@@ -13,8 +13,8 @@ function varargout = int_D_DY_DY_gradu_u_nu_gradv_v(spu, spv, msh, u, v, mat, le
     jacdet = permute(msh.jacdet, [3,4,5,1,6,7,8,9,2]);
     weights = permute(msh.quad_weights, [3,4,5,1,6,7,8,9,2]);
 
-    gradNi = permute(spv.shape_function_gradients, [1,5,6,2,3,7,8,9,4])/len;
-    gradNj = permute(spu.shape_function_gradients, [1,5,6,2,7,3,8,9,4])/len;
+    gradNi = permute(spv.shape_function_gradients, [1,5,6,2,3,7,8,9,4]);
+    gradNj = permute(spu.shape_function_gradients, [1,5,6,2,7,3,8,9,4]);
 
     gradNjuj = sum(gradNj.*uel, 6);
     gradNivi = sum(gradNi.*vel, 5);
@@ -30,11 +30,11 @@ function varargout = int_D_DY_DY_gradu_u_nu_gradv_v(spu, spv, msh, u, v, mat, le
 
     dBduiduj = sum(gradNi.*gradNj, 1)./B_mag - sum(gradNjuj.*gradNi, 1)./(B_mag.^2).* dBduj;
 
-    J11 = sum(len.*weights.*d2nudB2.*dBduj.*dBdui.*sum(gradNjuj.*gradNivi, 1).*jacdet, 4);
-    J12 = sum(len.*weights.*dnudB.*dBduiduj.*sum(gradNjuj.*gradNivi, 1).*jacdet, 4);
+    J11 = sum(weights.*d2nudB2.*dBduj.*dBdui.*sum(gradNjuj.*gradNivi, 1).*jacdet, 4);
+    J12 = sum(weights.*dnudB.*dBduiduj.*sum(gradNjuj.*gradNivi, 1).*jacdet, 4);
 
-    J13 = sum(len.*weights.*dnudB.*dBdui.*sum(gradNivi.*gradNj, 1).*jacdet, 4) + ...
-          sum(len.*weights.*dnudB.*dBduj.*sum(gradNivi.*gradNi, 1).*jacdet, 4);
+    J13 = sum(weights.*dnudB.*dBdui.*sum(gradNivi.*gradNj, 1).*jacdet, 4) + ...
+          sum(weights.*dnudB.*dBduj.*sum(gradNivi.*gradNi, 1).*jacdet, 4);
 
     values = J11 + J12 + J13;
 

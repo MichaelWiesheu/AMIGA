@@ -2,3 +2,5 @@
 *.ans
 *.FEM
 *.pdf
+*.geo
+*.igs

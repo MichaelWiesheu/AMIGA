@@ -6,7 +6,7 @@ addpath(genpath("../../../"));
 %%
 [srfRotor, regionsRotor, boundariesRotor, paramsRotor, magRotor] = GEO_IPMrotor_V_1(MA=150, POLES=4, preview=false);
 % Discretization
-Rotor = IGA_RegionMagnetic_OPT_2nd([4, 4], [2,2], 0.035);
+Rotor = IGA_RegionMagnetic_OPT_2nd([2, 2], [2,2], 0.035);
 Rotor.importSurface(srfRotor, regionsRotor, boundariesRotor);
 % Materials
 Rotor.resetMaterials();
@@ -22,7 +22,7 @@ IGA_BCantiPeriodic(Rotor, 3, 4);
 %% Stator
 [srfStator, regionsStator, boundariesStator, paramsStator] = GEO_DISstator_2(preview=false);
 % Discretization
-Stator = IGA_RegionMagnetic_OPT_2nd([3, 3], [2,2], 0.035);
+Stator = IGA_RegionMagnetic_OPT_2nd([2, 2], [2,2], 0.035);
 Stator.importSurface(srfStator, regionsStator, boundariesStator);
 % Materials
 Stator.resetMaterials();
@@ -63,7 +63,7 @@ PhaseW = EXC_CurrentSine_OPT_2nd(StatorWindings, phaseDefW, I0, pp, 2/3*pi, phas
 %% Coupling
 Coupling = CPL_HarmonicMortaring_OPT_2nd(Rotor, 2, Stator, 2);
 
-nharm = 26;
+nharm = 20;
 mult = paramsRotor.POLES;
 % Sinus and Cosinus values: 2, 6, 10, 14, ...
 SinValues = mult/2:mult:mult*nharm;
@@ -133,9 +133,8 @@ Coupling.addOptimizationResponse("TorqueMEAN");
 
 %%
 Motor = PMSM_MotorClass_OPT_2nd(Rotor, Stator, Coupling);
-Motor.OptimizationAngles = deg2rad([0:3:27]);
-Motor.NewtonTolerance = 1e-12;
-% Motor.NewtonTolerance = 1e-8;
+Motor.OptimizationAngles = deg2rad([0:10:20]);
+Motor.NewtonTolerance = 1e-16;
 
 %%
 Motor.resetOptimizationConstraints();
@@ -153,7 +152,7 @@ gradrAna = full(gradrAna);
 %%
 gradrNum = zeros(size(gradrAna));
 
-steps = (Motor.UpperBounds - Motor.LowerBounds)*1e-4;
+steps = (Motor.UpperBounds - Motor.LowerBounds)*1e-5;
 for iParam = 1:numel(x0)
     Step = steps(iParam);
     x1 = x0;
@@ -183,7 +182,7 @@ H_ana = Motor.hessian_responses(x0);
 gradr0 = full(gradr0);
 
 %%
-steps = (Motor.UpperBounds - Motor.LowerBounds)*1e-4;
+steps = (Motor.UpperBounds - Motor.LowerBounds)*1e-5;
 
 H_num = zeros(size(H_ana));
 

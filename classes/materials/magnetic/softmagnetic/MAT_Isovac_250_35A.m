@@ -11,7 +11,7 @@ classdef MAT_Isovac_250_35A < MAT_Magnetic
             obj.MuRel = 6000;
             obj.Sigma = (64.5*1e-8)^-1;
             obj.PlotColor = [0.75, 0.75, 0.75];
-            obj.Rho = 7.60;
+            obj.Rho = 7600;
             obj.IsLinearMAG = false;
             % Values for 50Hz
             obj.Hvalues = [0, 20, 23, 26, 29, 32, 35, 38, 41, 43, 46, 49, 52, 55, 59, 63, 68, 81, 89, 100, 116, 139, 177, 260, 435, 795, 1417, 2263, 3294, 4568, 6131, 7907, 9000, 10000];

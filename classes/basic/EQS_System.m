@@ -146,7 +146,7 @@ classdef  EQS_System < EQS_Element
             obj.tSpan = tSpan;
             obj.TimeSolution = solver(@(t, y) obj.solverFunction(t, y), tSpan, y0, standardOptions);
             % TBD self written solvers
-            if strcmp(obj.TimeSolution.solver, 'odeIE') || strcmp(obj.TimeSolution.solver, 'odeTRA')
+            if strcmp(obj.TimeSolution.solver, 'odeIE') || strcmp(obj.TimeSolution.solver, 'odeTRA') || strcmp(obj.TimeSolution.solver, 'odeMID')
                 yred = obj.TimeSolution.y;
                 yredprime = gradient(obj.TimeSolution.y)./gradient(obj.TimeSolution.x);
             else

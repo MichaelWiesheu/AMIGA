@@ -118,7 +118,7 @@ classdef PLT_Lines < handle
                 obj.VectorPlot.(figureName).(valueName).(storeName).Plot = gobjects(1);
                 obj.resetVector(figureName, valueName, storeName, vectorDimension)
             elseif any(obj.VectorPlot.(figureName).(valueName).(storeName).vectorDimension ~= vectorDimension, "all")
-                obj.resetVector(figureName, valueName, storeName, vectorDimension)
+                obj.resetVector(figureName, valueName, storeName, vectorDimension);
             end
         end
 

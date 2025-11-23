@@ -255,7 +255,7 @@ classdef FEM_Region < EQS_System
             obj.checkRotationUpdate(t);
 
             obj.plotRegions(t, "FigureName", args.FigureName, "ValueName", args.ValueName, "StoreName",args.StoreName, "edgeColor", args.EdgeColor, "lineWidth", args.LineWidth);
-            obj.plotBoundary(t, args.FigureName, args.ValueName);
+            obj.plotBoundary(t, "FigureName", args.FigureName, "ValueName", args.ValueName);
             daspect([1,1,1]);
             % axis equal
         end
@@ -310,12 +310,12 @@ classdef FEM_Region < EQS_System
             end
         end
 
-        function plotBoundary(obj, t, FigureName, ValueName, args)
+        function plotBoundary(obj, t, args)
             arguments
                 obj 
                 t = 0;
-                FigureName = "Geometry";
-                ValueName = FigureName;
+                args.FigureName = "Geometry";
+                args.ValueName = "Geometry";
                 args.LineWidthBoundaries = 1.5;
                 args.ColorBoundaries = "black";
                 args.FocusFigure (1,1) logical = true;
@@ -323,15 +323,15 @@ classdef FEM_Region < EQS_System
             obj.checkRotationUpdate(t);
 
             % plot boundaries
-            obj.PlotTool.initializeLines(FigureName, ValueName, "Boundaries", vertcat(obj.Boundaries.PlotDimensions), args.FocusFigure);
+            obj.PlotTool.initializeLines(args.FigureName, args.ValueName, "Boundaries", vertcat(obj.Boundaries.PlotDimensions), args.FocusFigure);
             
             for iBnd = 1:numel(obj.Boundaries)
                 xValues = [obj.NodesPlot(obj.Boundaries(iBnd).lines(:,1), 1), obj.NodesPlot(obj.Boundaries(iBnd).lines(:,2), 1)];
                 yValues = [obj.NodesPlot(obj.Boundaries(iBnd).lines(:,1), 2), obj.NodesPlot(obj.Boundaries(iBnd).lines(:,2), 2)];
-                obj.PlotTool.setLines(FigureName, ValueName, "Boundaries", iBnd, ...
+                obj.PlotTool.setLines(args.FigureName, args.ValueName, "Boundaries", iBnd, ...
                     "XData", xValues, "YData", yValues);
             end
-            obj.PlotTool.updateLines(FigureName, ValueName, "Boundaries", "LineWidth", args.LineWidthBoundaries, "EdgeColor", args.ColorBoundaries);
+            obj.PlotTool.updateLines(args.FigureName, args.ValueName, "Boundaries", "LineWidth", args.LineWidthBoundaries, "EdgeColor", args.ColorBoundaries);
         end
 
         function xCenter = getRegionCenter(obj, regionNumber, snapNearest)
@@ -355,11 +355,82 @@ classdef FEM_Region < EQS_System
             xCenter = xCenter*[cos(obj.RotationAngle), sin(obj.RotationAngle); -sin(obj.RotationAngle), cos(obj.RotationAngle)];
         end
 
+        function checkPlotValues(obj)
+            if obj.PlotValuesNeedUpdate
+                obj.calculatePlotValues();
+                obj.calculatePlotValuesVector();
+            end
+            obj.PlotValuesNeedUpdate = false;
+        end
+
         function calculatePlotValues(obj)
             for iRegion = 1:obj.NumberRegions
                 obj.Geometry(iRegion).PlotDimensions = size(obj.Geometry(iRegion).Triangles);
                 obj.Geometry(iRegion).PlotMeshScalar = MESH_2Dtri(obj.Nodes, obj.Geometry(iRegion).Triangles, "qw", [1;1;1], "qn", {[0,0,1],[0,1,0]});
                 obj.Geometry(iRegion).PlotSpaceScalar = SPACE_2Dtri(obj.Geometry(iRegion).PlotMeshScalar, obj.Geometry(iRegion).Triangles);
+            end
+        end
+
+        function calculatePlotValuesVector(obj, type)
+            arguments
+                obj 
+                type {mustBeMember(type, ["center", "uniform"])} = "uniform";
+            end
+            if type == "uniform"
+                obj.calculatePlotValuesVectorUniform();
+            else
+                obj.calculatePlotValuesVectorCenter();
+            end
+        end
+
+        function calculatePlotValuesVectorCenter(obj)
+            for iRegion = 1:obj.NumberRegions
+                obj.Geometry(iRegion).PlotDimensionsVector = [size(obj.Geometry(iRegion).Triangles, 1), 1];
+                obj.Geometry(iRegion).PlotMeshVector = MESH_2Dtri(obj.Nodes, obj.Geometry(iRegion).Triangles, "qw", 1, "qn", {0.5, 0.5});
+                obj.Geometry(iRegion).PlotSpaceVector = SPACE_2Dtri(obj.Geometry(iRegion).PlotMeshVector, obj.Geometry(iRegion).Triangles);
+            end
+        end
+        
+        function calculatePlotValuesVectorUniform(obj, nVectors)
+            arguments
+                obj 
+                nVectors = 1000; % approximate number of evaulation points
+            end
+            minVals = min(obj.Nodes, [], 1);
+            maxVals = max(obj.Nodes, [], 1);
+            xLength = maxVals(1) - minVals(1);
+            yLength = maxVals(2) - minVals(2);
+            nx = ceil(sqrt(nVectors*xLength/yLength));
+            ny = ceil(sqrt(nVectors*yLength/xLength));
+            x = linspace(minVals(1) + xLength/(2*nx), maxVals(1) - xLength/(2*nx), nx);
+            y = linspace(minVals(2) + yLength/(2*ny), maxVals(2) - yLength/(2*ny), ny);
+            % physical evaluation points
+            [px, py] = meshgrid(x,y);
+            px = reshape(px, [], 1);
+            py = reshape(py, [], 1);
+            points = [px,py]';
+            % find inversely the correct region
+            for iRegion = 1:obj.NumberRegions
+                points_params = obj.MeshesEval{iRegion}.map_inv(points);
+                px_param = points_params(1,:);
+                py_param = points_params(2,:);
+                % indices where parametric point lies inside parametric triangle
+                ind = find((px_param >= 0) & (py_param>= 0) & (px_param + py_param <= 1));
+                npts = size(points_params, 2);
+                nel = size(points_params, 3);
+                [indp, indel] = ind2sub([npts, nel], ind);
+            
+                elementTriangles = obj.Geometry(iRegion).Triangles(indel, :);
+            
+                plotMesh = MESH_2Dtri(obj.Nodes, elementTriangles, "DegreeQuadrature", 0);
+                % overwrite parametric and physical mapping
+                plotMesh.geo_map = permute(points(:, indp), [1,3,2]);
+                plotMesh.quad_nodes = permute([px_param(ind); py_param(ind)], [1,3,2]);
+                plotSpace = SPACE_2Dtri(plotMesh, elementTriangles);
+
+                obj.Geometry(iRegion).PlotMeshVector = plotMesh;
+                obj.Geometry(iRegion).PlotSpaceVector = plotSpace;
+                obj.Geometry(iRegion).PlotDimensionsVector = [size(elementTriangles, 1), 1];
             end
         end
         

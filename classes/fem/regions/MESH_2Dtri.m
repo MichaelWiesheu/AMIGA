@@ -25,6 +25,7 @@ classdef MESH_2Dtri
                 args.length = 1;
                 args.qn = [];   % manual setting
                 args.qw = [];   % manual setting
+                args.test = [];
             end
 
             switch args.DegreeQuadrature
@@ -68,7 +69,6 @@ classdef MESH_2Dtri
             obj.map_jac = @(PTS) repmat(permute(vals, [1,2,4,3]), [1, 1, size(PTS, 2)]);
             obj.map_det = @(PTS) repmat(permute(abs((ax-cx).*(by-cy) - (ay-cy).*(bx-cx)), [2,1]), [size(PTS, 2), 1]);
             
-            % obj.map_inv{iEl} = @(PTS) [by-cy, -(bx-cx); -(ay-cy), ax-cx]/((ax-cx)*(by-cy) - (ay-cy)*(bx-cx)) *(PTS - [cx;cy]);
             lhs = permute(cat(3, [by-cy, cy-ay], [cx-bx, ax-cx]) ./ ((ax-cx).*(by-cy) - (ay-cy).*(bx-cx)), [2,3,1]);
             obj.map_inv = @(PTS) permute(sum(lhs.*permute((PTS - permute(cat(3, cx,cy), [3,2,1])), [4,1,3,2]), 2), [1,4,3,2]);
 

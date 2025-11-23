@@ -13,7 +13,7 @@ Rotor.importSurface(srfRotor, regionsRotor, boundariesRotor);
 Rotor.calculatePlotPoints([10, 10]);
 % Materials
 Rotor.resetMaterials();
-RotorCore = MAT_Isovac_800_50A(Rotor, 1);
+RotorCore = MAT_Isovac_250_35A(Rotor, 1);
 MAT_Air(Rotor, 2);
 Magnet1 = MAT_Magnet(Rotor, 3, @(x,y) atan2(y,x), "Remanence", 0.41, "RelativePermeability", 1.1);
 Magnet2 = MAT_Magnet(Rotor, 4, @(x,y) atan2(y,x)+pi, "Remanence", 0.41, "RelativePermeability", 1.1);
@@ -30,7 +30,7 @@ Stator.importSurface(srfStator, regionsStator, boundariesStator);
 Stator.calculatePlotPoints([10, 10]);
 % Materials
 Stator.resetMaterials();
-StatorCore = MAT_Isovac_800_50A(Stator, 1);
+StatorCore = MAT_Isovac_250_35A(Stator, 1);
 MAT_Air(Stator, 2);
 StatorWindings = MAT_Copper(Stator, 3:8);
 % Boundary Conditions

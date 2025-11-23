@@ -43,12 +43,12 @@ classdef MAT < handle
             volume = obj.Mesh.length*obj.getArea();
         end
 
-        function weight = getWeight(obj)
-            weight = obj.Rho*obj.getVolume();
+        function mass = getMass(obj)
+            mass = obj.Rho*obj.getVolume();
         end
 
         function cost = getCost(obj)
-            cost = obj.CostPerKG*obj.getWeight();
+            cost = obj.CostPerKG*obj.getMass();
         end
 
         function inertia = getInertia(obj)

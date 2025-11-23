@@ -34,4 +34,19 @@ catch
     exit(1)
 end
 
+try
+    run('../examples/pmsm/ex_pmsm4/ex_pmsm5.m')
+catch
+    disp(['An error has been found in ', 'ex_pmsm5.m'])
+    exit(1)
+end
+
+try
+    run('../examples/pmsm/ex_pmsm4/ex_pmsm5a.m')
+catch
+    disp(['An error has been found in ', 'ex_pmsm5a.m'])
+    exit(1)
+end
+
+
 exit(0);

@@ -156,3 +156,69 @@ ylabel("loss (W)")
 % 
 % %%
 % Motor.plotMagneticFluxDensity(0.1)
+
+
+% Rotor.plotScalar("MagneticFluxDensity")
+% Stator.plotScalar("MagneticFluxDensity")
+% 
+% Rotor.plotScalar("MagneticVectorPotential")
+% Stator.plotScalar("MagneticVectorPotential")
+% 
+% Rotor.plotScalar("MagneticFieldStrength")
+% Stator.plotScalar("MagneticFieldStrength")
+% Rotor.plotScalar("Remanence")
+% Stator.plotScalar("Remanence")
+% 
+% Rotor.plotScalar("Permeability")
+% Stator.plotScalar("Permeability")
+% 
+% Rotor.plotScalar("Reluctivity")
+% Stator.plotScalar("Reluctivity")
+% Rotor.plotScalar("EnergyDensity")
+% Stator.plotScalar("EnergyDensity")
+% 
+% Rotor.plotScalar("LossDensity")
+% Stator.plotScalar("LossDensity")
+% 
+% Rotor.plotScalar("CurrentDensity")
+% Stator.plotScalar("CurrentDensity")
+% 
+% Rotor.plotScalar("Demagnetization")
+% Stator.plotScalar("Demagnetization")
+% 
+% %%
+% Rotor.plotContour("MagneticFluxDensity")
+% Stator.plotContour("MagneticFluxDensity")
+% 
+% Rotor.plotContour("MagneticVectorPotential")
+% Stator.plotContour("MagneticVectorPotential")
+% 
+% Rotor.plotContour("MagneticFieldStrength")
+% Stator.plotContour("MagneticFieldStrength")
+% Rotor.plotContour("Remanence")
+% Stator.plotContour("Remanence")
+% 
+% Rotor.plotContour("Permeability")
+% Stator.plotContour("Permeability")
+% 
+% Rotor.plotContour("Reluctivity")
+% Stator.plotContour("Reluctivity")
+% Rotor.plotContour("EnergyDensity")
+% Stator.plotContour("EnergyDensity")
+% 
+% Rotor.plotContour("LossDensity")
+% Stator.plotContour("LossDensity")
+% 
+% Rotor.plotContour("CurrentDensity")
+% Stator.plotContour("CurrentDensity")
+% 
+% Rotor.plotContour("Demagnetization")
+% Stator.plotContour("Demagnetization")
+% 
+% %%
+% Rotor.plotVector("MagneticFluxDensity")
+% Stator.plotVector("MagneticFluxDensity")
+% Rotor.plotVector("MagneticFieldStrength")
+% Stator.plotVector("MagneticFieldStrength")
+% Rotor.plotVector("Remanence")
+% Stator.plotVector("Remanence")

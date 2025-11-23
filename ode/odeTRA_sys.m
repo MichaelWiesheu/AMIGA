@@ -2,7 +2,7 @@ function solODE = odeTRA_sys(func, tspan, y0red, opts)
     % Default settings
     Stats = 'on';
     Verbose = 'on';
-    FunctionTolerance = 1e-18;
+    FunctionTolerance = 1e-16;
     Step = 1e-3;
     MaxNewton = 50;
     verbose = true;

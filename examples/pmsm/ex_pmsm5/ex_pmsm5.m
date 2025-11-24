@@ -102,7 +102,7 @@ y0 = Motor.solveStatic();
 Motor.plotMagneticFluxDensity();
 
 %%
-angles = 0:1/3:90;
+angles = 0:1:30;
 torques = zeros(size(angles));
 for iAngle = 1:numel(angles)
     angle = angles(iAngle);

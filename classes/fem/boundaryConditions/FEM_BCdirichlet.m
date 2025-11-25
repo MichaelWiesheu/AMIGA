@@ -10,12 +10,12 @@ classdef FEM_BCdirichlet < FEM_BC & BC_Dirichlet
             arguments
                 parentElement FEM_Region;
                 boundaryNumbers 
-                args.value = 0;     %  spatially constant or time dependent value
-                args.dvalue = 0;    % spatially constant or time derivative of value
+                args.Value = 0;     %  spatially constant or time dependent value
+                args.DerValue = 0;    % spatially constant or time derivative of value
             end
             dDOFs = parentElement.getBoundaryDOFs(boundaryNumbers);
             
-            obj@BC_Dirichlet(parentElement, dDOFs, value=args.value, dvalue=args.dvalue);
+            obj@BC_Dirichlet(parentElement, dDOFs, "Value", args.Value, "DerValue", args.DerValue);
             obj.BoundaryNumbers = boundaryNumbers;
             obj.PlotColor = TUDa_getColor("2b");
         end

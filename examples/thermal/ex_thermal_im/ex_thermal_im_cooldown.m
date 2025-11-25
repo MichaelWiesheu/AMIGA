@@ -48,7 +48,7 @@ Tambient = @(t) ppval(TambientSpline, t);
 TambientDer = @(t) ppval(TambientSplineRotorDer, t);
 
 Stator.resetBoundaryConditions();
-IGA_BCdirichlet(Stator, 1, "value", Tambient, "dvalue", TambientDer);
+IGA_BCdirichlet(Stator, 1, "Value", Tambient, "DerValue", TambientDer);
 IGA_BCperiodic(Stator, 3, 4);
 
 % Evaluation Points

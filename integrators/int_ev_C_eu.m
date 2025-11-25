@@ -1,6 +1,6 @@
 % tbd, own implementation, only for 2D
 
-function varargout = int_eu_C_ev(spu, spv, msh, C)
+function varargout = int_ev_C_eu(spu, spv, msh, C)
     
     gradu = reshape (spu.shape_function_gradients, spu.ncomp, [], 1, msh.nqn, 1, spu.nsh_max, msh.nel);
     gradv = reshape (spv.shape_function_gradients, spv.ncomp, [], 1, msh.nqn, spv.nsh_max, 1, msh.nel);
@@ -21,7 +21,7 @@ function varargout = int_eu_C_ev(spu, spv, msh, C)
     
     % Bv'*C*Bu
     BvCBu = sum(permute(Bv, [2,3,1,4,5,6,7]).*sum(Bu.*permute(C, [2,3,1]), 1), 3);
-    % many values in BvCBu are zero, due to stupid ordering of multi-dimensinoal spaces in GeoPDEs.
+    % many values in BvCBu are zero, due to stupid ordering of multi-dimensional spaces in GeoPDEs.
     BvCBu = reshape(sum(BvCBu, [1,2]), msh.nqn, spv.nsh_max, spu.nsh_max, msh.nel);
 
     values = reshape(sum(BvCBu.*jacdet, 1), [], 1);
@@ -36,6 +36,6 @@ function varargout = int_eu_C_ev(spu, spv, msh, C)
         varargout{2} = cols;
         varargout{3} = values;
     else
-        error('int_eu_C_ev: wrong number of output arguments')
+        error('int_ev_C_eu: wrong number of output arguments')
     end
 end

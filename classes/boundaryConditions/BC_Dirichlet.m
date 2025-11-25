@@ -9,16 +9,16 @@ classdef BC_Dirichlet < BC
             arguments
                 parentElement 
                 boundaryDOFs 
-                args.value = 0;
-                args.dvalue = 0;
+                args.Value = 0;
+                args.DerValue = 0;
             end
             obj@BC(parentElement, boundaryDOFs);
             obj.RemoveDOFs = obj.BoundaryDOFs;
             obj.KeepDOFs = setdiff(1:parentElement.NumberDOF, obj.RemoveDOFs);
 
             obj.Name = "Dirichlet";
-            obj.ValueDerivative = args.dvalue;
-            obj.Value = args.value;
+            obj.ValueDerivative = args.DerValue;
+            obj.Value = args.Value;
 
             obj.CK = sparse(numel(obj.RemoveDOFs), numel(obj.KeepDOFs));
             obj.CR = sparse(eye(numel(obj.RemoveDOFs)));

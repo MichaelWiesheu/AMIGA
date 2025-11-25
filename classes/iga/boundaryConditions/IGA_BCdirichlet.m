@@ -16,13 +16,13 @@ classdef IGA_BCdirichlet < IGA_BC & BC_Dirichlet
                 % for static problems:
                 % value = @(x,y) function of size x
                 % value = const
-                args.value = 0;
-                args.dvalue = 0;
+                args.Value = 0;
+                args.DerValue = 0;
             end
             boundaryPatchNumbers = parentElement.getBoundaryPatchNumbers(boundaryNumbers);
             dDOFs = parentElement.getBoundaryDOFs(boundaryPatchNumbers);
             
-            obj@BC_Dirichlet(parentElement, dDOFs, value=args.value, dvalue=args.dvalue);
+            obj@BC_Dirichlet(parentElement, dDOFs, Value=args.Value, DerValue=args.DerValue);
             obj.BoundaryPatchNumbers = boundaryPatchNumbers;
             obj.PlotColor = TUDa_getColor("2b");
             

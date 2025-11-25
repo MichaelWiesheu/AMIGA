@@ -27,8 +27,8 @@ Air.Mu0 = 1;
 
 %% BC
 Region1.resetBoundaryConditions()
-IGA_BCdirichlet(Region1, [1,3], value=u_analytic);
-IGA_BCdirichlet(Region1, [2,4], value=u_analytic);
+IGA_BCdirichlet(Region1, [1,3], Value=u_analytic);
+IGA_BCdirichlet(Region1, [2,4], Value=u_analytic);
 
 %%
 Exc = EXC(Air, [1,2]);

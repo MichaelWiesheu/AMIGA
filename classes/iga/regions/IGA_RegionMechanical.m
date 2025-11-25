@@ -75,21 +75,21 @@ classdef IGA_RegionMechanical < IGA_Region
 
             obj.PlotTool.initializeScalar(args.FigureName, args.ValueName, args.StoreName, vertcat(obj.Geometry.PlotDimensions), args.FocusFigure);
 
-            for patch = args.Patches
-                mat = obj.Regions(obj.Geometry(patch).Region).Material;
-                dofs = obj.Spaces.gnum{patch};
+            for patchNr = args.Patches
+                mat = obj.Regions(obj.Geometry(patchNr).Region).Material;
+                dofs = obj.Spaces.gnum{patchNr};
                 if isscalar(obj.Solution.Time)
                     upatch = obj.Solution.Displacement(dofs);
                 else
                     upatch = interp1(obj.Solution.Time, obj.Solution.Displacement(dofs,:)', t)';
                 end
                 % evaluation always at unrotated geometry
-                pnts = obj.getGeoPlotPoints(obj.Geometry(patch).nurbs, obj.Geometry(patch).PlotPointsParam, 0);
+                pnts = obj.getGeoPlotPoints(obj.Geometry(patchNr).nurbs, obj.Geometry(patchNr).PlotPointsParam, 0);
                 xEval = reshape(pnts{1,1}, [], 1); yEval = reshape(pnts{2,1}, [], 1);
 
                 if args.DisplacementScaling ~= 0
-                    ux = args.DisplacementScaling*postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "DisplacementX");
-                    uy = args.DisplacementScaling*postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "DisplacementY");
+                    ux = args.DisplacementScaling*postprocess_mechanical(obj.Geometry(patchNr).PlotSpaceScalar, upatch, "DisplacementX");
+                    uy = args.DisplacementScaling*postprocess_mechanical(obj.Geometry(patchNr).PlotSpaceScalar, upatch, "DisplacementY");
                 else
                     ux = zeros(size(xEval));
                     uy = zeros(size(yEval));
@@ -99,28 +99,28 @@ classdef IGA_RegionMechanical < IGA_Region
                 % choose correct value
                 switch value
                     case "Displacement"
-                        PlotValue = postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "Displacement");
+                        PlotValue = postprocess_mechanical(obj.Geometry(patchNr).PlotSpaceScalar, upatch, "Displacement");
                     case "DisplacementX"
-                        PlotValue = postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "DisplacementX");
+                        PlotValue = postprocess_mechanical(obj.Geometry(patchNr).PlotSpaceScalar, upatch, "DisplacementX");
                     case "DisplacementY"
-                        PlotValue = postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "DisplacementY");
+                        PlotValue = postprocess_mechanical(obj.Geometry(patchNr).PlotSpaceScalar, upatch, "DisplacementY");
                     case "StressVonMises"
-                        strain = postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "Strain");
+                        strain = postprocess_mechanical(obj.Geometry(patchNr).PlotSpaceScalar, upatch, "Strain");
                         stress = mat.getStress(strain);
                         sigxx = stress(1,:);
                         sigyy = stress(2,:);
                         sigxy = stress(3,:);
                         PlotValue = sqrt(sigxx.*sigxx+sigyy.*sigyy-sigxx.*sigyy+3*sigxy.*sigxy) / 1e6;
                     case "StressX" 
-                        strain = postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "Strain");
+                        strain = postprocess_mechanical(obj.Geometry(patchNr).PlotSpaceScalar, upatch, "Strain");
                         stress = mat.getStress(strain);
                         PlotValue = stress(1,:) / 1e6;
                     case "StressY"
-                        strain = postprocess_mechanical(obj.Geometry(patch).PlotSpaceScalar, upatch, "Strain");
+                        strain = postprocess_mechanical(obj.Geometry(patchNr).PlotSpaceScalar, upatch, "Strain");
                         stress = mat.getStress(strain);
                         PlotValue = stress(2,:) / 1e6;
                 end
-                obj.PlotTool.setScalar(args.FigureName, args.ValueName, args.StoreName, patch, "XData", x, ...
+                obj.PlotTool.setScalar(args.FigureName, args.ValueName, args.StoreName, patchNr, "XData", x, ...
                     "YData", y, "ZData", PlotValue, "CData", PlotValue, "flat", args.FlattenPlot, "absolute", args.AbsoluteValues, "scaling", args.Scaling);
             end
 

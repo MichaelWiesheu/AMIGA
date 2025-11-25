@@ -1,4 +1,12 @@
 try
+    run('test_int_D_DP/test_int_D_DP_ev_C_eu_u.m')
+catch
+    disp(['An error has been found in ', 'test_int_D_DP_ev_C_eu_u.m'])
+    exit(1)
+end
+
+
+try
     run('test_int_D_DP/test_int_D_DP_gradu_nu_gradv_v.m')
 catch
     disp(['An error has been found in ', 'test_int_D_DP_gradu_nu_gradv_v.m'])

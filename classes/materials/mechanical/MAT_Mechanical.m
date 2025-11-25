@@ -85,7 +85,7 @@ classdef MAT_Mechanical < MAT & EQS_Element
                     E = obj.getYoungsModulus();
                     % plain stress
                     C = E/(1-nu^2)* [1, nu, 0; nu, 1, 0; 0, 0, (1-nu)/2];
-                    Klin = - obj.Mesh.length*int_eu_C_ev(obj.Space, obj.Space, obj.Mesh, C);
+                    Klin = - obj.Mesh.length*int_ev_C_eu(obj.Space, obj.Space, obj.Mesh, C);
                 end
             else
                 error("nonlinear material not yet implemented")

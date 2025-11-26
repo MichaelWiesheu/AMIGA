@@ -144,6 +144,7 @@ x0opt = vertcat(Motor.OptimizationParameters.Init);
 x0opt(1) = 0.019;
 x0opt(2) = 0.007;
 x0opt(3) = 0.007;
+x0opt(4) = 0.0445;
 Motor.optimizationUpdate(x0opt)
 %%
 mytimer("reset");

@@ -109,6 +109,7 @@ xlabel("Rotation angle")
 ylabel("Torque (Nm/m)")
 set(gca, "FontSize",12)
 xlim([0,30])
+ylim([0,3]);
 
 %%
 lw=2;

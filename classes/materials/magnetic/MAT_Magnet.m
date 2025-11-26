@@ -9,12 +9,20 @@ classdef MAT_Magnet < MAT_Magnetic
                 region;
                 number;
                 remanenceDirection;
-                args.Remanence = 1;
+                args.CostPerKG = 50;
+                args.Density = 7600;
+                args.PlotAlpha = 1;
+                args.PlotColor = "#00715E";
+                % additional attributes
+                args.Conductivity = 1e6;
                 args.RelativePermeability = 1.05;
+                args.Remanence = 1;
             end
-            obj@MAT_Magnetic(region, number);
-            obj.MuRel = args.RelativePermeability;
+            obj@MAT_Magnetic(region, number, "CostPerKG", args.CostPerKG, "Conductivity", args.Conductivity, "Density", args.Density, ...
+                "PlotAlpha", args.PlotAlpha, "PlotColor", args.PlotColor, "RelativePermeability", args.RelativePermeability);
+            
             obj.Br = args.Remanence;
+
             if isnumeric(remanenceDirection)
                 obj.Angle = @(x,y) ones(size(x))*remanenceDirection;
             elseif isa(remanenceDirection, 'function_handle') && nargin(remanenceDirection) == 2
@@ -22,12 +30,6 @@ classdef MAT_Magnet < MAT_Magnetic
             else
                 error("MAT_Magnet:The remanence direction must be either a scalar or a function depending on x and y");
             end
-            % Standard values
-            obj.CostPerKG = 50;
-            obj.MuRel = 1.05;
-            obj.Sigma = 1/(1.4e-6);
-            obj.Rho = 7600;
-            obj.PlotColor = "#00715E";
         end
         
         function [Fnonlin, Flin] = ForceVector(obj, t, y)

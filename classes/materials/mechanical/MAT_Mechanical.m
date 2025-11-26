@@ -1,33 +1,31 @@
-classdef MAT_Mechanical < MAT & EQS_Element
+classdef MAT_Mechanical < MAT
     properties
         IsLinearMECH = true;
+        PoissonRatio;
+        YoungsModulus;
+        Type;
         % StressValues, StrainValues;
         % SEspline, SEsplineDer, SEsplineInt;
-        PoissonRatio, YoungsModulus;
     end
 
     methods
         function obj = MAT_Mechanical(region, regionNumbers, args)
             arguments
-                region;
+                region {mustBeA(region, {'IGA_RegionMechanical', 'FEM_RegionMechanical'})};
                 regionNumbers;
-                args.PoissonRatio = [];
-                args.ElasticityModulus = [];
-                args.PlotColor = [0.9,0.9,0.9];
+                args.CostPerKG = 0;
+                args.Density = 0;
+                args.PlotAlpha = 1;
+                args.PlotColor = [0.7,0.7,0.7];
+                args.PoissonRatio = 0.3;
+                args.ElasticityModulus = 200e6;
+                args.Type {mustBeMember(args.Type, ["PlaneStress", "PlaneStrain"])} = "PlaneStress"; 
             end
-            obj.Region = region;
-            obj.RegionNumbers = regionNumbers;
-            
-            obj.PlotColor = args.PlotColor;
-            % condensing MESH and SPACE coming from the geometry class
-            elementNumbers = region.getPatchNumbers(regionNumbers);
-            obj.Mesh = MESH_2D(region.MeshesEval(elementNumbers), "length", region.Length);
-            obj.Space = SPACE_2D(region.SpacesEval(elementNumbers), region.Spaces.gnum(elementNumbers), region.Spaces.ncomp);
-            obj.NumberDOF = 0;                         % material has no intrinsic dofs but writes to the external space object
-            region.setMaterial(obj, regionNumbers);    % assign material to region
+            obj@MAT(region, regionNumbers, "CostPerKG", args.CostPerKG, "Density", args.Density, "PlotAlpha", args.PlotAlpha, "PlotColor", args.PlotColor);
 
             obj.setPoissonRatio(args.PoissonRatio);
             obj.setYoungsModulus(args.ElasticityModulus);
+            obj.setType(args.Type);
         end
 
         function E = getYoungsModulus(obj)
@@ -48,17 +46,32 @@ classdef MAT_Mechanical < MAT & EQS_Element
 
         function setLinear(obj, trueFalse)
             obj.IsLinearMECH = trueFalse;
-        end     
+        end
+
+        function setType(obj, type)
+            arguments
+                obj 
+                type {mustBeMember(type, ["PlaneStress", "PlaneStrain"])}; 
+            end
+            obj.Type = type;
+        end
+
+        function C = getC(obj)
+            nu = obj.getPoissonRatio();
+            E = obj.getYoungsModulus();
+            if obj.Type == "PlaneStress"
+                C = E/(1-nu^2)* [1, nu, 0; nu, 1, 0; 0, 0, (1-nu)/2];
+            elseif obj.Type == "PlaneStrain"
+                C = E/((1+nu)*(1-2*nu)) * [1-nu, nu, 0; nu, 1-nu, 0; 0, 0, (1-2*nu)/2];
+            end
+        end
 
         function stress = getStress(obj, strain)
             arguments
                 obj 
                 strain (3,:) double;
             end
-            % lets just assume plain stress for now
-            nu = obj.getPoissonRatio();
-            E = obj.getYoungsModulus();
-            C = E/(1-nu^2)* [1, nu, 0; nu, 1, 0; 0, 0, (1-nu)/2];
+            C = obj.getC();
             stress = tensorprod(C, strain, 2, 1);
         end
 
@@ -81,10 +94,7 @@ classdef MAT_Mechanical < MAT & EQS_Element
             Knonlin = sparse(obj.Space.ndof, obj.Space.ndof);
             if obj.IsLinearMECH
                 if nargout == 2
-                    nu = obj.getPoissonRatio();
-                    E = obj.getYoungsModulus();
-                    % plain stress
-                    C = E/(1-nu^2)* [1, nu, 0; nu, 1, 0; 0, 0, (1-nu)/2];
+                    C = obj.getC();
                     Klin = - obj.Mesh.length*int_ev_C_eu(obj.Space, obj.Space, obj.Mesh, C);
                 end
             else

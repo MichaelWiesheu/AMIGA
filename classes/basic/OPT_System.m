@@ -250,23 +250,6 @@ classdef  OPT_System < EQS_System & OPT_Element
             mytimer("FirstOrder-Responses", "stop");
 
             if nargout == 2
-                % % adjoint equation
-                % mytimer("FirstOrder-Adjoint", "start");
-                % drdx = obj.partial_r_partial_x(t, x, y);
-                % drdy = obj.partial_r_partial_y(t, x, y);
-                % drdyBC = drdy(:, obj.K) + drdy(:, obj.R)*obj.G;
-                % zk = -(Jac'\drdyBC');
-                % % reconstruct full adjoint
-                % zr = obj.G*zk;
-                % z = zeros(obj.NumberDOF, obj.NumberOptimizationResponses);
-                % z(obj.K, :) = zk;
-                % z(obj.R, :) = zr;
-                % mytimer("FirstOrder-Adjoint", "stop");
-                % mytimer("FirstOrder-Lx", "start");
-                % Lx = obj.function_Lx(t, x, y, z);
-                % gradr = drdx + Lx;
-                % mytimer("FirstOrder-Lx", "stop");
-
                 mytimer("FirstOrder-Gradient", "start");
                 mytimer("Building-Gradients", "start");
                 drdx = obj.partial_r_partial_x(t, x, y);
@@ -417,23 +400,6 @@ classdef  OPT_System < EQS_System & OPT_Element
                     % ind_y = obj.Elements(iEl).Indices;
                     r_iel = obj.Elements(iEl).Element.responses(t, x_iel, y_iel);
                     r(ind_r) = r(ind_r) + r_iel;
-                end
-            end
-        end
-
-        function Lx = function_Lx(obj, t, x, y, z)
-            Lx = zeros(obj.NumberOptimizationResponses, obj.NumberOptimizationParameters);
-            for iEl = 1:numel(obj.Elements)
-                if isa(obj.Elements(iEl).Element, "OPT_Element")
-                    ind_y = obj.Elements(iEl).Indices;
-                    y_iel = y(ind_y);
-                    z_iel = z(ind_y, :);
-                    ind_x = obj.Elements(iEl).IndicesParameters;
-                    x_iel = x(ind_x);
-                    ind_r = obj.Elements(iEl).IndicesResponses;
-                    
-                    Lx_iel = obj.Elements(iEl).Element.function_Lx(t, x_iel, y_iel, z_iel);
-                    Lx(ind_r, ind_x) = Lx(ind_r, ind_x) + Lx_iel;
                 end
             end
         end

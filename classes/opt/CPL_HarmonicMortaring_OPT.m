@@ -2,6 +2,8 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
 
     properties
         RadiusName
+        ControlPointsSide1;
+        ControlPointsSide2;
     end
 
     methods
@@ -17,18 +19,43 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
             end
             unpackedargs = namedargs2cell(args);
             obj@CPL_HarmonicMortaring(region1, sides1, region2, sides2, unpackedargs{:});
+            if isa(obj.Region1, "IGA_Region_OPT")
+                obj.ControlPointsSide1 = obj.CouplingInterface1.getCouplingControlPoints();
+            end
+            if isa(obj.Region2, "IGA_Region_OPT")
+                obj.ControlPointsSide2 = obj.CouplingInterface2.getCouplingControlPoints();
+            end
         end
 
         function optimizationUpdate(obj, x)
-            obj.CouplingInterface1.generateSpacesAndMeshes();
-            obj.CouplingInterface2.generateSpacesAndMeshes();
-            obj.CouplingInterface1.generateCouplingMatrices();
-            obj.CouplingInterface2.generateCouplingMatrices();
+            mytimer("Coupling-Update", "start");
+            if isa(obj.Region1, "IGA_Region_OPT")
+                ControlPoints1 = obj.CouplingInterface1.getCouplingControlPoints();
+                if any(ControlPoints1 ~= obj.ControlPointsSide1, "all")
+                    mytimer("Coupling-Update1", "start");
+                    obj.CouplingInterface1.generateSpacesAndMeshes();
+                    obj.CouplingInterface1.generateCouplingMatrices();
+                    obj.ControlPointsSide1 = ControlPoints1;
+                    mytimer("Coupling-Update1", "stop");
+                end
+            end
+            if isa(obj.Region2, "IGA_Region_OPT")
+                ControlPoints2 = obj.CouplingInterface2.getCouplingControlPoints();
+                if any(ControlPoints2 ~= obj.ControlPointsSide2, "all")
+                    mytimer("Coupling-Update2", "start");
+                    obj.CouplingInterface2.generateSpacesAndMeshes();
+                    obj.CouplingInterface2.generateCouplingMatrices();
+                    obj.ControlPointsSide2 = ControlPoints2;
+                    mytimer("Coupling-Update2", "stop");
+                end
+            end
+            obj.setRotationAngle(obj.Region1.RotationAngle);
 
             indAngle = findStructName(obj.OptimizationParameters, "RotationAngle");
             if ~isempty(indAngle)
                 obj.setRotationAngle(x(indAngle));
             end
+            mytimer("Coupling-Update", "stop");
         end
 
         function r = responses(obj, t, x, y)
@@ -57,20 +84,6 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
                     obj.CouplingInterface2.CouplingMatrixDer*lambda; ...
                     obj.CouplingInterface2.CouplingMatrixDer'*a2] *obj.Region2.Length;
             end
-        end
-
-        function Lx = function_Lx(obj, t, x, y, z)
-            Lx = zeros(obj.NumberOptimizationResponses, obj.NumberOptimizationParameters);
-            indAngle = findStructName(obj.OptimizationParameters, "RotationAngle");
-            indTorque = findStructName(obj.OptimizationResponses, "Torque");
-            if  ~isempty(indAngle) && ~isempty(indTorque)
-                z_Torque = z(:,indTorque);
-                a2 = y(obj.a2DOFs);
-                lambda = y(obj.couplingDOFs);
-                Lx(indTorque, indAngle) = z_Torque(obj.a2DOFs)'*obj.Sgn2*obj.CouplingInterface2.CouplingMatrixDer * obj.MaterialParameter * obj.Region2.Length * lambda + ...
-                                          z_Torque(obj.couplingDOFs)'*obj.Sgn2*obj.CouplingInterface2.CouplingMatrixDer' * obj.MaterialParameter * obj.Region2.Length * a2;
-            end
-
         end
 
         function drdx = partial_r_partial_x(obj, t, x, y)

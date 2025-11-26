@@ -10,7 +10,6 @@ classdef OPT_Element < handle
         drdy = partial_r_partial_y(obj, t, x, y)
         drdx = partial_r_partial_x(obj, t, x, y)
         dedx = partial_e_partial_x(obj, t, x, y)
-        Lx = function_Lx(obj, t, x, y, z)
         optimizationUpdate(obj, x);
     end
 

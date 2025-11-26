@@ -1,20 +1,17 @@
 classdef MAT_IronAnalytic1 < MAT_Magnetic
     properties
         J0 = 1.5;
-        Bclip = 10;
-        muClip;
-%         Hclip;
     end
 
     methods (Access = public)
-        function obj = MAT_IronAnalytic1()
-            obj.Mur = 2000;
-            obj.IsLinearMAG = false;
-            obj.Sigma = 1.03e7;
-            obj.Rho = 7.874;
-            obj.H = linspace(0, 1e5, 1e4);
-            obj.B = obj.Mu0*obj.H + (2*obj.J0)./pi* atan(pi*(obj.Mur-1)*obj.Mu0.*obj.H/(2*obj.J0));
-            obj.fitHBspline();
+        function obj = MAT_IronAnalytic1(region, regionNumbers)
+            obj@MAT_Magnetic(region, regionNumbers);
+            obj.setLinear(false);
+            obj.setConductivity(1e7);
+            obj.setDensity(7800);
+            obj.Hvalues = linspace(0, 1e5, 1e4);
+            obj.Bvalues = obj.Mu0*obj.Hvalues + (2*obj.J0)./pi* atan(pi*(obj.RelativePermeability-1)*obj.Mu0.*obj.Hvalues/(2*obj.J0));
+            obj.fitHBspline(false);
         end
     end
 end

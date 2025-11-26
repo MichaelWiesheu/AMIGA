@@ -1,4 +1,4 @@
-classdef MAT_Magnetic_OPT_2nd < MAT_Magnetic_OPT & OPT_Element_2nd
+classdef MAT_Magnetic_OPT_2nd < MAT_Magnetic_OPT & MAT_OPT_2nd
     
     methods (Access = public)
         function obj = MAT_Magnetic_OPT_2nd(region, regionNumbers, args)
@@ -8,34 +8,22 @@ classdef MAT_Magnetic_OPT_2nd < MAT_Magnetic_OPT & OPT_Element_2nd
                 args.FEMMname = [];
                 args.LaminationThickness = 0;
                 args.FillFactor = 1;
-                args.PlotColor = [0.9,0.3,0.4];
+                args.PlotColor = [0.9, 0.3, 0.4];
             end
             args = namedargs2cell(args);
             obj@MAT_Magnetic_OPT(region, regionNumbers, args{:});
+            obj@MAT_OPT_2nd(region, regionNumbers); % unneeded call to not throw errors, will be ignored.
         end
 
         function Lxx = function_Lxx(obj, t, x, y, z)
-            Lxx = zeros(obj.NumberOptimizationParameters, obj.NumberOptimizationParameters, obj.NumberOptimizationResponses);
-            
-            indArea = findStructName(obj.OptimizationResponses, "Area");
-            if ~isempty(indArea) && ~isempty(obj.Region.dCdP)
-                Lxx(:,:, indArea) = int_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum,:,:), obj.Region.d2CdP2(obj.SpaceGeo.gnum,:,:,:));
-            end
-            indVolume = findStructName(obj.OptimizationResponses, "Volume");
-            if ~isempty(indVolume) && ~isempty(obj.Region.dCdP)
-                Lxx(:,:, indVolume) = obj.Mesh.length*int_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum,:,:), obj.Region.d2CdP2(obj.SpaceGeo.gnum,:,:,:));
-            end
-            indCost = findStructName(obj.OptimizationResponses, "Cost");
-            if ~isempty(indCost) && ~isempty(obj.Region.dCdP)
-                Lxx(:,:, indCost) = obj.Mesh.length*obj.getRho()*obj.getCostperKG()*int_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum,:,:), obj.Region.d2CdP2(obj.SpaceGeo.gnum,:,:,:));
-            end
+            Lxx = function_Lxx@MAT_OPT_2nd(obj, t, x, y, z);
 
             indTorque = findStructName(obj.OptimizationResponses, "Torque");
 
             if  ~isempty(obj.Region.dCdP) && ~isempty(indTorque)
                 z_T = z(:, indTorque);
-                dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum,:,:);
-                d2CdP2 = obj.Region.d2CdP2(obj.SpaceGeo.gnum,:,:,:);
+                dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum, :, :);
+                d2CdP2 = obj.Region.d2CdP2(obj.SpaceGeo.gnum, :, :, :);
                
                 if obj.IsLinearMAG
                     nu = obj.getReluctivity();
@@ -46,28 +34,20 @@ classdef MAT_Magnetic_OPT_2nd < MAT_Magnetic_OPT & OPT_Element_2nd
                 
                 Lxx(:, :, indTorque) = dT;
             end
-
-            for iExc = 1:numel(obj.Excitations)
-                if isa(obj.Excitations(iExc).Excitation, "OPT_Element_2nd")
-                    Lxx = Lxx + obj.Excitations(iExc).Excitation.function_Lxx(t, x, y, z);
-                end
-            end
         end
 
         function Lxy = function_Lxy(obj, t, x, y, z)
-            % Lxy = zeros(obj.NumberOptimizationParameters, obj.Space.ndof, obj.NumberOptimizationResponses);
-            Lxy = sptensor([], [], [obj.NumberOptimizationParameters, obj.Space.ndof, obj.NumberOptimizationResponses]);
+            Lxy = function_Lxy@MAT_OPT_2nd(obj, t, x, y, z);
 
             indTorque = findStructName(obj.OptimizationResponses, "Torque");
             if ~isempty(obj.Region.dCdP) && ~isempty(indTorque)
                 z_T = z(:, indTorque);
-                dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum,:,:);
+                dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum, :, :);
 
                 if obj.IsLinearMAG
                     nu = obj.getReluctivity();
                     dT = - obj.Mesh.length*nu*int_D_DP_gradu_u_gradv(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, z_T, dCdP);
                 else
-                    % first contribution
                     dT = - obj.Mesh.length*int_D_DY_DP_gradu_u_nu_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, obj) ...;
                          - obj.Mesh.length*int_D_DP_gradu_nu_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, obj);
                 end
@@ -77,12 +57,7 @@ classdef MAT_Magnetic_OPT_2nd < MAT_Magnetic_OPT & OPT_Element_2nd
         end
 
         function Lyy = function_Lyy(obj, t, x, y, z)
-            if obj.NumberOptimizationResponses == 0
-                Lyy = zeros(obj.Space.ndof, obj.Space.ndof, obj.NumberOptimizationResponses);
-                return;
-            end
-            
-            Lyy = sptensor([],[], [obj.Space.ndof, obj.Space.ndof, obj.NumberOptimizationResponses]);
+            Lyy = function_Lyy@MAT_OPT_2nd(obj, t, x, y, z);
 
             indTorque = findStructName(obj.OptimizationResponses, "Torque");
             if ~isempty(indTorque)

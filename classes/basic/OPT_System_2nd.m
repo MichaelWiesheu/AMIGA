@@ -144,25 +144,6 @@ classdef  OPT_System_2nd < OPT_System & OPT_Element_2nd
             mytimer("SecondOrder-Hessian", "stop")
             mytimer("SecondOrder", "stop")
         end
-      
-        function Lyy = function_Lyy(obj, t, x, y, z)
-            Lyy = sptensor([], [], [obj.NumberDOF, obj.NumberDOF, obj.NumberOptimizationResponses]);
-            for iEl = 1:numel(obj.Elements)
-                if isa(obj.Elements(iEl).Element, "OPT_Element_2nd")
-                    ind_y = obj.Elements(iEl).Indices;
-                    y_iel = y(ind_y);
-                    ind_x = obj.Elements(iEl).IndicesParameters;
-                    x_iel = x(ind_x);
-                    ind_r = obj.Elements(iEl).IndicesResponses;
-                    z_iel = z(ind_y, ind_r);
-                    
-                    Lyy_iel = obj.Elements(iEl).Element.function_Lyy(t, x_iel, y_iel, z_iel);
-                    if ~isempty(Lyy_iel) && nnz(Lyy_iel) > 0
-                        Lyy(ind_y, ind_y, ind_r) = Lyy(ind_y, ind_y, ind_r) + squeeze(Lyy_iel);
-                    end
-                end
-            end
-        end
 
         function Lxx = function_Lxx(obj, t, x, y, z)
             Lxx = zeros([obj.NumberOptimizationParameters, obj.NumberOptimizationParameters, obj.NumberOptimizationResponses]);
@@ -199,6 +180,25 @@ classdef  OPT_System_2nd < OPT_System & OPT_Element_2nd
                     if ~isempty(Lxy_iel)
                         Lxy(ind_x, ind_y, ind_r) = Lxy(ind_x, ind_y, ind_r) + squeeze(Lxy_iel);
                         % Lxy(ind_x, ind_y, ind_r) = Lxy(ind_x, ind_y, ind_r) + Lxy_iel;
+                    end
+                end
+            end
+        end
+
+        function Lyy = function_Lyy(obj, t, x, y, z)
+            Lyy = sptensor([], [], [obj.NumberDOF, obj.NumberDOF, obj.NumberOptimizationResponses]);
+            for iEl = 1:numel(obj.Elements)
+                if isa(obj.Elements(iEl).Element, "OPT_Element_2nd")
+                    ind_y = obj.Elements(iEl).Indices;
+                    y_iel = y(ind_y);
+                    ind_x = obj.Elements(iEl).IndicesParameters;
+                    x_iel = x(ind_x);
+                    ind_r = obj.Elements(iEl).IndicesResponses;
+                    z_iel = z(ind_y, ind_r);
+                    
+                    Lyy_iel = obj.Elements(iEl).Element.function_Lyy(t, x_iel, y_iel, z_iel);
+                    if ~isempty(Lyy_iel) && nnz(Lyy_iel) > 0
+                        Lyy(ind_y, ind_y, ind_r) = Lyy(ind_y, ind_y, ind_r) + squeeze(Lyy_iel);
                     end
                 end
             end

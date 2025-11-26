@@ -159,16 +159,7 @@ classdef IGA_Region < EQS_System
             obj.SpacesGeo = sp_multipatch(spacesGeo, obj.Meshes, obj.PatchInterfaces, obj.BoundaryInterfaces);
 
             %  update control points
-            obj.ControlPoints = zeros(obj.SpacesGeo.ndof, 4);
-            globalNumbering = obj.SpacesGeo.gnum;   % fetch once to save time. Matlab does some strange copying otherwise
-            for iPatch = 1:obj.NumberPatches
-                localIndex = globalNumbering{iPatch};
-                % localIndex = obj.SpacesGeo.gnum{iPatch};  % instead of this, it takes long time for some reason
-                obj.ControlPoints(localIndex, 1) = reshape(obj.Geometry(iPatch).nurbs.coefs(1, :, :, :)./obj.Geometry(iPatch).nurbs.coefs(4, :, :, :), [], 1);
-                obj.ControlPoints(localIndex, 2) = reshape(obj.Geometry(iPatch).nurbs.coefs(2, :, :, :)./obj.Geometry(iPatch).nurbs.coefs(4, :, :, :), [], 1);
-                obj.ControlPoints(localIndex, 3) = reshape(obj.Geometry(iPatch).nurbs.coefs(3, :, :, :)./obj.Geometry(iPatch).nurbs.coefs(4, :, :, :), [], 1);
-                obj.ControlPoints(localIndex, 4) = reshape(obj.Geometry(iPatch).nurbs.coefs(4, :, :, :), [], 1);
-            end
+            obj.ControlPoints = obj.getControlPoints();
             obj.calculateArea();
             obj.calculatePlotPoints();
             obj.calculatePlotPointsVector();
@@ -209,7 +200,7 @@ classdef IGA_Region < EQS_System
             obj.Elements(end).Indices = [obj.Elements(end).IndicesExt, obj.Elements(end).IndicesInt];
         end
 
-        function patchNumbers = getPatchNumbers(obj, regionNumbers)
+        function patchNumbers = getRegionNumbers(obj, regionNumbers)
             patchNumbers = [];
             for reg = regionNumbers
                 patchNumbers = [patchNumbers, obj.Regions(reg).Patches]; %#ok
@@ -302,6 +293,19 @@ classdef IGA_Region < EQS_System
                 else
                     error("Boundaries are not matching!")
                 end
+            end
+        end
+
+        function ControlPoints = getControlPoints(obj)
+            ControlPoints = zeros(obj.SpacesGeo.ndof, 4);
+            globalNumbering = obj.SpacesGeo.gnum;   % fetch once to save time. Matlab does some strange copying otherwise
+            for iPatch = 1:obj.NumberPatches
+                localIndex = globalNumbering{iPatch};
+                % localIndex = obj.SpacesGeo.gnum{iPatch};  % instead of this, it takes long time for some reason
+                ControlPoints(localIndex, 1) = reshape(obj.Geometry(iPatch).nurbs.coefs(1, :, :, :)./obj.Geometry(iPatch).nurbs.coefs(4, :, :, :), [], 1);
+                ControlPoints(localIndex, 2) = reshape(obj.Geometry(iPatch).nurbs.coefs(2, :, :, :)./obj.Geometry(iPatch).nurbs.coefs(4, :, :, :), [], 1);
+                ControlPoints(localIndex, 3) = reshape(obj.Geometry(iPatch).nurbs.coefs(3, :, :, :)./obj.Geometry(iPatch).nurbs.coefs(4, :, :, :), [], 1);
+                ControlPoints(localIndex, 4) = reshape(obj.Geometry(iPatch).nurbs.coefs(4, :, :, :), [], 1);
             end
         end
 
@@ -680,11 +684,11 @@ classdef IGA_Region < EQS_System
 
         function xCenter = getRegionCenter(obj, regionNumbers, snapNearest)
             arguments
-                obj 
-                regionNumbers 
+                obj;
+                regionNumbers;
                 snapNearest (1,1) logical = false;  % true center (can be outside region) or snap to nearest patch center
             end
-            patches = obj.getPatchNumbers(regionNumbers);
+            patches = obj.getRegionNumbers(regionNumbers);
             xMidPatches = zeros(3, numel(patches));
             for iPatch = 1:numel(patches)
                 xMidPatches(:, iPatch) = nrbeval(obj.Geometry(patches(iPatch)).nurbs, {0.5, 0.5});

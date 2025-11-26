@@ -47,7 +47,7 @@ classdef EXC_CurrentSine_OPT_2nd < EXC_CurrentSine_OPT & OPT_Element_2nd
             % Lxy = zeros(obj.ParentRegion.NumberOptimizationParameters, obj.ParentRegion.NumberDOF, obj.ParentRegion.NumberOptimizationResponses);
         end
 
-        function Lyy = function_Lyy(t, x, y, z)
+        function Lyy = function_Lyy(obj, t, x, y, z)
             Lyy = [];
         end
     end

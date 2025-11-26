@@ -1,4 +1,4 @@
-classdef MAT_Thermal < MAT & EQS_Element
+classdef MAT_Thermal < MAT
     properties
         IsLinearTH = true;
         HeatCapacity % Volumetric [W/(kg*K)]
@@ -10,24 +10,19 @@ classdef MAT_Thermal < MAT & EQS_Element
     methods
         function obj = MAT_Thermal(region, regionNumbers, args)
             arguments
-                region;
+                region {mustBeA(region, {'IGA_RegionThermal', 'FEM_RegionThermal'})};
                 regionNumbers;
+                args.CostPerKG = 0;
+                args.Density = 0;
+                args.PlotAlpha = 1;
+                args.PlotColor = [0.7,0.7,0.7];
+                % additional attributes
                 args.FEMMname = [];
                 args.Conductivity = [];
                 args.HeatCapacity = [];
-                args.PlotColor = [0.9,0.9,0.9];
             end
-            obj.Region = region;
-            obj.RegionNumbers = regionNumbers;
+            obj@MAT(region, regionNumbers, "CostPerKG", args.CostPerKG, "Density", args.Density, "PlotAlpha", args.PlotAlpha, "PlotColor", args.PlotColor);
             
-            obj.PlotColor = args.PlotColor;
-            % condensing MESH and SPACE coming from the geometry class
-            elementNumbers = region.getPatchNumbers(regionNumbers);
-            obj.Mesh = MESH_2D(region.MeshesEval(elementNumbers), "length", region.Length);
-            obj.Space = SPACE_2D(region.SpacesEval(elementNumbers), region.Spaces.gnum(elementNumbers), region.Spaces.ncomp);
-            obj.NumberDOF = 0;                  % material has no intrinsic dofs but writes to the external space object
-            region.setMaterial(obj, regionNumbers);    % assign material to region
-
             obj.setConductivity(args.Conductivity);
             obj.setHeatCapacity(args.HeatCapacity);
             if ~isempty(args.FEMMname)

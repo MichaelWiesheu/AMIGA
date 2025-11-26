@@ -8,7 +8,7 @@ classdef MNA_CircuitInterface < handle
         Phases;                 % Definition for phases, corresponding patches and direction
         NumberWindings;         % Number of turns
         A = [1; -1];            % Incidence vector for circuit coupling
-        Sigma;                  % Conductivity of conductor
+        Conductivity;           % Conductivity of conductor
         PlotColor;              % Color of winding plot
     end
 
@@ -24,13 +24,13 @@ classdef MNA_CircuitInterface < handle
             obj.ParentMaterial = material;
             obj.ParentRegion = material.Region;
             obj.NumberWindings = args.NumberWindings;
-            obj.Sigma = material.Sigma;
+            obj.Conductivity = material.getConductivity();
             for iPhase = 1:numel(phaseDefinition)
                 obj.Phases(iPhase).Regions = phaseDefinition(iPhase).Regions;
                 obj.Phases(iPhase).Direction = phaseDefinition(iPhase).Direction;
                 mesh = material.extractMeshSpace(obj.Phases(iPhase).Regions);
                 obj.Phases(iPhase).Area = sum(mesh.jacdet.*mesh.quad_weights, "all");
-                obj.Phases(iPhase).Conductance = obj.Sigma*obj.Phases(iPhase).Area/obj.ParentRegion.Length;
+                obj.Phases(iPhase).Conductance = obj.Conductivity*obj.Phases(iPhase).Area/obj.ParentRegion.Length;
             end
         end
 
@@ -53,7 +53,7 @@ classdef MNA_CircuitInterface < handle
                 phaseRegions = obj.Phases(iPhase).Regions;
                 [submesh, subspace, subindices] = obj.ParentMaterial.extractMeshSpace(phaseRegions);
                 p = obj.Phases(iPhase).Direction;
-                Q(subindices) = Q(subindices) + p*obj.Sigma*int_f_v(subspace, submesh);
+                Q(subindices) = Q(subindices) + p*obj.Conductivity*int_f_v(subspace, submesh);
             end
         end
 
@@ -62,7 +62,7 @@ classdef MNA_CircuitInterface < handle
             for iPhase = 1:numel(obj.Phases)
                 phaseRegions = obj.Phases(iPhase).Regions;
                 [submesh, subspace, subindices] = obj.ParentMaterial.extractMeshSpace(phaseRegions);
-                Msigma(subindices, subindices) = Msigma(subindices, subindices) + submesh.length*obj.Sigma*int_u_v(subspace, subspace, submesh);
+                Msigma(subindices, subindices) = Msigma(subindices, subindices) + submesh.length*obj.Conductivity*int_u_v(subspace, subspace, submesh);
             end
         end
         

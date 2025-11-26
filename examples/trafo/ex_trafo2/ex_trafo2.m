@@ -93,7 +93,7 @@ for t = TrafoSim.Solution.Time
     axis padded
     title("Time: " +t + " s")
     drawnow()
-    write2gif(gca, step, "FileName", "asdf.gif")
+    write2gif(gca, step, "FileName", "MFD.gif")
     step = step+1;
 end
 Rectifier.Elements(end).Element.plotSolution();

@@ -5,10 +5,11 @@ classdef MAT_IronAnalytic2 < MAT_Magnetic
     end
 
     methods (Access = public)
-        function obj = MAT_IronAnalytic2()
-            obj.Mur = 2000;
-            obj.IsLinearMAG = false;
-            obj.Sigma = 1.03e7;
+        function obj = MAT_IronAnalytic2(region, regionNumbers)
+            obj@MAT_Magnetic(region, regionNumbers);
+            obj.setLinear(false);
+            obj.setConductivity(1e7);
+            obj.setDensity(7800);
         end
 
         function mu = getMuNonlinear(obj, B)

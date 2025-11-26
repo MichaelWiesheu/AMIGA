@@ -303,7 +303,7 @@ classdef FEM_Region < EQS_System
             end
         end
 
-        function subRegions = getPatchNumbers(obj, regionNumbers)
+        function subRegions = getRegionNumbers(obj, regionNumbers)
             subRegions = [];
             for reg = regionNumbers
                 subRegions = [subRegions, obj.Regions(reg).SubRegions]; %#ok

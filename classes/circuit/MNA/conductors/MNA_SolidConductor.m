@@ -19,7 +19,7 @@ classdef MNA_SolidConductor < EQS_Element & MNA_CircuitInterface
             obj@MNA_CircuitInterface(material, phaseDefinition, "PlotColor", args.PlotColor);
             material.addCurrentPostprocessing(obj, horzcat(phaseDefinition.Regions));
 
-            if obj.Sigma == 0
+            if obj.Conductivity == 0
                 warning("The conductivity of the solid conductor material must be > 0!");
             end
             obj.NumberDOF = 1;
@@ -93,7 +93,7 @@ classdef MNA_SolidConductor < EQS_Element & MNA_CircuitInterface
             for iPhase = 1:numel(obj.Phases)
                 if ismember(reg, obj.Phases(iPhase).Regions)
                     direction = obj.Phases(iPhase).Direction;
-                    J = direction*obj.Sigma*(-AzPrime + deltaPhi);
+                    J = direction*obj.Conductivity*(-AzPrime + deltaPhi);
                     break;
                 end
             end
@@ -109,7 +109,7 @@ classdef MNA_SolidConductor < EQS_Element & MNA_CircuitInterface
             for iPhase = 1:numel(obj.Phases)
                 if ismember(reg, obj.Phases(iPhase).Regions)
                     direction = obj.Phases(iPhase).Direction;
-                    Pv = direction*obj.Sigma*(-AzPrime + deltaPhi).^2;
+                    Pv = direction*obj.Conductivity*(-AzPrime + deltaPhi).^2;
                     break;
                 end
             end

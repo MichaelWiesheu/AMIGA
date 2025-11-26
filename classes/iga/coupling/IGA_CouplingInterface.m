@@ -134,5 +134,16 @@ classdef IGA_CouplingInterface < handle
                 plot(obj.Region.PatchBoundaries(iBnd).PlotPoints{1}, obj.Region.PatchBoundaries(iBnd).PlotPoints{2}, "Color", col, "LineWidth", lw);
             end
         end
+
+        function ControlPoints = getCouplingControlPoints(obj)
+            AllControlPoints = obj.Region.getControlPoints();
+            dofs = [];
+            for bnd = obj.PatchBoundaries
+                localDOFS = obj.Region.SpacesGeo.boundary.gnum{bnd};
+                globalDOFS = obj.Region.SpacesGeo.boundary.dofs(localDOFS);
+                dofs = union(dofs, globalDOFS);
+            end
+            ControlPoints = AllControlPoints(dofs, :);
+        end
     end
 end

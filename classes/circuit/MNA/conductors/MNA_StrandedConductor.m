@@ -23,9 +23,9 @@ classdef MNA_StrandedConductor < EQS_Element & MNA_CircuitInterface
             obj@MNA_CircuitInterface(material, phaseDefinition, "NumberWindings", args.NumberWindings, "PlotColor", args.PlotColor);
             material.addCurrentPostprocessing(obj, horzcat(phaseDefinition.Regions));
             obj.calculateResistance(args.Resistance, args.WireDiameter, args.FillFactor, args.Conductivity);
-            if obj.Sigma ~= 0
+            if obj.Conductivity ~= 0
                 material.setConductivity(0);
-                obj.Sigma = 0;
+                obj.Conductivity = 0;
                 warning('MNA_StrandedConductor: The conductivity of the connected material is set to 0');
             end
             obj.NumberDOF = 1;

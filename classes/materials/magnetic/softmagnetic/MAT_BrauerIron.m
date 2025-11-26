@@ -1,19 +1,28 @@
 classdef MAT_BrauerIron < MAT_Magnetic
     properties
-        k1 = 0.3774
-        k2 = 2.970
-        k3 = 388.33
+        k1 = 0.3774;
+        k2 = 2.970;
+        k3 = 388.33;
         Bclip = 10;
         muClip;
-%         Hclip;
     end
 
     methods (Access = public)
-        function obj = MAT_BrauerIron()
-            obj.Mur = 1200;
-            obj.IsLinearMAG = false;
-            obj.Sigma = 1.03e7;
-            obj.Rho = 7.874;
+        function obj = MAT_BrauerIron(region, regionNumbers, args)
+            arguments
+                region 
+                regionNumbers 
+                args.k1 = 0.3774;
+                args.k2 = 2.970;
+                args.k3 = 388.33;
+            end
+            obj@MAT_Magnetic(region, regionNumbers);
+            obj.k1 = args.k1;
+            obj.k2 = args.k2;
+            obj.k3 = args.k3;
+            obj.setLinear(false);
+            obj.setConductivity(1e7);
+            obj.setDensity(7800);
             obj.correctBclip();
             
         end
@@ -25,9 +34,9 @@ classdef MAT_BrauerIron < MAT_Magnetic
             h = b.*obj.getNuNonlinear(b);
             mudiff = gradient(b, h);
             obj.Bclip = b(find(mudiff<obj.Mu0, 1));
-            obj.muClip = obj.getMuNonlinear(obj.Bclip);
-            obj.B = linspace(0,obj.Bclip, 50);
-            obj.H = obj.B.*obj.getNuNonlinear(obj.B);
+            obj.muClip = obj.getPermeability(obj.Bclip);
+            obj.Bvalues = linspace(0,obj.Bclip, 50);
+            obj.Hvalues = obj.Bvalues.*obj.getReluctivity(obj.Bvalues);
         end
 
         function nu = getNuNonlinear(obj, B)
@@ -42,15 +51,15 @@ classdef MAT_BrauerIron < MAT_Magnetic
         function d2nudB2 = getd2nudB2(obj, B)
             d2nudB2 = 2*obj.k1.*obj.k2.*exp(obj.k2.*B.^2) + 4*B.^2.*obj.k1.*obj.k2.^2.*exp(obj.k2.*B.^2);
 
-            B2correct = B(B>obj.B(end));
-            d2nudB2(B>obj.B(end)) = -2*(obj.B(end)-obj.Mu0*obj.H(end))/obj.Mu0./B2correct.^3;         
+            B2correct = B(B>obj.Bvalues(end));
+            d2nudB2(B>obj.Bvalues(end)) = -2*(obj.Bvalues(end)-obj.Mu0*obj.Hvalues(end))/obj.Mu0./B2correct.^3;         
         end
 
         function nuPrime = getNuPrimeNonlinear(obj, B)
             nuPrime = 2*B.*obj.k1.*obj.k2.*exp(obj.k2.*B.^2);
 
-            B2correct = B(B>obj.B(end));
-            nuPrime(B>obj.B(end)) = (obj.B(end)-obj.Mu0*obj.H(end))/obj.Mu0./B2correct.^2; 
+            B2correct = B(B>obj.Bvalues(end));
+            nuPrime(B>obj.Bvalues(end)) = (obj.Bvalues(end)-obj.Mu0*obj.Hvalues(end))/obj.Mu0./B2correct.^2; 
         end
     end
 end

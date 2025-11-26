@@ -1,4 +1,4 @@
-classdef MAT_Magnet_OPT_2nd < MAT_Magnet_OPT & OPT_Element_2nd
+classdef MAT_Magnet_OPT_2nd < MAT_Magnet_OPT & MAT_OPT_2nd
     properties (Access = public)
 
     end
@@ -16,23 +16,11 @@ classdef MAT_Magnet_OPT_2nd < MAT_Magnet_OPT & OPT_Element_2nd
             end
             obj@MAT_Magnet_OPT(region, regionNumbers, angle, "AngleFunction",...
                 args.AngleFunction, "AngleParameter", args.AngleParameter, "Remanence", args.Remanence, "RelativePermeability", args.RelativePermeability);
+            obj@MAT_OPT_2nd(region, regionNumbers);
         end
 
         function Lxx = function_Lxx(obj, t, x, y, z)
-            Lxx = zeros(obj.NumberOptimizationParameters, obj.NumberOptimizationParameters, obj.NumberOptimizationResponses);
-            
-            indArea = findStructName(obj.OptimizationResponses, "Area");
-            if ~isempty(indArea) && ~isempty(obj.Region.dCdP)
-                Lxx(:,:, indArea) = int_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum,:,:), obj.Region.d2CdP2(obj.SpaceGeo.gnum,:,:,:));
-            end
-            indVolume = findStructName(obj.OptimizationResponses, "Volume");
-            if ~isempty(indVolume) && ~isempty(obj.Region.dCdP)
-                Lxx(:,:, indVolume) = obj.Mesh.length*int_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum,:,:), obj.Region.d2CdP2(obj.SpaceGeo.gnum,:,:,:));
-            end
-            indCost = findStructName(obj.OptimizationResponses, "Cost");
-            if ~isempty(indCost) && ~isempty(obj.Region.dCdP)
-                Lxx(:,:, indCost) = obj.Mesh.length*obj.getRho()*obj.getCostperKG()*int_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum,:,:), obj.Region.d2CdP2(obj.SpaceGeo.gnum,:,:,:));
-            end
+            Lxx = function_Lxx@MAT_OPT_2nd(obj, t, x, y, z);
 
             indTorque = findStructName(obj.OptimizationResponses, "Torque");
 

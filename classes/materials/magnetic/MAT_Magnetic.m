@@ -1,52 +1,48 @@
-classdef MAT_Magnetic < MAT & EQS_Element
+classdef MAT_Magnetic < MAT
     properties
         IsLinearMAG = true;
         Mu0 = 4*pi*1e-7;
-        Sigma = 0;
-        MuRel = 1;
-        Bvalues, Hvalues;
-        HBspline;
-        HBsplineDer;
-        HBsplineDer2;
-        HBsplineInt;
-        IsLaminatedZ;
-        LaminationThickness;
-        FillFactor;
+        Conductivity;
+        RelativePermeability;
+        IsLaminatedZ;               % true if is laminated in z direction
+        LaminationThickness;        % thickness of one lamination in z
+        FillFactor;                 % filling factor due to lamination
+        FastRHSassembly = true;     % determine if Knonlin is explicicely built (false) or as Knonlin*a at the RHS (true)
+        Bvalues, Hvalues;           % values for nonlinear setting
+        HBspline, HBsplineDer, HBsplineDer2, HBsplineInt;
         CurrentPostprocessing;
-        FastRHSassembly = true;  % determine if Knonlin is explicicely built or as Knonlin*a at the RHS
     end
 
     methods (Access = public)
         function obj = MAT_Magnetic(region, regionNumbers, args)
             arguments
-                region;
+                region {mustBeA(region, {'IGA_RegionMagnetic', 'FEM_RegionMagnetic'})};
                 regionNumbers;
+                args.CostPerKG = 0;
+                args.Density = 0;
+                args.PlotAlpha = 1;
+                args.PlotColor = [0.7,0.7,0.7];
+                % additional attributes
                 args.FEMMname = [];
                 args.RelativePermeability = 1;
                 args.Conductivity = 0;
-                args.Linear (1,1) logical = true;
+                args.IsLinear (1,1) logical = true;
                 args.LaminationThickness = 0;
                 args.FillFactor = 1;
-                args.PlotColor = [0.7,0.7,0.7];
             end
-            obj.Region = region;
-            obj.RegionNumbers = regionNumbers;
-            obj.IsLaminatedZ = args.LaminationThickness > 0;
-            obj.FillFactor = args.FillFactor;
-            obj.PlotColor = args.PlotColor;
-            obj.setLinear(args.Linear);
+            obj@MAT(region, regionNumbers, "CostPerKG", args.CostPerKG , "Density", args.Density, "PlotAlpha", args.PlotAlpha, "PlotColor", args.PlotColor);
+            obj.setLinear(args.IsLinear);
             obj.setRelativePermeability(args.RelativePermeability);
             obj.setConductivity(args.Conductivity);
             obj.LaminationThickness = args.LaminationThickness;
-            % condensing MESH and SPACE coming from the geometry class
-            elementNumbers = region.getPatchNumbers(regionNumbers);
-            obj.Mesh = MESH_2D(region.MeshesEval(elementNumbers), "length", region.Length);
-            obj.Space = SPACE_2D(region.SpacesEval(elementNumbers), region.Spaces.gnum(elementNumbers), region.Spaces.ncomp);
-            obj.NumberDOF = 0;                  % material has no intrinsic dofs but writes to the external space object
-            region.setMaterial(obj, regionNumbers);    % assign material to region
+            obj.IsLaminatedZ = args.LaminationThickness > 0;
+            obj.FillFactor = args.FillFactor;
 
             if ~isempty(args.FEMMname)
                 obj.loadFEMMmaterial(args.FEMMname);
+            end
+            if ~isempty(obj.Hvalues) && args.FillFactor ~= 1
+                obj.setLamination(args.LaminationThickness, args.FillFactor);
             end
             obj.resetCurrentPostprocessing();
         end
@@ -143,6 +139,25 @@ classdef MAT_Magnetic < MAT & EQS_Element
             end
         end
 
+        function setLamination(obj, laminationThickness, fillFactor)
+            if fillFactor == 1 && laminationThickness > 0
+                warning("MAT_Magnetic: You set a lamination thickness but the fill factor is 1.");
+            end
+            obj.LaminationThickness = laminationThickness;
+            obj.FillFactor = fillFactor;
+            obj.IsLaminatedZ = obj.LaminationThickness > 0;
+            
+            % Reverse fitting for nonlinear Iron
+            BHspline = pchip(obj.Hvalues, obj.Bvalues);
+            % Adjusted B-values considering air-like lamination
+            BvaluesAdjusted = fillFactor*ppval(BHspline, obj.Hvalues) + (1-fillFactor)*obj.Mu0*obj.Hvalues;
+
+            obj.HBspline = pchip(BvaluesAdjusted, obj.Hvalues);
+            obj.HBsplineDer = fnder(obj.HBspline);
+            obj.HBsplineDer2 = fnder(obj.HBsplineDer);
+            obj.HBsplineInt = fnint(obj.HBspline);
+        end
+
         function setLinear(obj, trueFalse)
             arguments
                 obj
@@ -157,12 +172,13 @@ classdef MAT_Magnetic < MAT & EQS_Element
                 B = 0;
             end
             if obj.IsLinearMAG
-                mu = obj.MuRel*obj.Mu0*ones(size(B));
+                mu = obj.RelativePermeability*obj.Mu0*ones(size(B));
             else
                 B(B<=1e-8) = 1e-8; % avoid zero division
                 mu = B./ppval(obj.HBspline, B);
                 % correct B values higher than measurement (assume behavior like vacuum)
-                mu(B>obj.Bvalues(end)) = B(B>obj.Bvalues(end))./((B(B>obj.Bvalues(end))-obj.Bvalues(end))./obj.Mu0 + obj.Hvalues(end));
+                Hmax = ppval(obj.HBspline, obj.Bvalues(end));
+                mu(B>obj.Bvalues(end)) = B(B>obj.Bvalues(end))./((B(B>obj.Bvalues(end))-obj.Bvalues(end))./obj.Mu0 + Hmax);
             end
         end
 
@@ -172,14 +188,14 @@ classdef MAT_Magnetic < MAT & EQS_Element
                 B = 0;
             end
             if obj.IsLinearMAG
-                nu = 1/(obj.MuRel*obj.Mu0)*ones(size(B));
+                nu = 1/(obj.RelativePermeability*obj.Mu0)*ones(size(B));
             else
                 nu = 1./obj.getPermeability(B);
             end
         end
 
         function sig = getConductivity(obj)
-            sig = obj.Sigma;
+            sig = obj.Conductivity;
         end
 
         % default function for isotropic material
@@ -224,7 +240,7 @@ classdef MAT_Magnetic < MAT & EQS_Element
             if obj.IsLaminatedZ || obj.getConductivity() == 0
                 Jz = zeros(size(x));
             else
-                Jz = obj.Sigma.*AzPrime;
+                Jz = obj.Conductivity.*AzPrime;
             end
             % in case of current density / stranded / solid conductor: overwrite
             for iEl = 1:numel(obj.CurrentPostprocessing)
@@ -237,11 +253,11 @@ classdef MAT_Magnetic < MAT & EQS_Element
 
         function Jz = getLossDensity(obj, t, AzPrime, reg, x, y)
             if obj.IsLaminatedZ || obj.getConductivity() == 0
-                warning("TBD calculate correctly!")
+                warning("TBD calculate correctly for lamination!")
                 Jz = zeros(size(x));
             else
                 % default: massive solid
-                Jz = obj.Sigma.*AzPrime.^2;
+                Jz = obj.Conductivity.*AzPrime.^2;
             end
             % in case of current density / stranded / solid conductor: overwrite
             for iEl = 1:numel(obj.CurrentPostprocessing)
@@ -276,17 +292,17 @@ classdef MAT_Magnetic < MAT & EQS_Element
         end
 
         function setRelativePermeability(obj, mur)
-            obj.MuRel = mur;
+            obj.RelativePermeability = mur;
         end
 
         function setConductivity(obj, sigma)
-            obj.Sigma = sigma;
+            obj.Conductivity = sigma;
         end
 
         function fitHBspline(obj, extendBH)
             arguments
                 obj 
-                extendBH (1,1) logical = true
+                extendBH (1,1) logical = true;
             end
             % extend B and H manually by three linear points for smooth extrapolation of vacuum permeability
             if extendBH

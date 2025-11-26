@@ -168,7 +168,8 @@ classdef FEM_RegionMagnetic < FEM_Region
                         PlotValue = mat.getCurrentDensity(t, AzPrime, region, xEval, yEval);
                     case "LossDensity"
                         AzPrime = postprocess_magnetic(obj.Geometry(region).PlotSpaceScalar, aRegionPrime, "Az");
-                        PlotValue = mat.getLossDensity(t, AzPrime, region, xEval, yEval);
+                        Bdot = postprocess_magnetic(obj.Geometry(region).PlotSpaceScalar, aRegionPrime, "Bmag");
+                        PlotValue = mat.getLossDensity(t, AzPrime, Bdot, region, xEval, yEval);
                     case "Demagnetization"
                         Bx = postprocess_magnetic(obj.Geometry(region).PlotSpaceScalar, aRegion, "Bx");
                         By = postprocess_magnetic(obj.Geometry(region).PlotSpaceScalar, aRegion, "By");

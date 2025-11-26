@@ -107,7 +107,8 @@ classdef IGA_RegionMagnetic < IGA_Region
                         PlotValue = mat.getCurrentDensity(t, AzPrime, reg, xEval, yEval);
                     case "LossDensity"
                         AzPrime = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatchPrime, "Az");
-                        PlotValue = mat.getLossDensity(t, AzPrime, reg, xEval, yEval);
+                        Bdot = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatchPrime, "Bmag");
+                        PlotValue = mat.getLossDensity(t, AzPrime, Bdot, reg, xEval, yEval);
                     case "Demagnetization"
                         Bx = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatch, "Bx");
                         By = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatch, "By");

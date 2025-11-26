@@ -240,7 +240,7 @@ classdef MAT_Magnetic < MAT
             if obj.IsLaminatedZ || obj.getConductivity() == 0
                 Jz = zeros(size(x));
             else
-                Jz = obj.Conductivity.*AzPrime;
+                Jz = -obj.Conductivity.*AzPrime;
             end
             % in case of current density / stranded / solid conductor: overwrite
             for iEl = 1:numel(obj.CurrentPostprocessing)
@@ -251,12 +251,15 @@ classdef MAT_Magnetic < MAT
             end
         end
 
-        function Jz = getLossDensity(obj, t, AzPrime, reg, x, y)
-            if obj.IsLaminatedZ || obj.getConductivity() == 0
-                warning("TBD calculate correctly for lamination!")
+        function Jz = getLossDensity(obj, t, AzPrime, Bdot, reg, x, y)
+            if obj.getConductivity() == 0
                 Jz = zeros(size(x));
+            elseif obj.IsLaminatedZ
+                % laminated case
+                d = obj.LaminationThickness;
+                Jz = 1/12*obj.getConductivity()*d^2.*Bdot.^2;
             else
-                % default: massive solid
+                % massive solid
                 Jz = obj.Conductivity.*AzPrime.^2;
             end
             % in case of current density / stranded / solid conductor: overwrite

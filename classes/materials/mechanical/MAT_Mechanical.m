@@ -16,7 +16,7 @@ classdef MAT_Mechanical < MAT
                 args.CostPerKG = 0;
                 args.Density = 0;
                 args.PlotAlpha = 1;
-                args.PlotColor = [0.7,0.7,0.7];
+                args.PlotColor = [0.7, 0.7, 0.7];
                 args.PoissonRatio = 0.3;
                 args.ElasticityModulus = 200e6;
                 args.Type {mustBeMember(args.Type, ["PlaneStress", "PlaneStrain"])} = "PlaneStress"; 
@@ -69,7 +69,7 @@ classdef MAT_Mechanical < MAT
         function stress = getStress(obj, strain)
             arguments
                 obj 
-                strain (3,:) double;
+                strain (3, :) double;
             end
             C = obj.getC();
             stress = tensorprod(C, strain, 2, 1);

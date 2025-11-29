@@ -8,7 +8,6 @@ classdef SPACE_2D
         gnum
         nsh_max;
         ncomp;
-        rdim = 2;
         bsx_func;
         bsx_func_der;
         shape_functions

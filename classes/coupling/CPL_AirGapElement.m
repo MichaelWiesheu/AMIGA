@@ -254,28 +254,6 @@ classdef CPL_AirGapElement < EQS_Element
             end
         end
 
-        function T = calcTorqueBrBtRt(obj)
-            T = 0;
-            a = obj.Region1.Solution.Values;
-            for iBnd = 1:numel(obj.CouplingInterface1.PatchBoundaries)
-                patchDOFs = obj.Region1.Spaces.gnum{obj.Region1.PatchBoundaries(obj.CouplingInterface1.PatchBoundaries(iBnd)).patches};
-                A_z = a(patchDOFs);
-                T = T + obj.MaterialParameter * obj.Region1.Length * ...
-                op_Br_Bt_dGamma(obj.CouplingInterface1.SpacesEval{iBnd}, obj.CouplingInterface1.MeshesEval{iBnd}, A_z);
-            end
-        end
-
-        function T = calcTorqueBrBtSt(obj)
-            T = 0;
-            a = obj.Region2.Solution.Values;
-            for iBnd = 1:numel(obj.CouplingInterface2.PatchBoundaries)
-                patchDOFs = obj.Region2.Spaces.gnum{obj.Region2.PatchBoundaries(obj.CouplingInterface2.PatchBoundaries(iBnd)).patches};
-                A_z = a(patchDOFs);
-                T = T + obj.MaterialParameter * obj.Region2.Length * ...
-                op_Br_Bt_dGamma(obj.CouplingInterface2.SpacesEval{iBnd}, obj.CouplingInterface2.MeshesEval{iBnd}, A_z);
-            end
-        end
-
         function Torques = calcTorqueCoupling(obj, ys)
 
             TorqueMatrix = sparse(obj.NumberDOF, obj.NumberDOF);

@@ -4,15 +4,15 @@
 %
 %   spu:   structure representing the function space (see sp_scalar/sp_evaluate_col)
 %   msh:   structure containing the domain partition and the quadrature rule (see msh_cartesian/msh_evaluate_col)
-%   coeff: source function evaluated at the quadrature points
+%   a:    vector or matrix holding the solution for Az (ndof x nTimes)
 
-function T = int_Br_Bt_dGamma (spu, msh, Az)
+function T = int_Br_Bt_dGamma (spu, msh, a)
 
-    Azel = zeros(size(spu.connectivity));
+    a_el = zeros(size(spu.connectivity, 1), size(spu.connectivity, 2), size(a, 2));
     for iel = 1:msh.nel
-        Azel(:, iel) = Az(spu.connectivity(:, iel));
+        a_el(:, iel, :) = a(spu.connectivity(:, iel), :);
     end
-    Azel = permute(Azel, [3,4,1,2]);
+    a_el = permute(a_el, [4,5,1,2,3]);
 
     gradu = spu.shape_function_gradients;
 
@@ -23,12 +23,12 @@ function T = int_Br_Bt_dGamma (spu, msh, Az)
     r = permute(sum(msh.geo_map.^2, 1).^0.5, [1,2,4,3]);
 
     % [-By; Bx];
-    gradN_Az = sum(gradu.*Azel, 3);
-    Bx = gradN_Az(2,:,:,:);
-    By = -gradN_Az(1,:,:,:);
+    gradN_Az = sum(gradu.*a_el, 3);
+    Bx = gradN_Az(2,:,:,:,:);
+    By = -gradN_Az(1,:,:,:,:);
 
-    Br = Bx.*normals(1,:,:,:) + By.*normals(2,:,:,:);
-    Bt = -Bx.*normals(2,:,:,:) + By.*normals(1,:,:,:);
+    Br = Bx.*normals(1,:,:,:,:) + By.*normals(2,:,:,:,:);
+    Bt = -Bx.*normals(2,:,:,:,:) + By.*normals(1,:,:,:,:);
 
-    T = sum(weights.*jacdet.*r.*Br.*Bt, "all");
+    T = reshape(sum(weights.*jacdet.*r.*Br.*Bt, [1,2,3,4]), 1, []);
 end

@@ -14,6 +14,7 @@ classdef MESH_2D
         jacdet;
         length;
         map, map_jac, map_det;
+        normal;
     end
 
      methods
@@ -38,8 +39,12 @@ classdef MESH_2D
             obj.length = args.length;
             obj.nel = sum(cat(1, nel_cell{:}));
             obj.nqn = meshEval{1}.nqn; % assume that all elements have same nqn
-            obj.rdim = 2; % assume 2D
-            obj.ndim = 2; % assume 2D
+            obj.rdim = meshEval{1}.rdim;
+            obj.ndim = meshEval{1}.ndim;
+            if isfield(meshEval{1}, 'normal')
+                normal_cell = cellfun(@(s) s.normal, meshEval, 'UniformOutput', false);
+                obj.normal = cat(3, normal_cell{:});
+            end
         end
      end
 end

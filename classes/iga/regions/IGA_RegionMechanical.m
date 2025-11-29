@@ -110,15 +110,15 @@ classdef IGA_RegionMechanical < IGA_Region
                         sigxx = stress(1,:);
                         sigyy = stress(2,:);
                         sigxy = stress(3,:);
-                        PlotValue = sqrt(sigxx.*sigxx+sigyy.*sigyy-sigxx.*sigyy+3*sigxy.*sigxy) / 1e6;
+                        PlotValue = sqrt(sigxx.*sigxx+sigyy.*sigyy-sigxx.*sigyy+3*sigxy.*sigxy);
                     case "StressX" 
                         strain = postprocess_mechanical(obj.Geometry(patchNr).PlotSpaceScalar, upatch, "Strain");
                         stress = mat.getStress(strain);
-                        PlotValue = stress(1,:) / 1e6;
+                        PlotValue = stress(1,:);
                     case "StressY"
                         strain = postprocess_mechanical(obj.Geometry(patchNr).PlotSpaceScalar, upatch, "Strain");
                         stress = mat.getStress(strain);
-                        PlotValue = stress(2,:) / 1e6;
+                        PlotValue = stress(2,:);
                 end
                 obj.PlotTool.setScalar(args.FigureName, args.ValueName, args.StoreName, patchNr, "XData", x, ...
                     "YData", y, "ZData", PlotValue, "CData", PlotValue, "flat", args.FlattenPlot, "absolute", args.AbsoluteValues, "scaling", args.Scaling);
@@ -127,29 +127,30 @@ classdef IGA_RegionMechanical < IGA_Region
             obj.PlotTool.updateScalar(args.FigureName, args.ValueName, args.StoreName, "Shading", args.Shading, "EdgeColor", args.EdgeColor);
         end
 
-        function plotDisplacement(obj, t, args)
+        function plotVonMisesStress(obj, t, args)
             arguments
                 obj
                 t = 0
-                args.cLimits = [-Inf, Inf];
                 args.Limits {mustBeMember(args.Limits, ["auto", "manual", "method", "mode", "padded", "tickaligned", "tight"])} = "tight";
+                args.DisplacementScaling = 0;
+                args.cLimits = [-Inf, Inf];
             end
-            % obj.plotScalar("Displacement", t, "FlattenPlot", true);
-            % hold on
-            % obj.plotBoundary(t, "FigureName", "Displacement", "ValueName", "Displacement", "ColorInterfaces", [1,1,1]*0.3);
+            obj.plotScalar("StressVonMises", t, "FlattenPlot", true, "DisplacementScaling", args.DisplacementScaling);
+            hold on
+            obj.plotBoundary(t, "FigureName", "StressVonMises", "ValueName", "StressVonMises", "ColorInterfaces", [1,1,1]*0.3, "DisplacementScaling", args.DisplacementScaling);
             % 
-            % c = colorbar();
-            % c.TickLabelInterpreter = 'latex';
-            % c.Label.Interpreter = 'latex';
-            % c.Label.String = 'TBD ($^\circ C$)';
-            % c.FontSize = 18;
-            % c.Label.FontSize = 20;
-            % % set(c, "Visible", "off");
-            % clim(args.cLimits);
-            % set(gca,'DataAspectRatio', [1 1 1e3])
-            % xlim(args.Limits);
-            % ylim(args.Limits);
-            % drawnow();
+            c = colorbar();
+            c.TickLabelInterpreter = 'latex';
+            c.Label.Interpreter = 'latex';
+            c.Label.String = 'Stress (Pa)';
+            c.FontSize = 18;
+            c.Ruler.Exponent = 6;
+            c.Label.FontSize = 20;
+            clim(args.cLimits);
+            set(gca,'DataAspectRatio', [1 1 1e3])
+            xlim(args.Limits);
+            ylim(args.Limits);
+            drawnow();
         end
 
         % overwrite standard function for 2-dimensional spaces
@@ -236,7 +237,6 @@ classdef IGA_RegionMechanical < IGA_Region
             daspect([1,1,1]);
             % axis equal
         end
-
 
         % Overwrite standard function for deformation
         function plotRegions(obj, t, args)

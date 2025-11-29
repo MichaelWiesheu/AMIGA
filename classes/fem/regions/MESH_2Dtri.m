@@ -2,6 +2,7 @@ classdef MESH_2Dtri
 
     properties
         rdim;
+        ndim;
         nqn;
         nel;
         geo_map;
@@ -53,6 +54,7 @@ classdef MESH_2Dtri
             obj.length = args.length;
 
             obj.rdim = 2;
+            obj.ndim = 2;
             obj.nqn = nqn;
             obj.nel = size(elements, 1);
 

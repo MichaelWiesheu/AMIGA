@@ -21,7 +21,7 @@ classdef EXC_CurrentSine_OPT < EXC_CurrentSine & OPT_Element
            obj.dCurrent_dPhase0 = @(t) obj.IApp*cos(obj.Omega*t + obj.UVWshift + obj.Phase0);
         end
 
-        function r = responses(obj, x)
+        function r = responses(obj, t, x, y)
             r = zeros(obj.ParentRegion.NumberOptimizationResponses, 1);
         end
 
@@ -31,22 +31,6 @@ classdef EXC_CurrentSine_OPT < EXC_CurrentSine & OPT_Element
 
         function drdx = partial_r_partial_x(obj, t, x, y)
             drdx = sparse(obj.ParentRegion.NumberOptimizationResponses, obj.ParentRegion.NumberOptimizationParameters);
-        end
-
-        function Lx = function_Lx(obj, t, x, y, z)
-            Lx = zeros(obj.ParentRegion.NumberOptimizationResponses, obj.ParentRegion.NumberOptimizationParameters);
-            
-            indCurrent = findStructName(obj.ParentRegion.OptimizationParameters, "IApp");
-            indTorque = findStructName(obj.ParentRegion.OptimizationResponses, "Torque");
-            if ~isempty(indCurrent) && ~isempty(indTorque)
-                zT = z(:,indTorque);
-                Lx(indTorque, indCurrent) = Lx(indTorque, indCurrent) + obj.dCurrent_dIApp(t)*zT'*obj.CircuitInterface.getX();
-            end
-            indPhase0 = findStructName(obj.ParentRegion.OptimizationParameters, "Phase0");
-            if ~isempty(indPhase0) && ~isempty(indTorque)
-                zT = z(:,indTorque);
-                Lx(indTorque, indPhase0) = Lx(indTorque, indPhase0) + obj.dCurrent_dPhase0(t)*zT'*obj.CircuitInterface.getX();
-            end
         end
 
         function dedx = partial_e_partial_x(obj, t, x, y)

@@ -168,3 +168,11 @@ AMIGA-Optimization2.2:
   tags:
     - linux
 
+AMIGA-Optimization-Mechanical:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests"
+    - matlab -nodesktop -wait -r test_optimization_mechanical
+  tags:
+    - linux

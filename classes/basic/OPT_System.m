@@ -228,13 +228,13 @@ classdef  OPT_System < EQS_System & OPT_Element
             end
             mytimer("FirstOrder", "start");
             mytimer("FirstOrder-Build", "start");
-            % try
+            try
                 obj.optimizationUpdate(x);
-            % catch
-                % r = NaN;
-                % gradr = Nan;
-                % return
-            % end
+            catch
+                r = NaN;
+                gradr = Nan;
+                return
+            end
             mytimer("FirstOrder-Build", "stop");
             if isempty(obj.lasty)
                 y0 = zeros(obj.NumberDOF, 1);

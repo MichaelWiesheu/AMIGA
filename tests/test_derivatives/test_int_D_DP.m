@@ -5,7 +5,6 @@ catch
     exit(1)
 end
 
-
 try
     run('test_int_D_DP/test_int_D_DP_gradu_nu_gradv_v.m')
 catch
@@ -52,6 +51,13 @@ try
     run('test_int_D_DP/test_int_D_DP_gradv_v_Br_bot.m')
 catch
     disp(['An error has been found in ', 'test_int_D_DP_gradv_v_Br_bot.m'])
+    exit(1)
+end
+
+try
+    run('test_int_D_DP/test_int_D_DP_omega2_r.m')
+catch
+    disp(['An error has been found in ', 'test_int_D_DP_omega2_r.m'])
     exit(1)
 end
 

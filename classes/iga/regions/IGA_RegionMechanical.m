@@ -135,16 +135,16 @@ classdef IGA_RegionMechanical < IGA_Region
                 args.DisplacementScaling = 0;
                 args.cLimits = [-Inf, Inf];
             end
-            obj.plotScalar("StressVonMises", t, "FlattenPlot", true, "DisplacementScaling", args.DisplacementScaling);
+            obj.plotScalar("StressVonMises", t, "FlattenPlot", true, "DisplacementScaling", args.DisplacementScaling, "Scaling", 1e-6);
             hold on
             obj.plotBoundary(t, "FigureName", "StressVonMises", "ValueName", "StressVonMises", "ColorInterfaces", [1,1,1]*0.3, "DisplacementScaling", args.DisplacementScaling);
             % 
             c = colorbar();
             c.TickLabelInterpreter = 'latex';
             c.Label.Interpreter = 'latex';
-            c.Label.String = 'Stress (Pa)';
+            c.Label.String = 'Stress (MPa)';
             c.FontSize = 18;
-            c.Ruler.Exponent = 6;
+            % c.Ruler.Exponent = 6;
             c.Label.FontSize = 20;
             clim(args.cLimits);
             set(gca,'DataAspectRatio', [1 1 1e3])

@@ -20,11 +20,13 @@ classdef EXC < handle
                 regionNumbers = material.RegionNumbers;
             end
             assert(all(ismember(regionNumbers, material.RegionNumbers)), "You are setting the excitation for a region, which is not defined the given material!");
-            obj.ParentMaterial = material;
-            obj.ParentRegion = material.Region;
-            obj.RegionNumbers = regionNumbers;
-            [obj.Mesh, obj.Space, obj.LocalIndices] = material.extractMeshSpace(regionNumbers);
-            material.addExcitation(obj);
+            if isempty(obj.ParentMaterial) 
+                obj.ParentMaterial = material;
+                obj.ParentRegion = material.Region;
+                obj.RegionNumbers = regionNumbers;
+                [obj.Mesh, obj.Space, obj.LocalIndices] = material.extractMeshSpace(regionNumbers);
+                material.addExcitation(obj);
+            end
         end
         
         % possible inputs:

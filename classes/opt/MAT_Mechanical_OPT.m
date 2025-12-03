@@ -21,15 +21,6 @@ classdef MAT_Mechanical_OPT < MAT_Mechanical & MAT_OPT
             obj@MAT_OPT(region, regionNumbers); % unneeded call to not throw errors, will be ignored.
         end
 
-        % function r = responses(obj, t, x, y)
-        %     r = responses@MAT_OPT(obj, t, x, y);
-        % 
-        %     indStressNorm = findStructName(obj.OptimizationResponses, "StressNorm");
-        %     if ~isempty(indStressNorm)
-        %         r(indStressNorm) = int_stress_norm(obj.Space, obj.Mesh, C, y, sigma_max, penalization);
-        %     end
-        % end
-
         function drdy = partial_r_partial_y(obj, t, x, y)
             drdy = sparse(obj.NumberOptimizationResponses, obj.Space.ndof);
         end
@@ -39,7 +30,7 @@ classdef MAT_Mechanical_OPT < MAT_Mechanical & MAT_OPT
 
             if ~isempty(obj.Region.dCdP)
                 dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum, :, :);
-                if obj.IsLinearMAG == true
+                if obj.IsLinearMECH == true
                     C = obj.getC();
                     dedx = dedx - obj.Mesh.length*int_D_DP_ev_C_eu_u(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, C, y, dCdP);
                 else
@@ -54,9 +45,18 @@ classdef MAT_Mechanical_OPT < MAT_Mechanical & MAT_OPT
             int_sig_p = int_stress_p(obj.Space, obj.Mesh, C, y, sigma_max, penalization);
         end
 
-        function int_d_du_sig_p = getStressPenalizedDer(obj ,y, sigma_max, penalization)
+        function int_d_du_sig_p = getStressPenalizedDer(obj, y, sigma_max, penalization)
             C = obj.getC(); 
             int_d_du_sig_p = int_d_du_stress_p(obj.Space, obj.Mesh, C, y, sigma_max, penalization);
+        end
+
+        function int_d_dx_sig_p = getStressPenalizedDerP(obj, y, sigma_max, penalization)
+            int_d_dx_sig_p = zeros(obj.Space.ndof, obj.NumberOptimizationParameters);
+            C = obj.getC(); 
+            if ~isempty(obj.Region.dCdP)
+                dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum, :, :);
+                int_d_dx_sig_p = int_D_DP_stress_p(obj.Space, obj.SpaceGeo, obj.Mesh, C, y, sigma_max, penalization, dCdP);
+            end
         end
     end
 end

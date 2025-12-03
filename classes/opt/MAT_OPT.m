@@ -13,6 +13,8 @@ classdef MAT_OPT < MAT & OPT_Element
                 args.PlotColor = [0.7,0.7,0.7];
             end
             obj@MAT(region, regionNumbers, "Density", args.Density, "PlotAlpha", args.PlotAlpha, "PlotColor", args.PlotColor);
+            elementNumbers = obj.Region.getRegionNumbers(obj.RegionNumbers);
+            obj.SpaceGeo = SPACE_2D(obj.Region.SpacesGeoEval(elementNumbers), obj.Region.SpacesGeo.gnum(elementNumbers), obj.Region.SpacesGeo.ncomp);
         end
 
         function optimizationUpdate(obj, x)
@@ -20,7 +22,7 @@ classdef MAT_OPT < MAT & OPT_Element
             elementNumbers = obj.Region.getRegionNumbers(obj.RegionNumbers);
             obj.Mesh = MESH_2D(obj.Region.MeshesEval(elementNumbers), "length", obj.Region.Length);
             obj.Space = SPACE_2D(obj.Region.SpacesEval(elementNumbers), obj.Region.Spaces.gnum(elementNumbers), obj.Region.Spaces.ncomp);
-            obj.SpaceGeo = SPACE_2D(obj.Region.SpacesGeoEval(elementNumbers), obj.Region.SpacesGeo.gnum(elementNumbers), obj.Region.Spaces.ncomp);
+            obj.SpaceGeo = SPACE_2D(obj.Region.SpacesGeoEval(elementNumbers), obj.Region.SpacesGeo.gnum(elementNumbers), obj.Region.SpacesGeo.ncomp);
         
             for iExc = 1:numel(obj.Excitations)
                 if isa(obj.Excitations(iExc).Excitation, "OPT_Element")
@@ -50,10 +52,22 @@ classdef MAT_OPT < MAT & OPT_Element
             if ~isempty(indCost)
                 r(indCost) = obj.getCost();
             end
+
+            for iEXC = 1:numel(obj.Excitations)
+                if isa(obj.Excitations(iEXC).Excitation, "OPT_Element")
+                    r = r + obj.Excitations(iEXC).Excitation.responses(t, x, y);
+                end
+            end
         end
 
         function drdy = partial_r_partial_y(obj, t, x, y)
             drdy = sparse(obj.NumberOptimizationResponses, obj.Space.ndof);
+
+            for iEXC = 1:numel(obj.Excitations)
+                if isa(obj.Excitations(iEXC).Excitation, "OPT_Element")
+                    drdy = drdy + obj.Excitations(iEXC).Excitation.partial_r_partial_y(t, x, y);
+                end
+            end
         end
 
         function drdx = partial_r_partial_x(obj, t, x, y)
@@ -79,6 +93,12 @@ classdef MAT_OPT < MAT & OPT_Element
                 dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum,:,:);
                 drdx(indCost, :) = obj.getCostperKG()*obj.getDensity()*obj.Mesh.length*int_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
             end
+
+            for iEXC = 1:numel(obj.Excitations)
+                if isa(obj.Excitations(iEXC).Excitation, "OPT_Element")
+                    drdx = drdx + obj.Excitations(iEXC).Excitation.partial_r_partial_x(t, x, y);
+                end
+            end
         end
 
         function dedx = partial_e_partial_x(obj, t, x, y)
@@ -88,6 +108,16 @@ classdef MAT_OPT < MAT & OPT_Element
                 if isa(obj.Excitations(iEXC).Excitation, "OPT_Element")
                     dedx = dedx + obj.Excitations(iEXC).Excitation.partial_e_partial_x(t, x, y);
                 end
+            end
+        end
+
+        % function for extracting a subspace of space_geo
+        function [subspace, indices] = extractSpaceGeo(obj, regionNumbers)
+            assert(all(ismember(regionNumbers, obj.RegionNumbers)), "Can only extract subspaces of regions that belong to the material!");
+            subRegions = obj.Region.getRegionNumbers(regionNumbers);
+            subspace = SPACE_2D(obj.Region.SpacesGeoEval(subRegions), obj.Region.SpacesGeo.gnum(subRegions), obj.Region.SpacesGeo.ncomp);
+            if nargout > 1
+                [~, ~, indices] = intersect(subspace.gnum, obj.SpaceGeo.gnum);
             end
         end
     end

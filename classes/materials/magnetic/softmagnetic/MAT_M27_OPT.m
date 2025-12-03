@@ -1,7 +1,7 @@
-classdef MAT_M27 < MAT_Magnetic_OPT
+classdef MAT_M27_OPT < MAT_Magnetic_OPT
     % M27 = 330-50A
     methods
-        function obj = MAT_M27(region, number, args)
+        function obj = MAT_M27_OPT(region, number, args)
             arguments
                 region 
                 number 

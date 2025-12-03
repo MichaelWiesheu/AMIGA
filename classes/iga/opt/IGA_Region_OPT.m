@@ -31,6 +31,9 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
             if ~isempty(obj.lastx) && all(x == obj.lastx)
                 return
             end
+            % reset precalculated linear matrices for new designs
+            obj.Klin = [];
+            obj.Flin = [];
 
             if ~isempty(obj.GeometryFunction)
                 params = obj.StandardParameters;

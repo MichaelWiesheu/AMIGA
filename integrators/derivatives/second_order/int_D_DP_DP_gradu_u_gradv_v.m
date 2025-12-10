@@ -2,21 +2,21 @@ function dKdPdP = int_D_DP_DP_gradu_u_gradv_v(spu, spv, spg, msh, u, v, dCdP, d2
 
     uel = zeros(size(spu.connectivity));
     vel = zeros(size(spv.connectivity));
-    dCdPel = zeros([size(spg.connectivity, 1), msh.ndim, size(dCdP, 3), msh.nel]);
-    d2CdP2el = zeros([size(spg.connectivity, 1), msh.ndim, size(dCdP, 3), size(dCdP, 3), msh.nel]);
+    % dCdPel = zeros([size(spg.connectivity, 1), msh.ndim, size(dCdP, 3), msh.nel]);
+    % d2CdP2el = zeros([size(spg.connectivity, 1), msh.ndim, size(dCdP, 3), size(dCdP, 3), msh.nel]);
     for iel = 1:msh.nel
         uel(:, iel) = u(spu.connectivity(:, iel));
         vel(:, iel) = v(spv.connectivity(:, iel));
-        dCdPel(:, :, :, iel) = dCdP(spg.connectivity(:, iel), 1:msh.ndim, :);
-        d2CdP2el(:, :, :, :, iel) = d2CdP2(spg.connectivity(:, iel), 1:msh.ndim, :, :);
+        % dCdPel(:, :, :, iel) = dCdP(spg.connectivity(:, iel), 1:msh.ndim, :);
+        % d2CdP2el(:, :, :, :, iel) = d2CdP2(spg.connectivity(:, iel), 1:msh.ndim, :, :);
     end
     %  1  2 3 4 5 6 7 8 9    10 11
     % sum d e q i j k l el   p1 p2
     uel = permute(uel, [3,4,5,6,7,1,8,9,2]);
     vel = permute(vel, [3,4,5,6,1,7,8,9,2]);
-    dCdP1 = permute(dCdPel, [5,2,6,7,8,9,1,10,4,3,11]);
-    dCdP2 = permute(dCdPel, [5,6,2,7,8,9,10,1,4,11,3]);
-    d2CdP2_12 = permute(d2CdP2el, [6,2,7,8,9,10,1,11,5,3,4]);
+    % dCdP1 = permute(dCdPel, [5,2,6,7,8,9,1,10,4,3,11]);
+    % dCdP2 = permute(dCdPel, [5,6,2,7,8,9,10,1,4,11,3]);
+    % d2CdP2_12 = permute(d2CdP2el, [6,2,7,8,9,10,1,11,5,3,4]);
 
     % Definitions:
     jacdet = permute(msh.jacdet, [3,4,5,1,6,7,8,9,2]);
@@ -70,8 +70,29 @@ function dKdPdP = int_D_DP_DP_gradu_u_gradv_v(spu, spv, spg, msh, u, v, dCdP, d2
 
     dKdCdC = sum((dKdCdC1 + dKdCdC2 + dKdCdC3).*(jacdet.*weights), 4);
 
-    dKdPdP1 = sum(dKdCdC.*dCdP1.*dCdP2, [2,3,7,8,9]);
-    dKdPdP1 = permute(dKdPdP1, [10,11,1,2,3,4,5,6,7,8,9]);
+    % multiplication not efficient for many parameters
+    % dKdPdP1 = sum(dKdCdC.*dCdP1.*dCdP2, [2,3,7,8,9]);
+    % dKdPdP1 = permute(dKdPdP1, [10,11,1,2,3,4,5,6,7,8,9]);
+
+    dKdCdC = permute(dKdCdC, [7,2,8,3,9,1,4,5,6]); % k d l e n
+    nd = msh.ndim;
+    ne = msh.ndim;
+    nk = size(spg.connectivity, 1);
+    nl = size(spg.connectivity, 1);
+    nel = msh.nel;
+    dimk = repmat(permute(spg.connectivity, [1,3,4,5,2]),   1 , nd, nl, ne, 1);
+    dimd = repmat(permute((1:msh.ndim)', [2,1]),            nk, 1 , nl, ne, nel);
+    diml = repmat(permute(spg.connectivity, [3,4,1,5,2]),   nk, nd, 1 , ne, 1);
+    dime = repmat(permute((1:msh.ndim)',    [2,3,4,1,5]), nk, nd, nl, 1 , nel);
+
+    values = reshape(dKdCdC, [], 1);
+    dimk = reshape(dimk, [], 1);
+    dimd = reshape(dimd, [], 1);
+    diml = reshape(diml, [], 1);
+    dime = reshape(dime, [], 1);
+    dKdCdC_tens = sptensor ([dimk, dimd, diml, dime], values, [spg.ndof, msh.ndim, spg.ndof, msh.ndim]);
+
+    dKdPdP1 = double(ttt(sptensor(ttt(dKdCdC_tens, sptensor(dCdP(:,1:msh.ndim,:)), [1,2], [1,2])), sptensor(dCdP(:,1:msh.ndim,:)), [1,2], [1,2]));
 
     % contributions from first order derivatives
 
@@ -82,8 +103,19 @@ function dKdPdP = int_D_DP_DP_gradu_u_gradv_v(spu, spv, spg, msh, u, v, dCdP, d2
 
     dKdC = sum(dK1dC + dK2dC + dK3dC, 4);
 
-    dKdPdP2 = sum(dKdC.*d2CdP2_12, [2,7,9]);
-    dKdPdP2 = permute(dKdPdP2, [10,11,1,2,3,4,5,6,7,8,9]);
+    % dKdPdP2 = sum(dKdC.*d2CdP2_12, [2,7,9]);
+    % dKdPdP2 = permute(dKdPdP2, [10,11,1,2,3,4,5,6,7,8,9]);
+
+    dKdC = permute(dKdC, [7,2,9,1,3,4,5,6,8]);
+    dimk = repmat(permute(spg.connectivity, [1,3,2]),   1 , nd, 1);
+    dimd = repmat(permute((1:msh.ndim)', [2,1]),        nk, 1 , nel);
+
+    values = reshape(dKdC, [], 1);
+    dimk = reshape(dimk, [], 1);
+    dimd = reshape(dimd, [], 1);
+
+    dKdC_tens = sptensor ([dimk, dimd], values, [spg.ndof, msh.ndim]);
+    dKdPdP2 = double(ttt(dKdC_tens, sptensor(d2CdP2(:,1:msh.ndim,:,:)), [1,2], [1,2]));
 
     dKdPdP = dKdPdP1 + dKdPdP2;
 end

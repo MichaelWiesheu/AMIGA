@@ -18,16 +18,22 @@ function varargout = int_D_DC_DC_gradu_u_nu_gradv_v(spu, spv, spg, msh, u, v, ma
     gradNj = permute(spu.shape_function_gradients, [1,5,6,2,7,3,8,9,4]);
     gradGk = permute(spg.shape_function_gradients, [1,5,6,2,7,8,3,9,4]);
     gradGl = permute(spg.shape_function_gradients, [1,5,6,2,7,8,9,3,4]);
+    gradNjuj = sum(gradNj.*uel, 6);
+    gradNivi = sum(gradNi.*vel, 5);
 
     DkdDlegradNi = gradGk.*permute(gradGl, [2,1,3,4,5,6,7,8,9]).*permute(gradNi, [3,2,1,4,5,6,7,8,9]);
     DkdDlegradNivi = sum(DkdDlegradNi.*vel, 5);
     DleDkdgradNi = permute(DkdDlegradNi, [1,3,2,4,5,6,8,7,9]);
     DleDkdgradNivi = sum(DleDkdgradNi.*vel, 5);
+    % DkdDlegradNivi = gradGk.*permute(gradGl, [2,1,3,4,5,6,7,8,9]).*permute(gradNivi, [3,2,1,4,5,6,7,8,9]);
+    % DleDkdgradNivi = gradGl.*permute(gradGk, [3,2,1,4,5,6,7,8,9]).*permute(gradNivi, [2,1,3,4,5,6,7,8,9]);
 
     DkdDlegradNj = gradGk.*permute(gradGl, [2,1,3,4,5,6,7,8,9]).*permute(gradNj, [3,2,1,4,5,6,7,8,9]);
     DkdDlegradNjuj = sum(DkdDlegradNj.*uel, 6);
     DleDkdgradNj = permute(DkdDlegradNj, [1,3,2,4,5,6,8,7,9]);
     DleDkdgradNjuj = sum(DleDkdgradNj.*uel, 6);
+    % DkdDlegradNjuj = gradGk.*permute(gradGl, [2,1,3,4,5,6,7,8,9]).*permute(gradNjuj, [3,2,1,4,5,6,7,8,9]);
+    % DleDkdgradNjuj = gradGl.*permute(gradGk, [3,2,1,4,5,6,7,8,9]).*permute(gradNjuj, [2,1,3,4,5,6,7,8,9]);
 
     DkdgradNi = gradGk.*permute(gradNi, [2,1,3,4,5,6,7,8,9]);
     DkdgradNivi = sum(DkdgradNi.*vel, 5);
@@ -46,8 +52,6 @@ function varargout = int_D_DC_DC_gradu_u_nu_gradv_v(spu, spv, spg, msh, u, v, ma
     TrDkdDle(:,2,1,:,:,:,:,:,:) = TrDkdDle(:,1,2,:,:,:,:,:,:);  % Transpose d and e dimensions
     TrDkdDle(:,1,2,:,:,:,:,:,:) = TrDkdDle21;
 
-    gradNjuj = sum(gradNj.*uel, 6);
-    gradNivi = sum(gradNi.*vel, 5);
     B_mag = (sum(gradNjuj.^2, 1)).^0.5;
     B_cond = 1e-8; % avoid zero division
     B_mag(B_mag<=B_cond) = B_cond;

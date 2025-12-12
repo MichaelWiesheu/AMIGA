@@ -19,7 +19,9 @@ classdef  OPT_System < EQS_System & OPT_Element
         end
 
         function addOptimizationObjective(obj, name, scaling)
-            if ~exist("scaling", "var")
+            arguments
+                obj 
+                name 
                 scaling = 1;
             end
             pos = numel(obj.OptimizationObjectives) + 1;
@@ -35,8 +37,11 @@ classdef  OPT_System < EQS_System & OPT_Element
         end
 
         function addOptimizationConstraint(obj, name, type, refValue, scaling)
-            assert(any(type == ["<", ">", "="]));
-            if ~exist("scaling", "var")
+            arguments
+                obj 
+                name 
+                type {mustBeMember(type, ["<", ">", "="])} = "<";
+                refValue = 0;
                 scaling = 1;
             end
             pos = numel(obj.OptimizationConstraints) + 1;
@@ -84,8 +89,8 @@ classdef  OPT_System < EQS_System & OPT_Element
                 'Display', 'iter-detailed', ...
                 'Algorithm', 'interior-point', ...
                 'MaxIterations', 500, ...
-                'OutputFcn', @(a, b, c) obj.outputFunction(a, b, c), ...
-                'PlotFcn', @(a, b, c) obj.plotFunction(a, b, c), ... % 'PlotFcn', @optimplotfval, ...
+                'OutputFcn', @(x_norm, vals, state) obj.outputFunction(x_norm.*(obj.UpperBounds-obj.LowerBounds) + obj.LowerBounds, vals, state), ...
+                'PlotFcn', @(x_norm, vals, state) obj.plotFunction(x_norm.*(obj.UpperBounds-obj.LowerBounds) + obj.LowerBounds, vals, state), ... % 'PlotFcn', @optimplotfval, ...
                 'StepTolerance', 1e-8, ... 
                 'OptimalityTolerance', 1e-6, ...
                 'ConstraintTolerance', 1e-6, ...                
@@ -449,9 +454,9 @@ classdef  OPT_System < EQS_System & OPT_Element
             end
         end
 
-        function stop = outputFunction(obj, xnorm, optimValues, state)
+        function stop = outputFunction(obj, x, optimValues, state)
             stop = false;
-            x = xnorm .* (obj.UpperBounds - obj.LowerBounds) + obj.LowerBounds;
+            
             if ~isempty(obj.xsave1) && all(obj.xsave1 == x)
                 r = obj.rsave1;
             elseif ~isempty(obj.xsave2) && all(obj.xsave2 == x)
@@ -493,15 +498,13 @@ classdef  OPT_System < EQS_System & OPT_Element
             save(obj.SaveDirectory + "/OptimizationHistory.mat", 'OptimizationHistory'); 
         end
 
-        function stop = plotFunction(obj, xnorm, optimValues, state)
-            % TBD does scaling make sense here? check if iEl is OPT_System and not scale there?
-            x = xnorm.*(obj.UpperBounds-obj.LowerBounds) + obj.LowerBounds;
+        function stop = plotFunction(obj, x, optimValues, state)
 
             for iEl = 1:numel(obj.Elements)
                 if isa(obj.Elements(iEl).Element, "OPT_Element")
                     ind_x = obj.Elements(iEl).IndicesParameters;
                     x_iel = x(ind_x);
-                    obj.Elements(iEl).Element.plotFunction(x_iel, optimValues, state)
+                    obj.Elements(iEl).Element.plotFunction(x_iel, optimValues, state);
                 end
             end
             stop = false;

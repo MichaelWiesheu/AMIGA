@@ -127,6 +127,10 @@ classdef MAT_Magnetic < MAT
             if isempty(materialStruct)
                 error('MAT_Magnetic: FEMM Material not found');
             end
+            if numel(materialStruct) > 1
+                warning('MAT_Magnetic: Multiple FEMM entries in FEMM database found, taking first one');
+                materialStruct = materialStruct(1);
+            end
             obj.setConductivity(materialStruct.Sigma*1e6);
             obj.setRelativePermeability(materialStruct.Mu_x);
             if isempty(materialStruct.BH)

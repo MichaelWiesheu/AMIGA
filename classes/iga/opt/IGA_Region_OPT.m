@@ -322,11 +322,12 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
             text(obj.ControlPoints(numbers, 1), obj.ControlPoints(numbers, 2), string(numbers), "HorizontalAlignment", "center", "VerticalAlignment", "middle");
         end
 
-        function plotFunction(obj, x, optimValues, state)
+        function stop = plotFunction(obj, x, optimValues, state)
             obj.optimizationUpdate(x);
             % set(gcf, "Name", "Geometry")
             obj.plotGeometry("FigureName", "Optimization Plot Function", "FocusFigure", false);
             nrbexport(obj.Surface, obj.SaveDirectory + "/" + obj.Name+"Opt"+string(optimValues.iteration)+".txt")
+            stop = false;
         end
 
         function xStruct = xToStruct(obj, x)

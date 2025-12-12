@@ -1,34 +1,22 @@
 classdef MAT_IronAnalytic2 < MAT_Magnetic
     properties
-        Hs = 100;
-        Bs = 2;
+        Js = 1.5;
+        a = 0.2;
     end
 
     methods (Access = public)
-        function obj = MAT_IronAnalytic2(region, regionNumbers)
+        function obj = MAT_IronAnalytic2(region, regionNumbers, Js, muRel, a)
             obj@MAT_Magnetic(region, regionNumbers);
             obj.setLinear(false);
             obj.setConductivity(1e7);
             obj.setDensity(7800);
-        end
-
-        function mu = getMuNonlinear(obj, B)
-            mu = 1./obj.getNuNonlinear(B);
-        end
-
-        function nu = getNuNonlinear(obj, B)
-            nu = obj.Hs/obj.Bs^2.*B.^2 + 1e-3;
-            % nu = ones(size(B))*1000;
-        end
-
-        function nuPrime = getNuPrimeNonlinear(obj, B)
-            nuPrime = 2*B.*obj.Hs/obj.Bs^2.*ones(size(B));
-            % nuPrime = ones(size(B))*0;
-        end
-
-        function d2nudB2 = getd2nudB2(obj, B)
-            d2nudB2 = 2*obj.Hs/obj.Bs^2.*ones(size(B));
-            % d2nudB2 = zeros(size(B));
+            obj.Js = Js;
+            obj.a = a;
+            obj.setRelativePermeability(muRel);
+            obj.Hvalues = linspace(0, 1e5, 1e3);
+            Ha = obj.Mu0.*obj.Hvalues.*(muRel-1)/obj.Js;
+            obj.Bvalues = obj.Mu0*obj.Hvalues + obj.Js.*(Ha+1-sqrt((Ha+1).^2 - 4*Ha*(1-a)))/(2*(1-a));
+            obj.fitHBspline(false);
         end
     end
 end

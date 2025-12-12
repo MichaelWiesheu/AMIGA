@@ -21,6 +21,7 @@ function dKdPdP = int_D_DP_DP_gradu_u_gradv_v(spu, spv, spg, msh, u, v, dCdP, d2
     % Definitions:
     jacdet = permute(msh.jacdet, [3,4,5,1,6,7,8,9,2]);
     weights = permute(msh.quad_weights, [3,4,5,1,6,7,8,9,2]);
+    jacweights = jacdet.*weights;
 
     gradNi = permute(spv.shape_function_gradients, [1,5,6,2,3,7,8,9,4]);
     gradNj = permute(spu.shape_function_gradients, [1,5,6,2,7,3,8,9,4]);
@@ -47,28 +48,28 @@ function dKdPdP = int_D_DP_DP_gradu_u_gradv_v(spu, spv, spg, msh, u, v, dCdP, d2
     TrDkdDle(:,2,1,:,:,:,:,:,:) = TrDkdDle(:,1,2,:,:,:,:,:,:);  % Transpose d and e dimensions
     TrDkdDle(:,1,2,:,:,:,:,:,:) = TrDkdDle21;
 
-    K11 = sum(DleDkdgradNivi.*gradNjuj, 1);
-    K12 = sum(DkdDlegradNivi.*gradNjuj, 1);
-    K13 = sum(DkdgradNivi.*DlegradNjuj, 1);
-    K14 = -sum(DkdgradNivi.*gradNjuj, 1).*TrDle;
+    K11 = sum(jacweights.*sum(DleDkdgradNivi.*gradNjuj, 1), 4);
+    K12 = sum(jacweights.*sum(DkdDlegradNivi.*gradNjuj, 1), 4);
+    K13 = sum(jacweights.*sum(DkdgradNivi.*DlegradNjuj, 1), 4);
+    K14 = sum(jacweights.*-sum(DkdgradNivi.*gradNjuj, 1).*TrDle, 4);
 
     dKdCdC1 = K11 + K12 + K13 + K14;
 
-    K21 = sum(DlegradNivi.*DkdgradNjuj, 1);
-    K22 = sum(gradNivi.*DleDkdgradNjuj, 1);
-    K23 = sum(gradNivi.*DkdDlegradNjuj, 1);
-    K24 = -sum(gradNivi.*DkdgradNjuj, 1).*TrDle;
+    K21 = sum(jacweights.*sum(DlegradNivi.*DkdgradNjuj, 1), 4);
+    K22 = sum(jacweights.*sum(gradNivi.*DleDkdgradNjuj, 1), 4);
+    K23 = sum(jacweights.*sum(gradNivi.*DkdDlegradNjuj, 1), 4);
+    K24 = sum(jacweights.*-sum(gradNivi.*DkdgradNjuj, 1).*TrDle, 4);
 
     dKdCdC2 = K21 + K22 + K23 + K24;
 
-    K31 = -sum(DlegradNivi.*gradNjuj, 1).*TrDkd;
-    K32 = -sum(gradNivi.*DlegradNjuj, 1).*TrDkd;
-    K33 = sum(gradNivi.*gradNjuj, 1).*TrDle.*TrDkd;
-    K34 = -sum(gradNivi.*gradNjuj, 1).*TrDkdDle;
+    K31 = sum(jacweights.*-sum(DlegradNivi.*gradNjuj, 1).*TrDkd, 4);
+    K32 = sum(jacweights.*-sum(gradNivi.*DlegradNjuj, 1).*TrDkd, 4);
+    K33 = sum(jacweights.*sum(gradNivi.*gradNjuj, 1).*TrDle.*TrDkd, 4);
+    K34 = sum(jacweights.*-sum(gradNivi.*gradNjuj, 1).*TrDkdDle, 4);
 
     dKdCdC3 = K31 + K32 + K33 + K34;
 
-    dKdCdC = sum((dKdCdC1 + dKdCdC2 + dKdCdC3).*(jacdet.*weights), 4);
+    dKdCdC = dKdCdC1 + dKdCdC2 + dKdCdC3;
 
     % multiplication not efficient for many parameters
     % dKdPdP1 = sum(dKdCdC.*dCdP1.*dCdP2, [2,3,7,8,9]);
@@ -96,12 +97,11 @@ function dKdPdP = int_D_DP_DP_gradu_u_gradv_v(spu, spv, spg, msh, u, v, dCdP, d2
 
     % contributions from first order derivatives
 
-    dK1dC = -weights.*jacdet.*sum(DkdgradNivi.*gradNjuj, 1);
-    dK2dC = -weights.*jacdet.*sum(gradNivi.*DkdgradNjuj, 1);
+    dK1dC = sum(-jacweights.*sum(DkdgradNivi.*gradNjuj, 1), 4);
+    dK2dC = sum(-jacweights.*sum(gradNivi.*DkdgradNjuj, 1), 4);
+    dK3dC = sum(jacweights.*sum(gradNivi.*gradNjuj, 1).*TrDkd, 4);
 
-    dK3dC = weights.*jacdet.*sum(gradNivi.*gradNjuj, 1).*TrDkd;
-
-    dKdC = sum(dK1dC + dK2dC + dK3dC, 4);
+    dKdC = dK1dC + dK2dC + dK3dC;
 
     % dKdPdP2 = sum(dKdC.*d2CdP2_12, [2,7,9]);
     % dKdPdP2 = permute(dKdPdP2, [10,11,1,2,3,4,5,6,7,8,9]);
@@ -122,20 +122,21 @@ end
 
 
 
-% function varargout = int_D_DP_DP_gradu_u_gradv_v(spu, spv, spg, msh,  u, v, dCdP, d2CdP2)
+% function varargout = int_D_DP_DP_gradu_u_nu_gradv_v(spu, spv, spg, msh, u, z, dCdP, d2CdP2, mat)
 % 
 %     % First order derivative
-%     dKdC = int_D_DC_gradu_u_gradv_v(spu, spv, spg, msh, u, v);
+%     dKdC = int_D_DC_gradu_u_nu_gradv_v(spu, spv, spg, msh, u, z, mat);
+% 
 %     % Second order derivative
-%     dKdCdC = int_D_DC_DC_gradu_u_gradv_v(spu, spv, spg, msh, u, v);
+%     dKdCdC = int_D_DC_DC_gradu_u_nu_gradv_v(spu, spv, spg, msh, u, z, mat);
 % 
 %     % Product rule
-%     dKdPdP1 = squeeze(sum(full(dKdC).*d2CdP2(:,1:msh.ndim,:,:), [1,2]));
+%     dKdPdP1 = ttt(sptensor(dKdC), sptensor(d2CdP2(:,1:msh.ndim,:,:)), [1,2], [1,2]);
 % 
 %     dKdPdP2 = ttt(sptensor(ttt(dKdCdC, sptensor(dCdP(:,1:msh.ndim,:)), [3,4], [1,2])), ...
 %         sptensor(dCdP(:,1:msh.ndim,:)), [1,2], [1,2]);
 % 
-%     dKdPdP = dKdPdP1 + double(dKdPdP2);
+%     dKdPdP = double(dKdPdP1 + dKdPdP2);
 % 
 %     if (nargout == 1 || nargout == 0)
 %         varargout{1} = dKdPdP;
@@ -145,6 +146,6 @@ end
 %         varargout{2} = cols;
 %         varargout{3} = values;
 %     else
-%         error ('int_D_DP_DP_gradu_u_gradv_v: wrong number of output arguments')
+%         error ('int_D_DP_DP_gradu_u_nu_gradv_v: wrong number of output arguments')
 %     end
 % end

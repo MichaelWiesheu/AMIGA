@@ -124,14 +124,12 @@ function dKdPdP = int_D_DP_DP_gradu_u_nu_gradv_v(spu, spv, spg, msh, u, v, dCdP,
 
     % contributions from first order derivatives
 
-    dK1dC = -weights.*jacdet.*nu.*sum(DkdgradNivi.*gradNjuj, 1);
-    dK2dC = -weights.*jacdet.*nu.*sum(gradNivi.*DkdgradNjuj, 1);
+    dK1dC = sum(-jacweights.*nu.*sum(DkdgradNivi.*gradNjuj, 1), 4);
+    dK2dC = sum(-jacweights.*nu.*sum(gradNivi.*DkdgradNjuj, 1), 4);
+    dK3dC = sum(jacweights.*nu.*sum(gradNivi.*gradNjuj, 1).*TrDkd, 4);
+    dK4dC = sum(jacweights.*dnudB.*dBdCkd.*sum(gradNivi.*gradNjuj, 1), 4);
 
-    dK3dC = weights.*jacdet.*nu.*sum(gradNivi.*gradNjuj, 1).*TrDkd;
-
-    dK4dC = weights.*jacdet.*dnudB.*dBdCkd.*sum(gradNivi.*gradNjuj, 1);
-
-    dKdC = sum(dK1dC + dK2dC + dK3dC + dK4dC, 4);
+    dKdC = dK1dC + dK2dC + dK3dC + dK4dC;
 
     % dKdPdP2 = sum(dKdC.*d2CdP2_12, [2,7,9]);
     % dKdPdP2 = permute(dKdPdP2, [10,11,1,2,3,4,5,6,7,8,9]);

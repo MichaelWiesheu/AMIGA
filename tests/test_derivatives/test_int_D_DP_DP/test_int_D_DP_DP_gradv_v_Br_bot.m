@@ -27,7 +27,9 @@ mat = test_MAT_Magnet(1.4, @(x,y) ones(size(x)));
 dbdP = int_D_DP_gradv_v_Br_bot(space, space_geo, mesh, v, dCdP, mat);
 
 %%
+tic
 db_dP_dP_ana = int_D_DP_DP_gradv_v_Br_bot(space, space_geo, mesh, v, dCdP, d2CdP2, mat);
+toc
 db_dP_dP_num = zeros(size(db_dP_dP_ana));
 
 %%

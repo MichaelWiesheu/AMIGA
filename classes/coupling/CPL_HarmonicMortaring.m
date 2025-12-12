@@ -167,12 +167,21 @@ classdef CPL_HarmonicMortaring < EQS_Element
             grid on
         end
 
-        function plotCouplingValues(obj)
-            figure;
+        function plotCouplingValues(obj, t)
+            arguments
+                obj 
+                t = 0;
+            end
+            figure(30);
             idxsin = mod(obj.CouplingInterface1.CouplingIndices, 2) == 1;
             idxcos = mod(obj.CouplingInterface1.CouplingIndices, 2) == 0;
-            sinValues = obj.Solution.Values(idxsin);
-            cosValues = obj.Solution.Values(idxcos);
+            if isscalar(obj.Solution.Time)
+                sinValues = obj.Solution.Values(idxsin);
+                cosValues = obj.Solution.Values(idxcos);
+            else
+                sinValues = interp1(obj.Solution.Time, obj.Solution.Values(idxsin,:)', t)';
+                cosValues = interp1(obj.Solution.Time, obj.Solution.Values(idxcos,:)', t)';
+            end
             xlims = [min(obj.CouplingInterface1.HarmonicsAll)-1, max(obj.CouplingInterface1.HarmonicsAll)+1];
             subplot(2,1,1)
             bar(obj.CouplingInterface1.HarmonicsSin, sinValues);

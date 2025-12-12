@@ -27,7 +27,9 @@ v = rand(space.ndof, 1)*1e-1;
 dKdP = int_D_DP_gradu_u_gradv_v(space, space, space_geo, mesh, u, v, dCdP);
 
 %%
+tic
 dK_dP_dP_ana = int_D_DP_DP_gradu_u_gradv_v(space, space, space_geo, mesh, u, v, dCdP, d2CdP2);
+toc
 dK_dP_dP_num = zeros(size(dK_dP_dP_ana));
 
 %%
@@ -50,8 +52,8 @@ for iParam = 1:nParams
 end
 
 %%
-e_rel = 1e-5;
-e_abs = 1e-5;
+e_rel = 1e-6;
+e_abs = 1e-6;
 
 err = abs(double(dK_dP_dP_num)-double(dK_dP_dP_ana))./(max(abs(double(dK_dP_dP_ana)*e_rel), e_abs*ones(size(dK_dP_dP_ana))));
 

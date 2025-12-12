@@ -2,6 +2,7 @@ classdef MAT_Magnet < MAT_Magnetic
     properties (Access = public)
         Br;
         Angle;
+        Hc;
     end
     methods (Access = public)
         function obj = MAT_Magnet(region, number, remanenceDirection, args)
@@ -13,13 +14,14 @@ classdef MAT_Magnet < MAT_Magnetic
                 args.Density = 7600;
                 args.PlotAlpha = 1;
                 args.PlotColor = "#00715E";
+                args.FEMMname = [];
                 % additional attributes
                 args.Conductivity = 1e6;
                 args.RelativePermeability = 1.05;
                 args.Remanence = 1;
             end
             obj@MAT_Magnetic(region, number, "CostPerKG", args.CostPerKG, "Conductivity", args.Conductivity, "Density", args.Density, ...
-                "PlotAlpha", args.PlotAlpha, "PlotColor", args.PlotColor, "RelativePermeability", args.RelativePermeability);
+                "PlotAlpha", args.PlotAlpha, "PlotColor", args.PlotColor, "RelativePermeability", args.RelativePermeability, "FEMMname", args.FEMMname);
             
             obj.Br = args.Remanence;
 
@@ -37,6 +39,33 @@ classdef MAT_Magnet < MAT_Magnetic
             if nargout == 2
                 Flin = obj.Mesh.length*int_gradv_Br_bot(obj.Space, obj.Mesh, obj);
             end
+        end
+
+        % overwrite and extend basic import from isotropic material
+        % function loadFEMMmaterial(obj, femmName)
+        %     obj.Name = femmName;
+        %     materialStruct = parseFEMMmagnetic(femmName);
+        %     if isempty(materialStruct)
+        %         error('MAT_Magnetic: FEMM Material not found');
+        %     end
+        %     obj.setConductivity(materialStruct.Sigma*1e6);
+        %     obj.setRelativePermeability(materialStruct.Mu_x);
+        %     obj.setCoercivity(materialStruct.H_c);
+        %     % obj.Br = 
+        %     if isempty(materialStruct.BH)
+        %         obj.IsLinearMAG = true;
+        %     else
+        %         obj.IsLinearMAG = false;
+        %         BHsymmetric = [flip(-materialStruct.BH(2:end, :), 1); materialStruct.BH];
+        %         obj.Bvalues = BHsymmetric(:,1)';
+        %         obj.Hvalues = BHsymmetric(:,2)' - obj.Hc;
+        %         % 
+        %         obj.fitHBspline(true);
+        %     end
+        % end
+
+        function setCoercivity(obj, Hc)
+            obj.Hc = Hc;
         end
         
         function [Bx, By] = getRemanence(obj, x, y)

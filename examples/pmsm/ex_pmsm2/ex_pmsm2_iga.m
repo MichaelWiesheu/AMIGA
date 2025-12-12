@@ -11,7 +11,7 @@ Rotor.importSurface(srfRotor, regionsRotor, boundariesRotor);
 Rotor.calculatePlotPoints([5, 5]);
 % Materials
 Rotor.resetMaterials();
-MAT_M27(Rotor, 1);
+MAT_Magnetic(Rotor, 1, "FEMMname", "M-27 Steel");
 MAT_Air(Rotor, 2);
 MAT_Magnet(Rotor, 3, magRotor(1), "Remanence", 1);
 MAT_Magnet(Rotor, 4, magRotor(2), "Remanence", 1);
@@ -28,7 +28,7 @@ Stator.importSurface(srfStator, regionsStator, boundariesStator);
 Stator.calculatePlotPoints([5,5]);
 % Materials
 Stator.resetMaterials();
-StatorCore = MAT_M27(Stator, 1);
+StatorCore = MAT_Magnetic(Stator, 1, "FEMMname", "M-27 Steel");
 StatorAir = MAT_Air(Stator, 2);
 StatorWindings = MAT_Copper(Stator, 3:14);
 

@@ -19,7 +19,7 @@ TrafoSim = IGA_RegionMagnetic([3, 3], [2, 2], 0.1);
 TrafoSim.importSurface(srf, regions, boundaries);
 % Materials
 TrafoSim.resetMaterials()
-IronInf = MAT_M27(TrafoSim, 1);
+IronInf = MAT_Magnetic(TrafoSim, 1);
 IronInf.setLinear(true);
 IronInf.setRelativePermeability(10^9)
 IronInf.setConductivity(0);

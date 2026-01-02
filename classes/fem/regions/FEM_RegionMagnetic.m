@@ -56,11 +56,11 @@ classdef FEM_RegionMagnetic < FEM_Region
                 args.Limits {mustBeMember(args.Limits, ["auto", "manual", "method", "mode", "padded", "tickaligned", "tight"])} = "tight";
             end
 
-            obj.plotScalar("MagneticFluxDensity", t, "FlattenPlot", true, "EdgeColor", args.EdgeColor);
+            obj.plotScalar("MagneticFluxDensity", t, "FlattenPlot", true, "EdgeColor", args.EdgeColor, "FocusFigure", false);
             % obj.plotContour("MagneticFluxDensity", t, "filled", true, "LineColor", "none", "LevelLimits", args.cLimits);
             hold on
-            obj.plotBoundary(t, "FigureName", "MagneticFluxDensity", "ValueName", "MagneticFluxDensity");
-            obj.plotVector("MagneticFluxDensity", t, Scaling=args.Scaling, Color=args.ArrowColor, LineWidth=args.LineWidth);
+            obj.plotBoundary(t, "FigureName", "MagneticFluxDensity", "ValueName", "MagneticFluxDensity", "FocusFigure", false);
+            obj.plotVector("MagneticFluxDensity", t, "FocusFigure", false, Scaling=args.Scaling, Color=args.ArrowColor, LineWidth=args.LineWidth);
 
             c = colorbar();
             c.TickLabelInterpreter = 'latex';
@@ -73,6 +73,7 @@ classdef FEM_RegionMagnetic < FEM_Region
             set(gca,'DataAspectRatio', [1 1 1e3])
             xlim(args.Limits);
             ylim(args.Limits);
+            drawnow();
         end
 
         function plotMagneticPotentialLines(obj, t, args)
@@ -87,6 +88,8 @@ classdef FEM_RegionMagnetic < FEM_Region
         end
         
         function postprocess(obj, ts, ys, ysprime)
+            postprocess@FEM_Region(obj, ts, ys, ysprime);
+
             obj.Solution.Time = ts;
             obj.Solution.Values = ys;
             obj.Solution.ValuesDer = ysprime;

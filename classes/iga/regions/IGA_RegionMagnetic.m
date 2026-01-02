@@ -285,6 +285,8 @@ classdef IGA_RegionMagnetic < IGA_Region
         end
 
         function postprocess(obj, ts, ys, ysprime)
+            postprocess@IGA_Region(obj, ts, ys, ysprime);
+
             obj.Solution.Time = ts;
             obj.Solution.Values = ys;
             obj.Solution.ValuesDer = ysprime;
@@ -308,11 +310,11 @@ classdef IGA_RegionMagnetic < IGA_Region
                 args.Limits {mustBeMember(args.Limits, ["auto", "manual", "method", "mode", "padded", "tickaligned", "tight"])} = "tight";
             end
 
-            obj.plotScalar("MagneticFluxDensity", t, "FlattenPlot", true);
+            obj.plotScalar("MagneticFluxDensity", t, "FlattenPlot", true, "FocusFigure", false);
             % obj.plotContour("MagneticFluxDensity", t, "filled", true, "LineColor", "none", "LevelLimits", args.cLimits);
             hold on
-            obj.plotBoundary(t, "FigureName", "MagneticFluxDensity", "ValueName", "MagneticFluxDensity", "ColorInterfaces", [1,1,1]*0.3);
-            obj.plotVector("MagneticFluxDensity", t, Scaling=args.Scaling, Color=args.ArrowColor, LineWidth=args.LineWidth);
+            obj.plotBoundary(t, "FigureName", "MagneticFluxDensity", "ValueName", "MagneticFluxDensity", "ColorInterfaces", [1,1,1]*0.3, "FocusFigure", false);
+            obj.plotVector("MagneticFluxDensity", t, "FocusFigure", false, Scaling=args.Scaling, Color=args.ArrowColor, LineWidth=args.LineWidth);
 
             c = colorbar();
             c.TickLabelInterpreter = 'latex';

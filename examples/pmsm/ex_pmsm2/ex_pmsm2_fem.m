@@ -14,7 +14,7 @@ MA1 = pi/2-(deg2rad(params.MA/2) - pi/params.POLES);
 MA2 = MA1 -pi + deg2rad(params.MA);
 
 Rotor.resetMaterials();
-RotorCore = MAT_M27(Rotor, 1);
+RotorCore = MAT_Magnetic(Rotor, 1, "FEMMname", "M-27 Steel");
 MAT_Magnet(Rotor, 2, MA1, "Remanence", 1);
 MAT_Magnet(Rotor, 3, MA2, "Remanence", 1);
 MAT_Air(Rotor, 4);
@@ -29,7 +29,7 @@ Stator_D2();   % call msh file
 Stator.importGMSH_m(msh, 1e-3);
 % Materials
 Stator.resetMaterials();
-StatorCore = MAT_M27(Stator, 1);
+StatorCore = MAT_Magnetic(Stator, 1, "FEMMname", "M-27 Steel");
 StatorAir = MAT_Air(Stator, 2);
 StatorWindings = MAT_Copper(Stator, 3:14);
 % Boundary Conditions

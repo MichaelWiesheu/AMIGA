@@ -5,9 +5,10 @@ classdef MAT_Isovac_250_35A < MAT_Magnetic
             arguments
                 region 
                 number 
-                args.LaminationThickness = 0;
+                args.LaminationThickness = 0.35e-3;
+                args.FillFactor = 0.95;
             end
-            obj@MAT_Magnetic(region, number, "LaminationThickness", args.LaminationThickness);
+            obj@MAT_Magnetic(region, number, "LaminationThickness", args.LaminationThickness, "FillFactor", args.FillFactor);
             obj.setRelativePermeability(6000);
             obj.setConductivity(1/(64.5*1e-8));
             obj.setPlotColor([0.75, 0.75, 0.75]);

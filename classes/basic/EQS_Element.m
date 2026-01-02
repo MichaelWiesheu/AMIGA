@@ -11,9 +11,9 @@ classdef EQS_Element < handle
         R, K;           % Dependent and Independent degrees of freedom
         omega;          % for harmonic solutions
         % Auxiliary variables for efficiency
-        LinearStiffnessMatrixShrink;
-        LinearMassMatrixShrink;
-        LinearForceVectorShrink;
+        LinearStiffnessMatrixReduced;
+        LinearMassMatrixReduced;
+        LinearForceVectorReduced;
     end
 
     methods (Abstract)
@@ -55,7 +55,7 @@ classdef EQS_Element < handle
             obj.G = []; obj.H = []; obj.R = []; obj.K = [];  % un-initialize if simulation was run before
         end
 
-        function Kred = StiffnessMatrixShrink(obj, t, yred)
+        function Kred = StiffnessMatrixReduced(obj, t, yred)
             if ~exist("t", "var") || isempty(t)
                 t = 0;
             end
@@ -67,17 +67,17 @@ classdef EQS_Element < handle
             end
             y = obj.reconstructSolution(t, yred);
 
-            if isempty(obj.LinearStiffnessMatrixShrink)
+            if isempty(obj.LinearStiffnessMatrixReduced)
                 [Knonlin, Klin] = obj.StiffnessMatrix(t, y);
-                obj.LinearStiffnessMatrixShrink = Klin(obj.K, obj.K) + Klin(obj.K, obj.R)*obj.G + obj.G'*Klin(obj.R, obj.K) + obj.G'*Klin(obj.R, obj.R)*obj.G;
+                obj.LinearStiffnessMatrixReduced = Klin(obj.K, obj.K) + Klin(obj.K, obj.R)*obj.G + obj.G'*Klin(obj.R, obj.K) + obj.G'*Klin(obj.R, obj.R)*obj.G;
             else
                 Knonlin = obj.StiffnessMatrix(t, y);
             end
-            Kred = obj.LinearStiffnessMatrixShrink + ...
+            Kred = obj.LinearStiffnessMatrixReduced + ...
                 Knonlin(obj.K, obj.K) + Knonlin(obj.K, obj.R)*obj.G + obj.G'*Knonlin(obj.R, obj.K) + obj.G'*Knonlin(obj.R, obj.R)*obj.G;
         end
 
-        function Mred = MassMatrixShrink(obj, t, yred)
+        function Mred = MassMatrixReduced(obj, t, yred)
             if ~exist("t", "var") || isempty(t)
                 t = 0;
             end
@@ -88,17 +88,17 @@ classdef EQS_Element < handle
             end
             y = obj.reconstructSolution(t, yred);
 
-            if isempty(obj.LinearMassMatrixShrink)
+            if isempty(obj.LinearMassMatrixReduced)
                 [Mnonlin, Mlin] = obj.MassMatrix(t, y);
-                obj.LinearMassMatrixShrink = Mlin(obj.K, obj.K) + Mlin(obj.K, obj.R)*obj.G + obj.G'*Mlin(obj.R, obj.K) + obj.G'*Mlin(obj.R, obj.R)*obj.G;
+                obj.LinearMassMatrixReduced = Mlin(obj.K, obj.K) + Mlin(obj.K, obj.R)*obj.G + obj.G'*Mlin(obj.R, obj.K) + obj.G'*Mlin(obj.R, obj.R)*obj.G;
             else
                 Mnonlin = obj.MassMatrix(t, y);
             end
-            Mred = obj.LinearMassMatrixShrink + ...
+            Mred = obj.LinearMassMatrixReduced + ...
                 Mnonlin(obj.K, obj.K) + Mnonlin(obj.K, obj.R)*obj.G + obj.G'*Mnonlin(obj.R, obj.K) + obj.G'*Mnonlin(obj.R, obj.R)*obj.G;
         end
 
-        function Jred = JacobianMatrixShrink(obj, t, yred)
+        function Jred = JacobianMatrixReduced(obj, t, yred)
             if ~exist("t", "var") || isempty(t)
                 t = 0;
             end
@@ -111,12 +111,12 @@ classdef EQS_Element < handle
             J = obj.JacobianMatrix(t, y);
 
             % JacobianMatrix(t, y) does not consider StiffnessMatrix from
-            % product rule, Shrink does
-            Jred = obj.StiffnessMatrixShrink(t, yred) + ...
+            % product rule, reduced does
+            Jred = obj.StiffnessMatrixReduced(t, yred) + ...
                 J(obj.K, obj.K) + J(obj.K, obj.R)*obj.G + obj.G'*J(obj.R, obj.K) + obj.G'*J(obj.R, obj.R)*obj.G;
         end
         
-        function Fred = ForceVectorShrink(obj, t, yred)
+        function Fred = ForceVectorReduced(obj, t, yred)
             if ~exist("t", "var") || isempty(t)
                 t = 0;
             end
@@ -127,14 +127,14 @@ classdef EQS_Element < handle
             end
             y = obj.reconstructSolution(t, yred);
 
-            if isempty(obj.LinearForceVectorShrink)
+            if isempty(obj.LinearForceVectorReduced)
                 [Fnonlin, Flin] = obj.ForceVector(t, y);
-                obj.LinearForceVectorShrink = Flin(obj.K) + obj.G'*Flin(obj.R);
+                obj.LinearForceVectorReduced = Flin(obj.K) + obj.G'*Flin(obj.R);
             else
                 Fnonlin = obj.ForceVector(t, y);
             end
 
-            Fred = obj.LinearForceVectorShrink + Fnonlin(obj.K) + obj.G'*Fnonlin(obj.R);
+            Fred = obj.LinearForceVectorReduced + Fnonlin(obj.K) + obj.G'*Fnonlin(obj.R);
 
             % additionaly considerations of nonzero or time varying boundary conditions
             [b, db] = obj.getBCvalues(t);
@@ -173,7 +173,7 @@ classdef EQS_Element < handle
             end
         end
 
-        function ysred = shrinkSolution(obj, ys)
+        function ysred = reduceSolution(obj, ys)
             ysred = ys(obj.K, :);
         end
 

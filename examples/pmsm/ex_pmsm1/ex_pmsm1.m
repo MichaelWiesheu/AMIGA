@@ -15,7 +15,7 @@ Rotor.importSurface(srfRotor, regionsRotor, boundariesRotor);
 
 % Materials
 Rotor.resetMaterials();
-RotorCore = MAT_M27(Rotor, 1, "LaminationThickness", 0.5e-3);
+RotorCore = MAT_Magnetic(Rotor, 1, "FEMMname", "M-27 Steel", "LaminationThickness", 0.5e-3, "FillFactor", 0.95);
 RotorCore.FastRHSassembly = false;
 MAT_Air(Rotor, 2);
 Magnet1 = MAT_Magnet(Rotor, 3, mag(1), "Remanence", 1.4);
@@ -39,7 +39,7 @@ Stator.importSurface(srfStator, regionsStator, boundariesStator);
 
 % Materials
 Stator.resetMaterials();
-StatorCore = MAT_M27(Stator, 1, "LaminationThickness", 0.5e-3, "FillFactor", 0.98);
+StatorCore = MAT_Magnetic(Stator, 1, "FEMMname", "M-27 Steel", "LaminationThickness", 0.5e-3, "FillFactor", 0.95);
 MAT_Air(Stator, 2);
 StatorWindings = MAT_Copper(Stator, 3:14);
 StatorWindings.setConductivity(0);

@@ -1,8 +1,8 @@
-classdef MAT_Aluminum < MAT_Magnetic_OPT
+classdef MAT_Aluminum < MAT_Magnetic
 
     methods (Access = public)
         function obj = MAT_Aluminum(region, number)
-            obj@MAT_Magnetic_OPT(region, number);
+            obj@MAT_Magnetic(region, number);
             obj.RelativePermeability = 1;
             obj.Conductivity = 35e6;
             obj.Density = 2700;

@@ -1,11 +1,10 @@
-% https://www.mathcha.io/editor/B373wSBDtnqu5lXElGHX53QMGIjq7pg9h9jg3Z9
 
-function [srf, regions, boundaries, params, magnetization] = GEO_IPMrotor_V_1 (params)
+function [srf, regions, boundaries, params, magnetization] = GEO_IPMrotor_V_1(params)
     arguments
         params.preview = true;
         params.POLES = 4;
         params.Symmetry = 4;
-        params.REFINEMENT = [1, 0, 3, 0, 1];
+        params.REFINEMENT = [1, 0, 3, 0, 0];
     
         params.RRO = 50e-3;             % Rotor Radius Outer
         params.RRI = 14.55e-3;          % Rotor Radius Inner
@@ -34,199 +33,252 @@ function [srf, regions, boundaries, params, magnetization] = GEO_IPMrotor_V_1 (p
     % calculated parameters
     beta = pi/params.POLES;
     motorAngle = 2*beta;
-    gamma = atan(params.WMAG/params.DMAG);
-    delta = beta-gamma;
-    epsilon = deg2rad(params.MA/2)-beta;
-    phi1 = deg2rad(rad2deg(epsilon) + params.RA1 - 180);
-    phi2 = deg2rad(rad2deg(epsilon) + params.RA2 - 180);
+    magnetVec1 = [cosd(params.MA/2), -sind(params.MA/2)];
+    magnetVec2 = [-sind(params.MA/2), -cosd(params.MA/2)];
+    slitVec1 = [cosd(params.MA/2+params.RA1-180), -sind(params.MA/2+params.RA1-180)];
+    slitVec2 = [cosd(params.MA/2+params.RA2-180), -sind(params.MA/2+params.RA2-180)];
 
     % point definitions
-    point{1} = [cos(beta), sin(beta)]*params.RRI;
+    point{1} = [1, 0]*params.RRI;
     % magnet
-    point{2} = [cos(delta), sin(delta)]*(params.DMAG^2+params.WMAG^2)^0.5;
-    point{3} = point{2} + [cos(epsilon), -sin(epsilon)]*params.MW;
-    point{4} = point{2} + [-sin(epsilon), -cos(epsilon)]*params.MH;
-    point{5} = point{3} + [-sin(epsilon), -cos(epsilon)]*params.MH;
+    point{2} = [params.DMAG, -params.WMAG];
+    point{3} = point{2} + params.MW*magnetVec1;
+    point{4} = point{2} + params.MH*magnetVec2;
+    point{5} = point{4} + params.MW*magnetVec1;
     % rw points
-    point{6} = point{2} + [-cos(epsilon), sin(epsilon)]*params.RW4; 
-    point{7} = point{3} + [cos(epsilon), -sin(epsilon)]*params.RW2; 
-    point{8} = point{4} + [-cos(epsilon), sin(epsilon)]*params.RW5; 
-    point{9} = point{5} + [cos(epsilon), -sin(epsilon)]*params.RW3; 
+    point{6} = point{2} - params.RW4*magnetVec1;
+    point{7} = point{4} - params.RW5*magnetVec1;
+    point{8} = point{3} + params.RW2*magnetVec1;
+    point{9} = point{5} + params.RW3*magnetVec1;
 
-    point{10} = [(params.DMAG-params.DSLIT5)*cos(beta), (params.DMAG-params.DSLIT5)*sin(beta)];
-    point{11} = [(params.DMAG-params.DSLIT6)*cos(beta), (params.DMAG-params.DSLIT6)*sin(beta)];
+    point{10} = [params.DMAG-params.DSLIT5, -params.RS/2];
+    point{11} = [params.DMAG-params.DSLIT6, -params.RS/2];
     
-    point{12} = point{10} + [sin(beta), -cos(beta)]*params.RS/2;
-    point{13} = point{11} + [sin(beta), -cos(beta)]*params.RS/2;
+    point{12} = point{8} + params.LSLIT2*slitVec2;
+    point{13} = point{9} + params.LSLIT1*slitVec1;
 
-    point{14} = point{9} + [cos(phi1), -sin(phi1)]*params.LSLIT1;
-    point{15} = point{7} + [cos(phi2), -sin(phi2)]*params.LSLIT2;
-
-    point{16} = [params.RRI, 0];
-    point{17} = [point{5}(1), 0];
-    point{18} = [params.RRO, 0];
+    % fillets left
+    [point{14}, point{15}, point{16}, point{17}] = threePointRadius(point{6}, point{11}, point{10}, params.RF);
+    [point{18}, point{19}, point{20}, point{21}] = threePointRadius(point{7}, point{10}, point{11}, params.RF);
+    [point{22}, point{23}, point{24}, point{25}] = threePointRadius(point{4}, point{11}, point{7}, params.RF);
+    [point{26}, point{27}, point{28}, point{29}] = threePointRadius(point{2}, point{10}, point{6}, params.RF);
     
-    point{19} = vecnormalize(point{15})*params.RRO;
-    point{20} = vecnormalize(point{3})*params.RRO;
-    point{21} = vecnormalize(point{2})*params.RRO;
-    point{22} = vecnormalize(point{13})*params.RRO;
+    % fillets right
+    [point{30}, point{31}, point{32}, point{33}] = threePointRadius(point{8}, point{13}, point{12}, params.RF);
+    [point{34}, point{35}, point{36}, point{37}] = threePointRadius(point{9}, point{12}, point{13}, params.RF);
+    [point{38}, point{39}, point{40}, point{41}] = threePointRadius(point{3}, point{12}, point{8}, params.RF);
+    [point{42}, point{43}, point{44}, point{45}] = threePointRadius(point{5}, point{13}, point{9}, params.RF);
+   
+    % inside points
+    point{46} = 2/3*point{6} + 1/3*point{7};
+    point{47} = 1/3*point{6} + 2/3*point{7};
+    point{48} = 2/3*point{2} + 1/3*point{4};
+    point{49} = 1/3*point{2} + 2/3*point{4};
+    point{50} = 2/3*point{3} + 1/3*point{5};
+    point{51} = 1/3*point{3} + 2/3*point{5};
+    point{52} = 2/3*point{8} + 1/3*point{9};
+    point{53} = 1/3*point{8} + 2/3*point{9};
 
-    point{23} = point{10} - [sin(beta), -cos(beta)]*params.RS/2;
-    point{24} = point{11} - [sin(beta), -cos(beta)]*params.RS/2;
-    point{25} = vecnormalize(point{13})*params.RRI;
-
-    % hard coded (same discretization independent of parameters) / vs projected
+    point{54} = [point{17}(1), 0];
+    point{55} = [point{21}(1), 0];
+    point{56} = params.RRI*[cos(beta), -sin(beta)];
+    point{57} = params.RRO*[cos(beta), -sin(beta)];
+    point{58} = vecnorm(point{5})*[cos(beta), -sin(beta)];
+    point{59} = vecnormalize(point{11})*params.RRI;
+    
+    % Curves
+    % hard coded (same discretization independent of parameters)
     a1 = motorAngle/9; 
     a2 = 2*motorAngle/9;  
     a3 = 3*motorAngle/9; 
     a4 = beta-0.5*atan(params.RS/(params.RRO*2));
-%     a1 = atan2(point{19}(2), point{19}(1));
-%     a2 = atan2(point{20}(2), point{20}(1));
-%     a3 = atan2(point{21}(2), point{21}(1));
-%     a4 = atan2(point{22}(2), point{22}(1));
-    
+
     % circs defining the refinement of the motor
-    circ1 = nrbcirc(params.RRO, [0, 0], 0, a1);
-    circ2 = nrbcirc(params.RRO, [0, 0], a1, a2);
-    circ3 = nrbcirc(params.RRO, [0, 0], a2, a3);
-    circ4 = nrbcirc(params.RRO, [0, 0], a3, a4);
-    circ5 = nrbcirc(params.RRO, [0, 0], a4, beta+beta-a4);
-    % refine circle as wanted...
+    circ1 = nrbcirc(params.RRO, [0, 0], -beta, -beta+a1);
+    circ2 = nrbcirc(params.RRO, [0, 0], -beta+a1, -beta+a2);
+    circ3 = nrbcirc(params.RRO, [0, 0], -beta+a2, -beta+a3);
+    circ4 = nrbcirc(params.RRO, [0, 0], -beta+a3, -beta+a4);
+    circ5 = nrbcirc(params.RRO, [0, 0], -beta+a4, 0);
+    % refine circle if needed...
     circ1 = nrbrefine1D(circ1, params.REFINEMENT(1));
     circ2 = nrbrefine1D(circ2, params.REFINEMENT(2));
     circ3 = nrbrefine1D(circ3, params.REFINEMENT(3));
     circ4 = nrbrefine1D(circ4, params.REFINEMENT(4));
     circ5 = nrbrefine1D(circ5, params.REFINEMENT(5));
 
-    % Hard coded values for air gap, which needs to remain the same
-    A1 = motorAngle/9; 
-    A2 = 2*motorAngle/9;
-    A3 = 3*motorAngle/9; 
-    A4 = 4*motorAngle/9;
-    srf(1) = nrbruled(circ1, nrbcirc(params.RAG, [0, 0], 0, A1));
- 
-    % air right slit
-    [RS_Top1, RS_1fix1, RS_Top2] = line2radius(nrbline(point{3}, point{7}), nrbline(point{7}, point{15}), params.RF);
-    [RS_1fix2, RS_2fix1, RS_Right1] = line2radius(nrbline(point{7}, point{15}), nrbline(point{15}, point{14}), params.RF);
-    [RS_2fix2, RS_3fix1, RS_Right3] = line2radius(nrbline(point{15}, point{14}), nrbline(point{14}, point{9}), params.RF);
-    [RS_3fix2, RS_Bot3, RS_Bot2] = line2radius(nrbline(point{14}, point{9}), nrbline(point{9}, point{5}), params.RF);
-    % If inner angle of right curves is > 90 deg, manually increase, such that
-    % geometry can be compared to ones with angles of < 90 deg
-    if numel(RS_Top2.knots) == 6
-        RS_Top2 = nrbkntins(RS_Top2, [0.5, 0.5]);
-    end
-    if numel(RS_Right1.knots) == 6
-        RS_Right1 = nrbkntins(RS_Right1, [0.5, 0.5]);
-    end
-    if numel(RS_Right3.knots) == 6
-        RS_Right3 = nrbkntins(RS_Right3, [0.5, 0.5]);
-    end
-    if numel(RS_Bot2.knots) == 6
-        RS_Bot2 = nrbkntins(RS_Bot2, [0.5, 0.5]);
-    end
+    % nrbRight = threePointCircle(point{17}, point{15}, point{16});
+    % nrbMid = nrbdegelev(nrbline(point{15}, point{19}), 1);
+    % nrbLeft = threePointCircle(point{19}, point{21}, point{20});
+    % InnerSlitTop = nrbglue(nrbglue(nrbRight, nrbMid, 2, 1), nrbLeft, 2, 1);
+    % InnerSlitTop.knots = InnerSlitTop.knots/max(InnerSlitTop.knots);
+    nrbLeft = nrbreverse(threePointCircle(point{19}, point{21}, point{20}));
+    nrbMid = nrbdegelev(nrbline(point{19}, point{15}), 1);
+    nrbRight = nrbreverse(threePointCircle(point{17}, point{15}, point{16}));
+    InnerSlitTop = nrbglue(nrbglue(nrbLeft, nrbMid, 2, 1), nrbRight, 2, 1);
+    InnerSlitTop.knots = InnerSlitTop.knots/max(InnerSlitTop.knots);
 
-%     RS_Right1 = nrbdegelev(RS_Right1, 1);
-%     RS_Right3 = nrbdegelev(RS_Right3, 1);
-    RS_Top3 = nrbline(RS_1fix1.coefs(1:2, 1), RS_1fix2.coefs(1:2, 2));
-    temp = nrbglue(nrbdegelev(RS_Top1, 1), RS_Top2, 2, 1);
-    RS_Top = nrbglue(temp, nrbdegelev(RS_Top3, 1), 2, 1);
-    RS_Top = nrbglue(RS_Top, RS_Right1, 2, 1);
-    RS_Top.knots = RS_Top.knots / max(RS_Top.knots);
+    nrbRight = nrbdegelev(nrbline(point{2}, point{26}), 1);
+    if all(point{6} == point{29})
+        nrbMid = nrbdegelev(nrbline(point{26}, point{27}));
+    else
+        nrbMid = threePointCircle(point{26}, point{27}, point{28});
+    end
+    nrbLeft = nrbdegelev(nrbline(point{27}, point{14}), 1);
+    nrbLeft2 = threePointCircle(point{14}, point{17}, point{16});
+    InnerSlitRight = nrbglue(nrbglue(nrbglue(nrbRight, nrbMid, 2,1), nrbLeft, 2,1), nrbLeft2, 2,1);
+    InnerSlitRight.knots = InnerSlitRight.knots/max(InnerSlitRight.knots);
+
+    nrbRight = nrbdegelev(nrbline(point{4}, point{22}), 1);
+    if all(point{7} == point{22})
+        nrbMid = nrbdegelev(nrbline(point{22}, point{23}));
+    else
+        nrbMid = nrbreverse(threePointCircle(point{23}, point{22}, point{24}));
+    end
+    nrbLeft = nrbdegelev(nrbline(point{23}, point{18}), 1);
+    nrbLeft2 = nrbreverse(threePointCircle(point{21}, point{18}, point{20}));
+    InnerSlitLeft = nrbglue(nrbglue(nrbglue(nrbRight, nrbMid, 2,1), nrbLeft, 2,1), nrbLeft2, 2,1);
+    InnerSlitLeft.knots = InnerSlitLeft.knots/max(InnerSlitLeft.knots);
+
+    InnerSlit1 = nrbglue(nrbline(point{48}, point{46}), nrbline(point{46}, point{16}), 2, 1);
+    InnerSlit1.knots = InnerSlit1.knots/max(InnerSlit1.knots);
+    InnerSlit2 = nrbglue(nrbline(point{49}, point{47}), nrbline(point{47}, point{20}), 2, 1);
+    InnerSlit2.knots = InnerSlit2.knots/max(InnerSlit2.knots);
+
+    nrbRight = threePointCircle(point{37}, point{35}, point{36});
+    nrbMid = nrbdegelev(nrbline(point{35}, point{31}), 1);
+    nrbLeft = threePointCircle(point{31}, point{33}, point{32});
+    OuterSlitBot = nrbglue(nrbglue(nrbRight, nrbMid, 2, 1), nrbLeft, 2, 1);
+    OuterSlitBot.knots = OuterSlitBot.knots/max(OuterSlitBot.knots);
+
+    nrbRight2 = threePointCircle(point{33}, point{30}, point{32});
+    nrbRight = nrbdegelev(nrbline(point{30}, point{39}), 1);
+    if all(point{40} == point{41})
+        nrbMid = nrbdegelev(nrbline(point{39}, point{38}), 1);
+    else
+        nrbMid = nrbreverse(threePointCircle(point{38}, point{39}, point{40}));
+    end
+    nrbLeft = nrbdegelev(nrbline(point{38}, point{3}), 1);
     
-    RS_Right = nrbline(RS_2fix1.coefs(1:2, 1), RS_2fix2.coefs(1:2, 2));
+    OuterSlitRight = nrbglue(nrbglue(nrbglue(nrbRight2, nrbRight, 2,1), nrbMid, 2,1), nrbLeft, 2,1);
+    OuterSlitRight.knots = OuterSlitRight.knots/max(OuterSlitRight.knots);
 
-    RS_Bot1 = nrbline(RS_3fix1.coefs(1:2, 1), RS_3fix2.coefs(1:2, 2));
-    temp = nrbglue(RS_Right3, nrbdegelev(RS_Bot1, 1), 2, 1);
-    temp = nrbglue(temp, RS_Bot2, 2, 1);
-    RS_Bot = nrbglue(temp, nrbdegelev(RS_Bot3, 1), 2, 1);
-    RS_Bot.knots = RS_Bot.knots / max(RS_Bot.knots);
-
-    % right iron
-    srf(2) = nrbruled(nrbreverse(RS_Right), circ1);
-    % air
-    srf(3) = nrbruled(nrbreverse(RS_Top), circ2);
-    % air slit right
-    srf(4) = nrbcoons(nrbreverse(RS_Bot), nrbreverse(nrbextract(srf(3), 3)), nrbline(point{5}, point{3}), nrbextract(srf(2), 3));
-    % air
-    srf(5) = nrbruled(nrbextract(srf(3), 4), nrbcirc(params.RAG, [0, 0], A1, A2));
-    srf(6) = nrbruled(circ3, nrbcirc(params.RAG, [0, 0], A2, A3));
-    % iron
-    srf(7) = nrbruled(circ3, nrbline(point{3}, point{2}));
-
-    % Air slit left
-    [LS_Top1, LS_1fix1, LS_Top2] = line2radius(nrbline(point{2}, point{6}), nrbline(point{6}, point{12}), params.RF);
-    [LS_1fix2, LS_2fix1, LS_Left1] = line2radius(nrbline(point{6}, point{12}), nrbline(point{12}, point{13}), params.RF);
-    [LS_2fix2, LS_3fix1, LS_Left3] = line2radius(nrbline(point{12}, point{13}), nrbline(point{13}, point{8}), params.RF);
-    [LS_3fix2, LS_Bot3, LS_Bot2] = line2radius(nrbline(point{13}, point{8}), nrbline(point{8}, point{4}), params.RF);
-    if numel(LS_Top2.knots) == 6
-        LS_Top2 = nrbkntins(LS_Top2, [0.5, 0.5]);
+    nrbRight2 = nrbreverse(threePointCircle(point{34}, point{37}, point{36}));
+    nrbRight = nrbdegelev(nrbline(point{34}, point{43}), 1);
+    if all(point{44} == point{45})
+        nrbMid = nrbdegelev(nrbline(point{43}, point{42}), 1);
+    else
+        nrbMid = nrbreverse(threePointCircle(point{42}, point{43}, point{44}));
     end
-    if numel(LS_Left1.knots) == 6
-        LS_Left1 = nrbkntins(LS_Left1, [0.5, 0.5]);
-    end
-    if numel(LS_Left3.knots) == 6
-        LS_Left3 = nrbkntins(LS_Left3, [0.5, 0.5]);
-    end
-    if numel(LS_Bot2.knots) == 6
-        LS_Bot2 = nrbkntins(LS_Bot2, [0.5, 0.5]);
-    end
-
-    LS_Top3 = nrbline(LS_1fix1.coefs(1:2, 1), LS_1fix2.coefs(1:2, 2));
-    temp = nrbglue(nrbdegelev(LS_Top1, 1), LS_Top2, 2, 1);
-    LS_Top = nrbglue(temp, nrbdegelev(LS_Top3, 1), 2, 1);
-    LS_Top = nrbglue(LS_Top, LS_Left1, 2, 1);
-    LS_Top.knots = LS_Top.knots / max(LS_Top.knots);
+    nrbLeft = nrbdegelev(nrbline(point{42}, point{5}), 1);
     
-    LS_Left = nrbline(LS_2fix1.coefs(1:2, 1), LS_2fix2.coefs(1:2, 2));
+    OuterSlitLeft = nrbglue(nrbglue(nrbglue(nrbRight2, nrbRight, 2,1), nrbMid, 2,1), nrbLeft, 2,1);
+    OuterSlitLeft.knots = OuterSlitLeft.knots/max(OuterSlitLeft.knots);
 
-    LS_Bot1 = nrbline(LS_3fix1.coefs(1:2, 1), LS_3fix2.coefs(1:2, 2));
-    temp = nrbglue(LS_Left3, nrbdegelev(LS_Bot1, 1), 2, 1);
-    temp = nrbglue(temp, LS_Bot2, 2, 1);
-    LS_Bot = nrbglue(temp, nrbdegelev(LS_Bot3, 1), 2, 1);
-    LS_Bot.knots = LS_Bot.knots / max(LS_Bot.knots);
-    % iron
-    srf(8) = nrbruled(circ4, LS_Top);
+    OuterSlit1 = nrbglue(nrbline(point{32}, point{52}), nrbline(point{52}, point{50}), 2, 1);
+    OuterSlit1.knots = OuterSlit1.knots/max(OuterSlit1.knots);
+    OuterSlit2 = nrbglue(nrbline(point{36}, point{53}), nrbline(point{53}, point{51}), 2, 1);
+    OuterSlit2.knots = OuterSlit2.knots/max(OuterSlit2.knots);
+
+    % surfaces
+    % outer iron parts
+    srf(1) = nrbruled(OuterSlitBot, circ1);
+    srf(2) = nrbruled(OuterSlitRight, circ2);
+    srf(3) = nrbruled(nrbline(point{3}, point{2}), circ3);
+    srf(4) = nrbruled(InnerSlitRight, circ4);
+    srf(5) = nrbruled(nrbline(point{17}, point{54}), circ5);
+
+    % keyboard
+    % outer air slit
+    srf(6) = nrbruled(nrbextract(srf(1), 3), nrbline(point{36}, point{32}));
+    
+    u1 = nrbline(point{32}, point{33});
+    u2 = nrbline(point{50}, point{3});
+    v1 = OuterSlit1;
+    v2 = nrbextract(srf(2), 3);
+    srf(7) = nrbcoons(u1,u2,v1,v2);
+
+    u1 = nrbextract(srf(6), 4);
+    u2 = nrbline(point{51}, point{50});
+    v1 = OuterSlit2;
+    v2 = nrbextract(srf(7), 1);
+    srf(8) = nrbcoons(u1,u2,v1,v2);
+
+    u1 = nrbline(point{37}, point{36});
+    u2 = nrbline(point{5}, point{51});
+    v1 = OuterSlitLeft;
+    v2 = nrbextract(srf(8), 1);
+    srf(9) = nrbcoons(u1,u2,v1,v2);
+
     % magnet
-    srf(9) = nrbcoons(nrbline(point{4}, point{5}), nrbreverse(nrbextract(srf(7), 4)), nrbline(point{4}, point{2}), nrbextract(srf(4), 1));
-    % air slit left
-    srf(10) = nrbcoons(nrbreverse(LS_Bot), nrbextract(srf(8), 4), nrbextract(srf(9), 1), nrbreverse(LS_Left));
-    % air 
-    srf(11) = nrbruled(nrbextract(srf(8), 3), nrbcirc(params.RAG, [0, 0], A3, A4));
-    % iron
-    srf(12) = nrbruled(nrbextract(srf(9), 3), nrbline(point{16}, point{17}));
-    srf(13) = nrbruled(nrbextract(srf(4), 3), nrbline(point{17}, point{18}));
-    srf(14) = nrbruled(nrbcirc(params.RRI, [0, 0], 0, a4), nrbextract(srf(10), 3));
-    % in between patches
-    p1left = LS_Left.coefs(1:2, 1) + [-sin(beta); cos(beta)]*params.RS;
-    p2left = LS_Left.coefs(1:2, 2) + [-sin(beta); cos(beta)]*params.RS;
-    srf(15) = nrbruled(circ5, nrbline(LS_Left.coefs(1:2, 1), p1left));
-    srf(16) = nrbcoons(nrbextract(srf(10), 2), nrbline(p2left, p1left), nrbline(LS_Left.coefs(1:2, 2), p2left), nrbextract(srf(15), 4));
-    srf(17) = nrbruled(nrbextract(srf(16), 1), nrbcirc(params.RRI, [0, 0], a4, beta+(beta-a4)));
-    srf(18) = nrbruled(circ5, nrbcirc(params.RAG, [0, 0], A4, beta+(beta-A4)));
+    srf(10) = nrbruled(nrbextract(srf(3), 3), nrbline(point{50}, point{48}));
+    u1 = nrbextract(srf(8), 4);
+    u2 = nrbline(point{49}, point{48});
+    v1 = nrbline(point{51}, point{49});
+    v2 = nrbextract(srf(10), 4);
+    srf(11) = nrbcoons(u1,u2,v1,v2);
+    srf(12) = nrbruled(nrbextract(srf(11), 1), nrbline(point{5}, point{4}));
+
+    % inner air slit
+    srf(13) = nrbruled(nrbextract(srf(4), 3), InnerSlit1);
+    
+    u1 = nrbextract(srf(11), 4);
+    u2 = nrbline(point{20}, point{16});
+    v1 = InnerSlit2;
+    v2 = nrbextract(srf(13), 4);
+    srf(14) = nrbcoons(u1,u2,v1,v2);
+
+    srf(15) = nrbruled(InnerSlitLeft, nrbextract(srf(14), 1));
+    srf(16) = nrbruled(nrbextract(srf(14), 4), InnerSlitTop);
+
+    % lower iron parts
+    srf(17) = nrbruled(nrbline(point{57}, point{58}), nrbextract(srf(9), 1));
+    srf(18) = nrbruled(nrbline(point{58}, point{56}), nrbextract(srf(12), 4));
+    srf(19) = nrbruled(threePointCircle(point{56}, point{59}, [0,0]), nrbextract(srf(15), 3));
+
+    nrbRight = nrbextract(srf(5), 3);
+    nrbBot = nrbextract(srf(16), 4);
+    nrbTop = nrbline(point{55}, point{54});
+    nrbLeft = nrbline(point{21}, point{55});
+    srf(20) = nrbcoons(nrbBot, nrbTop, nrbLeft, nrbRight);
+    srf(21) = nrbruled(threePointCircle(point{59}, point{1}, [0,0]), nrbextract(srf(20), 1));
+    % 
+    % % air gap patches
+    srf(22) = nrbruled(nrbextract(srf(1), 4), nrbcirc(params.RAG, [0,0], -beta, -beta+a1));
+    srf(23) = nrbruled(nrbextract(srf(2), 4), nrbcirc(params.RAG, [0,0], -beta+a1, -beta+a2));
+    srf(24) = nrbruled(nrbextract(srf(3), 4), nrbcirc(params.RAG, [0,0], -beta+a2, -beta+a3));
+    srf(25) = nrbruled(nrbextract(srf(4), 4), nrbcirc(params.RAG, [0,0], -beta+a3, -beta+a4));
+    srf(26) = nrbruled(nrbextract(srf(5), 4), nrbcirc(params.RAG, [0,0], -beta+a4, 0));
+
+    % regions.Iron = [1:5, 17:21];
+    % regions.Air = [6:9, 13:16, 22:26];
+    % regions.Magnet1down = 10:12;
     % mirror patches
     nsrf = numel(srf);
     mirror = diag(ones(4, 1));
     mirror(2, 2) = -1;
-    for i = 1:14
-        srf(nsrf+i) = nrbtform(srf(i), mirror*vecrotz(-2*beta));
+    for iSrf = 1:nsrf
+        srf(nsrf+iSrf) = nrbtform(srf(iSrf), mirror);
+    end
+    regions.Iron = [1:5, 17:21, 27:31, 43:47];
+    regions.Air = [6:9, 13:16, 22:26, 32:35, 39:42, 48:52];
+    regions.Magnets = [10:12, 36:38];
+    regions.Magnet1down = 10:12;
+    regions.Magnet1up = 36:38;
+    % rotate
+    nsrf = numel(srf);
+    for iSrf = 1:nsrf
+        srf(iSrf) = nrbtform(srf(iSrf), vecrotz(beta));
     end
 
-    % region definition
-    regions.Iron = [2, 3, 7, 8, 12:14, 15,16,17, 30:32, 20,21,25,26];
-    regions.Air = [1, 4, 5, 6, 10, 11, 18, 22, 28, 19, 23, 24, 29];
-    regions.Magnets = [9, 27];
-    regions.Magnet1down = 9;
-    regions.Magnet1up = 27;
-
-    % boundary definition
-    boundaries.Dirichlet.patches = [14,17,32];
-    boundaries.Dirichlet.sides = [3,4,3];
-    boundaries.Coupling.patches = [1,5,6,11,18,29,24,23,19];
-    boundaries.Coupling.sides = [4,4,4,4,4,4,4,4,4];
+%     % boundary definition
+    boundaries.Dirichlet.patches = [19,21,45,47];
+    boundaries.Dirichlet.sides = [3,3,3,3];
+    boundaries.Coupling.patches = [22,23,24,25,26,48,49,50,51,52];
+    boundaries.Coupling.sides = [4,4,4,4,4,4,4,4,4,4];
 
     % magnetization
     magnetization = [pi/2-deg2rad(params.MA/2)+pi/params.POLES, -pi/2+deg2rad(params.MA/2)+pi/params.POLES];
-    
+
     % copy and rotate
     nsrf = numel(srf);
     regionsInit = regions;
@@ -258,59 +310,40 @@ function [srf, regions, boundaries, params, magnetization] = GEO_IPMrotor_V_1 (p
     end
 
     % Additional Boundaries if not full machine is simulated
-    if params.Symmetry == 1
-        % do nothing
-    else
-        nsrf = numel(srf);
-        boundaries.Periodic1.patches = [12,13,1];
-        boundaries.Periodic1.sides = [4,4,1];
-        boundaries.Periodic2.patches = nsrf-[2,1,13];
-        boundaries.Periodic2.sides = [4,4,1];
+    nsrf = numel(srf);
+    if params.Symmetry ~= 1
+        boundaries.Periodic1.patches = [17,18,22];
+        boundaries.Periodic1.sides = [3,3,1];
+        boundaries.Periodic2.patches = nsrf-[9,8,4];
+        boundaries.Periodic2.sides = [3,3,1];
     end
 
     if (params.preview)
         preview_nurbs(srf, regions);
-        % for i = 1:numel(point)
-        %     scatter(point{i}(1), point{i}(2), "black", "filled");
-        %     text(point{i}(1)+1e-4, point{i}(2), string(i))
+        % for iSrf = 1:numel(point)
+        %     scatter(point{iSrf}(1), point{iSrf}(2), "black", "filled");
+        %     text(point{iSrf}(1)+1e-5, point{iSrf}(2), string(iSrf))
         % end
+        % axis equal
     end
 
 end
 
-function [l1, l2, arc] = line2radius(line1, line2, radius)
-    assert(size(line1.coefs, 2)==2, "Line1 needs to be a line");
-    assert(size(line2.coefs, 2)==2, "Line2 needs to be a line");
-    assert(all(line1.coefs(1:2, 2)==line2.coefs(1:2, 1)), "Endpoint of line1 needs to be starting point of line2");
+% function crv = nrbrefine1D (crv, nctrlptsins)
+%     vals = linspace(0, 1, nctrlptsins+2);
+%     vals(nctrlptsins+2) = [];
+%     vals(1) = [];
+%     crv = nrbkntins(crv, vals);
+% end
 
-    p1 = line1.coefs(1:2, 1);
-    p2 = line1.coefs(1:2, 2);
-    p3 = line2.coefs(1:2, 2);
-
-    sp1 = vecnormalize(line1.coefs(1:2, end)-line1.coefs(1:2, 1));
-    sp2 = vecnormalize(line2.coefs(1:2, end)-line2.coefs(1:2, 1));
+% p1: startpoint, p2:endpoint, p3: center
+function circ = threePointCircle(p1, p2, p3)
+    assert(abs(vecnorm(p1-p3) - vecnorm(p2-p3)) < 1e-10);
     
-    alpha = acos(sum(sp1.*sp2));
-    % If angle is too small, replace radius by line
-    if alpha < 1e-4
-        warning("Small radius angle! Radius is removed!");
-        frac = 0.001; % share of "arc" which is replaced by line
-        l1 = nrbline(p1, frac*p1 + (1-frac)*p2);
-        arc = nrbline(frac*p1 + (1-frac)*p2, frac*p3 + (1-frac)*p2);
-        arc = nrbdegelev(arc, 1);
-        l2 = nrbline(frac*p3 + (1-frac)*p2, p3);
-        return
-    end
-    d = radius*tan(alpha/2);
-    P1 = p2-d*sp1;
-    l1 = nrbline(p1, P1);
-    P2 = p2+d*sp2;
-    l2 = nrbline(P2, p3);
-    rvec = vecnormalize(0.5*(sp1-sp2));
-    Pr = p2-(radius^2+d^2)^0.5*rvec;
-    
-    angle1 = atan2(P1(2)-Pr(2), P1(1)-Pr(1));
-    angle2 = atan2(P2(2)-Pr(2), P2(1)-Pr(1));
+    R = vecnorm(p3-p1);
+    angle1 = atan2(p1(2)-p3(2), p1(1)-p3(1));
+    angle2 = atan2(p2(2)-p3(2), p2(1)-p3(1));
+    % circ = nrbcirc(R, p3, angle1, angle2);
     
     angle1 = angle1 + 2*pi*(angle1<0);
     angle2 = angle2 + 2*pi*(angle2<0);
@@ -321,15 +354,34 @@ function [l1, l2, arc] = line2radius(line1, line2, radius)
         temp = angle1;
         angle1 = angle2;
         angle2 = temp;
-        arc = nrbreverse(nrbcirc(radius, Pr, angle1, angle2));
+        circ = nrbreverse(nrbcirc(R, p3, angle1, angle2));
     else
-        arc = nrbcirc(radius, Pr, angle1, angle2);
+        circ = nrbcirc(R, p3, angle1, angle2);
     end
 end
 
-function crv = nrbrefine1D (crv, nctrlptsins)
-    vals = linspace(0, 1, nctrlptsins+2);
-    vals(nctrlptsins+2) = [];
-    vals(1) = [];
-    crv = nrbkntins(crv, vals);
+% p1: startpoint, p2:endpoint, p3: center
+function [pLeft, pRight, pCenter, pMid] = threePointRadius(p1, p2, p3, radius)
+    v1 = vecnormalize(p3-p1);
+    v2 = vecnormalize(p2-p3);
+    
+    alpha = acos(sum(v1.*v2)); % inside angle of vectors
+    % If angle is too small, replace radius by line
+    if alpha < 1e-4
+        warning("Small radius angle! Radius is removed!");
+        frac = 0.001; % share of "arc" which is replaced by line
+        pLeft = frac*p1 + (1-frac)*p3;
+        pRight = frac*p2 + (1-frac)*p3;
+        pCenter = (pLeft+pRight)/2;
+        pMid = (pLeft+pRight)/2;
+        return
+    end
+    % d = radius*tan(alpha/2);
+    d = radius/tan((pi-alpha)/2);
+    pLeft = p3-d*v1;
+    pRight = p3+d*v2;
+
+    vR = vecnormalize(0.5*(v2-v1));
+    pCenter = p3+(radius^2+d^2)^0.5*vR;
+    pMid = pCenter - vR*radius;
 end

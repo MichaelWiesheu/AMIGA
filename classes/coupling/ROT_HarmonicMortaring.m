@@ -4,14 +4,27 @@ classdef ROT_HarmonicMortaring < CPL_HarmonicMortaring
         Inertia;
         thetaDOF;
         omegaDOF;
-        Beta = 1e-2;        % Friction coefficient
+        FrictionCoefficient;
+        Symmetry;
     end
 
     methods (Access = public)
-        function obj = ROT_HarmonicMortaring(region1, sides1, region2, sides2, loadFunction, inertia)
+        function obj = ROT_HarmonicMortaring(region1, sides1, region2, sides2, args)
+            arguments
+                region1; 
+                sides1;
+                region2; 
+                sides2;
+                args.LoadFunction = @(t) zeros(size(t));
+                args.Inertia = 1e-2;
+                args.FrictionCoefficient = 1e-2;
+                args.Symmetry = 1;
+            end
             obj@CPL_HarmonicMortaring(region1, sides1, region2, sides2);
-            obj.LoadFunction = loadFunction;
-            obj.Inertia = inertia;
+            obj.LoadFunction = args.LoadFunction;
+            obj.Inertia = args.Inertia;
+            obj.FrictionCoefficient = args.FrictionCoefficient;
+            obj.Symmetry = args.Symmetry;
         end
 
         function setHarmonics(obj, type, args)
@@ -55,7 +68,7 @@ classdef ROT_HarmonicMortaring < CPL_HarmonicMortaring
                 Klin(obj.a1DOFs, obj.couplingDOFs) = obj.Sgn1*obj.CouplingInterface1.CouplingMatrix *obj.MaterialParameter*obj.Region1.Length;
                 Klin(obj.couplingDOFs, obj.a1DOFs) = obj.Sgn1*obj.CouplingInterface1.CouplingMatrix'*obj.MaterialParameter*obj.Region1.Length;
                 Klin(obj.thetaDOF, obj.omegaDOF) = 1;
-                Klin(obj.omegaDOF, obj.omegaDOF) = -obj.Beta;
+                Klin(obj.omegaDOF, obj.omegaDOF) = -obj.FrictionCoefficient;
             end
         end
 
@@ -63,7 +76,7 @@ classdef ROT_HarmonicMortaring < CPL_HarmonicMortaring
             if y(obj.thetaDOF) ~= obj.CouplingInterface2.RotationAngle
                 obj.setRotationAngle(y(obj.thetaDOF));
             end
-            Tem = -y(obj.a2DOFs)'*obj.CouplingInterface2.CouplingMatrixDer*y(obj.couplingDOFs)*obj.MaterialParameter*obj.Region2.Length;
+            Tem = -y(obj.a2DOFs)'*obj.CouplingInterface2.CouplingMatrixDer*y(obj.couplingDOFs)*obj.MaterialParameter*obj.Region2.Length*obj.Symmetry;
             Fnonlin = sparse(obj.NumberDOFext+obj.NumberDOF, 1);
             Fnonlin(end) = Tem - obj.LoadFunction(t);
             if nargout == 2
@@ -83,9 +96,9 @@ classdef ROT_HarmonicMortaring < CPL_HarmonicMortaring
             J = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
             J(obj.a2DOFs, obj.thetaDOF) =       Bstder*lambda;
             J(obj.couplingDOFs, obj.thetaDOF) = Bstder'*a2;
-            J(obj.omegaDOF, obj.a2DOFs) =       (Bstder*lambda)';
-            J(obj.omegaDOF, obj.couplingDOFs) = a2'*Bstder;
-            J(obj.omegaDOF, obj.thetaDOF) =     a2'*Bstder2*lambda;
+            J(obj.omegaDOF, obj.a2DOFs) =       (Bstder*lambda)'*obj.Symmetry;
+            J(obj.omegaDOF, obj.couplingDOFs) = a2'*Bstder*obj.Symmetry;
+            J(obj.omegaDOF, obj.thetaDOF) =     a2'*Bstder2*lambda*obj.Symmetry;
         end
 
         function postprocess(obj, ts, ys, ~)

@@ -22,7 +22,7 @@ Rotor = IGA_RegionMagnetic([5, 5], [2,2], 0.12);
 Rotor.importSurface(srfRotor, regionsRotor, boundariesRotor);
 % Materials
 Rotor.resetMaterials();
-RotorCore = MAT_M27(Rotor, 1);
+RotorCore = MAT_Magnetic(Rotor, 1, "FEMMname", "M-27 Steel");
 RotorCore.setConductivity(0);
 RotroAir = MAT_Air(Rotor, 2);
 RotorMagnet1 = MAT_Magnet(Rotor, 3, magRotor(1), "Remanence", 1.4, "RelativePermeability", 1.045);
@@ -40,7 +40,7 @@ Stator = FEM_RegionMagnetic(0.12);
 Stator.importGMSH_m(msh, 1e-3);  
 % Materials
 Stator.resetMaterials();
-StatorCore = MAT_M27(Stator, 1);
+StatorCore = MAT_Magnetic(Stator, 1, "FEMMname", "M-27 Steel");
 StatorCore.setConductivity(0);
 StatorAir = MAT_Air(Stator, 2);
 StatorWindings = MAT_Copper(Stator, 3:50);

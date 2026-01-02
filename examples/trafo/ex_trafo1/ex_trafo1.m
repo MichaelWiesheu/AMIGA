@@ -7,7 +7,7 @@ addpath(genpath("../../../"));
 % Benchmark for inductance calculation for a nonlinear transformer from
 % "Inductance computation by incremental finite element analysis" 
 % https://ieeexplore.ieee.org/document/767144
-% also used in a different publication here:
+% also used in a this publication here:
 % "Computation of Differential Inductance and Flux Linkage Positional Derivative by a Sensitivity Approach"
 % https://ieeexplore.ieee.org/document/5350685
 
@@ -67,6 +67,13 @@ SimFull.addElement(Source);
 SimFull.addElement(CoilOuter);
 SimFull.addElement(CoilInner);
 
+%% Solving
+aField = SimFull.solveStatic();
+
+%% Postprocessing
+TrafoSim.plotMagneticFluxDensity();
+TrafoSim.plotMagneticPotentialLines();
+
 %% Indices
 aInd = SimFull.getIndicesReduced(TrafoSim);
 phiInd1 = SimFull.getIndicesReduced(Load);
@@ -74,14 +81,9 @@ phiInd2 = SimFull.getIndicesReduced(Source);
 iInd1 = SimFull.getIndicesReduced(CoilOuter);
 iInd2 = SimFull.getIndicesReduced(CoilInner);
 
-%% Postprocessing
-y1 = SimFull.solveStatic();
-TrafoSim.plotMagneticFluxDensity();
-TrafoSim.plotMagneticPotentialLines();
-
 %% Calculation of Inductance
-K = SimFull.StiffnessMatrixShrink(0, y1(SimFull.K));
-J = SimFull.JacobianMatrixShrink(0, y1(SimFull.K));
+K = SimFull.StiffnessMatrixReduced(0, aField(SimFull.K));
+J = SimFull.JacobianMatrixReduced(0, aField(SimFull.K));
 Kv = -J(aInd, aInd);
 X = -K(aInd, [iInd1, iInd2]);
 

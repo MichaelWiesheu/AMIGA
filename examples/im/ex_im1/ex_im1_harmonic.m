@@ -10,10 +10,9 @@ RotorField = IGA_RegionMagnetic([6,6], [2,2], 0.1);
 RotorField.importSurface(srfRotor, regionsRotor, boundariesRotor);
 % Materials
 RotorField.resetMaterials();
-RotorCore = MAT_M27(RotorField, 1, "LaminationThickness", 0.635e-4);
+RotorCore = MAT_Magnetic(RotorField, 1, "FEMMname", "M-27 Steel", "LaminationThickness", 0.5e-3, "FillFactor", 0.95);
 RotorCore.setLinear(true);
 RotorCore.setRelativePermeability(2000);
-RotorCore.setConductivity(0);
 MAT_Air(RotorField, 2);
 RotorBars = MAT_Aluminum(RotorField, 3:9);
 RotorBars.setConductivity(30e6);
@@ -65,10 +64,9 @@ StatorField = IGA_RegionMagnetic([5, 5], [2,2], 0.1);
 StatorField.importSurface(srfStator, regionsStator, boundariesStator);
 % Materials
 StatorField.resetMaterials();
-StatorCore = MAT_M27(StatorField, 1, "LaminationThickness", 0.635e-4);
+StatorCore = MAT_Magnetic(StatorField, 1, "FEMMname", "M-27 Steel", "LaminationThickness", 0.5e-3, "FillFactor", 0.95);
 StatorCore.setLinear(true);
 StatorCore.setRelativePermeability(2000);
-StatorCore.setConductivity(0);
 MAT_Air(StatorField, 2);
 StatorWindings = MAT_Copper(StatorField, 3:20);
 StatorWindings.setConductivity(0);

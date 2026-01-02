@@ -128,9 +128,9 @@ classdef  EQS_System < EQS_Element
             obj.getBCmatrices();
             y0 = y0(obj.K);
 
-            M = obj.MassMatrixShrink(tSpan(1));
+            M = obj.MassMatrixReduced(tSpan(1));
 
-            standardOptions = odeset('InitialStep', 1e-3, 'RelTol', 1e-3, 'AbsTol', 1e-6, 'Jacobian', @(t_, y_) obj.JacobianMatrixShrink(t_, y_), ...
+            standardOptions = odeset('InitialStep', 1e-3, 'RelTol', 1e-3, 'AbsTol', 1e-6, 'Jacobian', @(t_, y_) obj.JacobianMatrixReduced(t_, y_), ...
                 'Mass', M, 'MStateDependence', 'none', 'MassSingular', 'yes', 'Stats', 'on',  'OutputFcn', @(t_, y_, f_) obj.standardOutput(t_, y_, f_));
             standardOptions.("System") = obj;
 
@@ -174,9 +174,9 @@ classdef  EQS_System < EQS_Element
             y0red = y0(obj.K);
 
             Wred = W(obj.K, obj.K);
-            Kred = obj.StiffnessMatrixShrink(t, y0red);
-            Mred = obj.MassMatrixShrink(t, y0red);
-            Fred = obj.ForceVectorShrink(t, y0red);
+            Kred = obj.StiffnessMatrixReduced(t, y0red);
+            Mred = obj.MassMatrixReduced(t, y0red);
+            Fred = obj.ForceVectorReduced(t, y0red);
 
             res = (-1i*Wred*Mred + Kred)*y0red + Fred;
             rnorm = res'*res;
@@ -191,9 +191,9 @@ classdef  EQS_System < EQS_Element
                     y1red = y0red + tau*w;
 
                     % update system matrices
-                    Kred1 = obj.StiffnessMatrixShrink(t, y1red);
-                    Mred1 = obj.MassMatrixShrink(t, y1red);
-                    Fred1 = obj.ForceVectorShrink(t, y1red);
+                    Kred1 = obj.StiffnessMatrixReduced(t, y1red);
+                    Mred1 = obj.MassMatrixReduced(t, y1red);
+                    Fred1 = obj.ForceVectorReduced(t, y1red);
                     % check residual
                     res1 = (-1i*Wred*Mred1 + Kred1)*y1red + Fred1;
                     rnorm1 = res1'*res1;
@@ -606,8 +606,8 @@ classdef  EQS_System < EQS_Element
         end
 
         function res = solverFunction(obj, t, yred)
-            Kred = obj.StiffnessMatrixShrink(t, yred);
-            Fred = obj.ForceVectorShrink(t, yred);
+            Kred = obj.StiffnessMatrixReduced(t, yred);
+            Fred = obj.ForceVectorReduced(t, yred);
 
             res = Kred*yred + Fred;
         end
@@ -892,7 +892,7 @@ classdef  EQS_System < EQS_Element
             end
             Step = 1e-8;
             f0 = obj.solverFunction(t, y0red);
-            Jac_ana = full(obj.JacobianMatrixShrink(t, y0red));
+            Jac_ana = full(obj.JacobianMatrixReduced(t, y0red));
             Jac_num = zeros(size(Jac_ana));
             progressbar('testing Jac')
             for idof = 1:numel(dofsK)

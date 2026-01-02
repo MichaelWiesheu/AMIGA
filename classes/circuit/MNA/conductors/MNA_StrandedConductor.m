@@ -79,6 +79,7 @@ classdef MNA_StrandedConductor < EQS_Element & MNA_CircuitInterface
             obj.Solution.Current = ys(obj.iDOF, :);
             obj.Solution.FluxLinkage = obj.X'*ys(obj.aDOFs, :);
             obj.Solution.PowerLoss = -obj.Rcoil*obj.Solution.Current.^2;
+            obj.Solution.EnergyLoss = sum(gradient(ts).*obj.Solution.PowerLoss);
         end
 
         function J = getCurrentDensity(obj, t, x, ~, ~, reg)

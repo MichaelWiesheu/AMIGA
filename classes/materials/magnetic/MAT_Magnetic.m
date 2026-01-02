@@ -115,10 +115,20 @@ classdef MAT_Magnetic < MAT
             obj.CurrentPostprocessing(end).Regions = regions;
         end
 
-        function postprocess(obj, t, y, yprime)
-            obj.Solution.Time = t;
+        function postprocess(obj, ts, y, yprime)
+            obj.Solution.Time = ts;
             obj.Solution.Values = y;
             obj.Solution.ValuesDer = yprime;
+
+            if obj.IsLaminatedZ
+                coeff = 1/12*obj.getConductivity()*obj.LaminationThickness^2;
+                obj.Solution.PowerLoss = -int_coeff_Bdot2(obj.Space, obj.Mesh, yprime, coeff, "length", obj.Region.Length);
+            elseif obj.getConductivity() > 0
+                obj.Solution.PowerLoss = -int_sigma_E2(obj.Space, obj.Mesh, yprime, obj.getConductivity(), "length", obj.Region.Length);
+            else
+                obj.Solution.PowerLoss = zeros(size(ts));
+            end
+            obj.Solution.EnergyLoss = sum(obj.Solution.PowerLoss.*gradient(ts));
         end
 
         function loadFEMMmaterial(obj, femmName)

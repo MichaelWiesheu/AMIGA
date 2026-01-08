@@ -110,7 +110,7 @@ Motor.postprocess(angles, sol);
 figure
 plot(Coupling.Solution.Time, Coupling.Solution.Torque)
 %%
-Motor.plotMagneticFluxDensity(deg2rad(30));
+Motor.plotMagneticFluxDensity(deg2rad(44));
 
 %%
 t = deg2rad(20);

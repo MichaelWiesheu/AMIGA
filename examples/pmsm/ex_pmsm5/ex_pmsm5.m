@@ -40,17 +40,17 @@ paramsStator.PN = 8;
 paramsStator.SRI = 81e-3;
 paramsStator.RAG = 80.5e-3;
 paramsStator.SRO = 113.4e-3;
-paramsStator.PH = 1.55e-3;
+paramsStator.PH = 1.6e-3;
 paramsStator.PW = 4.2e-3;
 paramsStator.PR = 0.55e-3;
-paramsStator.SR1 = 0.55e-3;
+paramsStator.SR1 = 0.5e-3;
 paramsStator.HSO = 1e-3;
-paramsStator.WSO = 1.5e-3;
-paramsStator.PP1 = (197.72e-3/2 - 81e-3 - 8*1.55e-3 - 1e-3)/9;
+paramsStator.WSO = 1e-3;
+paramsStator.PP1 = (197.72e-3/2 - 81e-3 - 8*1.5e-3 - 1e-3)/9;
 paramsStator.PP2 = (5.3e-3 - 4.2e-3)/2;
 tempOpts = namedargs2cell(paramsStator);
 % Geometry
-[srfStator, regionsStator, boundariesStator, paramsStator] = GEO_HPWstator_1(tempOpts{:});
+[srfStator, regionsStator, boundariesStator, paramsStator] = GEO_HPNstator_1(tempOpts{:});
 % Discretization
 Stator = IGA_RegionMagnetic([2, 2], [2,2], 0.12);
 Stator.importSurface(srfStator, regionsStator, boundariesStator);

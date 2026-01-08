@@ -59,9 +59,9 @@ I0 = 3;
 pp = 2;
 
 StatorWindings.resetExcitations();
-PhaseU = EXC_Current(StatorWindings, phaseDefU, @(theta) I0*sin(pp*theta + phase0), "NumberWindings", nWind);
-PhaseV = EXC_Current(StatorWindings, phaseDefV, @(theta) I0*sin(pp*theta - 2/3*pi + phase0), "NumberWindings", nWind);
-PhaseW = EXC_Current(StatorWindings, phaseDefW, @(theta) I0*sin(pp*theta + 2/3*pi + phase0), "NumberWindings", nWind);
+PhaseU = EXC_Current(StatorWindings, phaseDefU, @(theta) I0*sin(pp*theta + phase0), "NumberWindings", nWind, "PlotColor", TUDa_getColor("9c"));
+PhaseV = EXC_Current(StatorWindings, phaseDefV, @(theta) I0*sin(pp*theta - 2/3*pi + phase0), "NumberWindings", nWind, "PlotColor", TUDa_getColor("4d"));
+PhaseW = EXC_Current(StatorWindings, phaseDefW, @(theta) I0*sin(pp*theta + 2/3*pi + phase0), "NumberWindings", nWind, "PlotColor", TUDa_getColor("1c"));
 
 % Area = Stator.Geometry(7).Area + Stator.Geometry(11).Area;
 % PhaseU = EXC_CurrentDensity(StatorWindings, [3,4,5,6], @(theta) I0/Area*nWind*sin(pp*theta + phase0));
@@ -74,7 +74,7 @@ Coupling.setHarmonics("automatic", "SymmetryType", "antiperiodic", "DofRatio", 0
 
 %% Matrix System
 Motor = PMSM_MotorClass(Rotor, Stator, Coupling);
-Motor.solveStatic();
+
 % Rotor.plotGeometry();
 % Stator.plotGeometry();
 % PhaseU.CircuitInterface.plotWindingCurrent();
@@ -82,6 +82,9 @@ Motor.solveStatic();
 % PhaseW.CircuitInterface.plotWindingCurrent();
 % axis off
 % exportgraphics(gcf, "Motor2.pdf")
+
+Motor.solveStatic();
+
 Motor.plotMagneticFluxDensity();
 Motor.plotMagneticPotentialLines(0, "nLevels", 30)
 

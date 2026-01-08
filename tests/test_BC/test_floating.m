@@ -14,12 +14,10 @@ magSim.importSurface(srf);
 
 %% Materials
 magSim.resetMaterials()
-Iron1 = MAT_M27(magSim, 1);
-Iron2 = MAT_M27(magSim, 3);
-Iron1.setLinear(true);
-Iron2.setLinear(true);
+Iron1 = MAT_Magnetic(magSim, 1, "RelativePermeability", 4000);
+Iron2 = MAT_Magnetic(magSim, 3, "RelativePermeability", 4000);
 Magnet1 = MAT_Magnet(magSim, 2, pi/2, "Remanence", 1.4);
-magSim.setEvaluationPoints([0.5;1.5])
+magSim.setEvaluationPoints([0.5; 1.5])
 
 %%
 magSim.plotGeometry()

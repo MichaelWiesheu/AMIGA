@@ -1,6 +1,6 @@
 
 
-function [srf, regions, boundaries, params] = GEO_HPWstator_1(params)
+function [srf, regions, boundaries, params] = GEO_HPNstator_1(params)
     arguments
         params.preview = true;
         params.Symmetry = 4;
@@ -141,10 +141,8 @@ function [srf, regions, boundaries, params] = GEO_HPWstator_1(params)
     nrbBot2 = nrbdegelev(nrbline(point{19}, point{30}), 1);
     nrbBot3 = nrbdegelev(nrbline(point{30}, point{20}), 1);
     nrbBot = nrbglue(nrbglue(nrbBot1, nrbBot2, 2, 1), nrbBot3, 2,1);
-
     nrbBot.knots = nrbBot.knots/max(nrbBot.knots);
 
-    % nrbBot = nrbreverse(nrbBot);
     nrbTop1 = nrbcirc(params.PR, point{10}, 1.25*pi, 1.5*pi);
     nrbTop2 = nrbdegelev(nrbline(point{21}, point{22}), 1);
     nrbTop12 = nrbglue(nrbTop1, nrbTop2, 2,1);
@@ -321,8 +319,8 @@ function [srf, regions, boundaries, params] = GEO_HPWstator_1(params)
         %     scatter(point{i}(1), point{i}(2), "black", "filled");
         %     text(point{i}(1)+1e-5, point{i}(2), string(i))
         % end
-        view(2)
-        axis equal
+        % view(2)
+        % axis equal
     end
 end
    

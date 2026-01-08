@@ -31,7 +31,7 @@ function varargout = int_steinmetz(spu, msh, deltaT, Az, args)
     gradNi_ai = sum(gradu.*permute(Az_el, [4,5,1,3,2]), 3);
     
     B_mag = (sum(gradNi_ai.^2, 1)).^0.5;
-    Bcoeff = fourierCoefficients(B_mag, 4);
+    Bcoeff = fourierForward(B_mag, 4);
     % fouerier coefficients
     Bhat = abs(Bcoeff);
     % ground frequencies
@@ -58,7 +58,8 @@ function varargout = int_steinmetz(spu, msh, deltaT, Az, args)
     % Bcoeff = Bcoeff(:,:,:,1:fMax,:);
     % t_test = reshape(linspace(0, T, 200), 1, 1, 1, 1, 1, []);
     % freqs = reshape(0:size(Bcoeff, 4)-1, 1, 1, 1, [])/T;
-    % 
+    % % N = size(Az, 2);
+    % % Brec = fourierInverse(Bcoeff, 4, N);
     % Brec = sum(real(Bcoeff.*exp(1i.*2*pi*freqs.*t_test)), 4);
     % 
     % figure(123)
@@ -73,7 +74,7 @@ function varargout = int_steinmetz(spu, msh, deltaT, Az, args)
     % ylabel("B amplitude");
     % title(sprintf("B of element %i at quadrature point %i", e, q))
     % hold on
-    % plot(squeeze(t_test), squeeze(Brec(1,q,1,1,e,:)))
+    % scatter(squeeze(t_test), squeeze(Brec(1,q,1,1,e,:)))
     % subplot(2,1,2);
     % stem(0:size(Bhat, 4)-1,squeeze(Bhat(:, q, :, :, e)));
     % xlabel("fourier coefficient")

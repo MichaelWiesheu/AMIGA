@@ -73,13 +73,15 @@ CoilSecondary.plotWindingCurrent("RadialPlot", false);
 
 %% Transient Simulation
 CoupledSim.solveHarmonicBalance(1/f, [], [1:3], [1:3], 20);
+%%
+CoupledSim.solveHarmonicBalance1(1/f, [], [1:3], 20);
 
 %%
-PrimaryFFT = fourierCoefficients(CoilPrimary.Solution.Current, 2);
+PrimaryFFT = fourierForward(CoilPrimary.Solution.Current, 2);
 PrimaryFundamental = PrimaryFFT(2)
 CoilPrimary.plotSolution();
 
-SecundaryFFT = fourierCoefficients(CoilSecondary.Solution.Current, 2);
+SecundaryFFT = fourierForward(CoilSecondary.Solution.Current, 2);
 SecundaryFundamental = SecundaryFFT(2)
 CoilSecondary.plotSolution();
 

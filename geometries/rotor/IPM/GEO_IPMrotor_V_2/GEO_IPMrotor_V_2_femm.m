@@ -44,7 +44,7 @@ function [params, magnetization] = GEO_IPMrotor_V_2_femm (params)
     point{8} = [point{6}(1), 0];
     % outer air slit
     point{9} = point{3} + params.LSLIT2*[cosd(params.RA2-180+params.MA/2), sind(params.RA2-180+params.MA/2)];
-    point{10} = point{4} + params.LSLIT1*[cosd(params.RA2-180+params.MA/2), sind(params.RA2-180+params.MA/2)];
+    point{10} = point{4} + params.LSLIT1*[cosd(params.RA1-180+params.MA/2), sind(params.RA1-180+params.MA/2)];
     point{11} = (params.RRI + params.RRO)/2*[cos(motorAngle/2), sin(motorAngle/2)];
 
     point{12} = params.RRI*[cos(motorAngle/2), -sin(motorAngle/2)];

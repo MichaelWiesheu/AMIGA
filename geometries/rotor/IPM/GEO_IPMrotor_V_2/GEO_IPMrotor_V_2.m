@@ -40,8 +40,8 @@ function [srf, regions, boundaries, params, magnetization] = GEO_IPMrotor_V_2 (p
     point{8} = [point{6}(1), 0];
     % outer air slit
     point{9} = point{3} + params.LSLIT2*[cosd(params.RA2-180+params.MA/2), sind(params.RA2-180+params.MA/2)];
-    point{10} = point{4} + params.LSLIT1*[cosd(params.RA2-180+params.MA/2), sind(params.RA2-180+params.MA/2)];
-    point{11} = (params.RRI + params.RRO)/2*[cos(motorAngle/2), sin(motorAngle/2)];
+    point{10} = point{4} + params.LSLIT1*[cosd(params.RA1-180+params.MA/2), sind(params.RA1-180+params.MA/2)];
+    point{11} = vecnorm(point{10})*[cos(motorAngle/2), sin(motorAngle/2)];
 
     % hard coded (same discretization independent of parameters) / vs projected
     % a1 = motorAngle/8; 
@@ -107,10 +107,9 @@ function [srf, regions, boundaries, params, magnetization] = GEO_IPMrotor_V_2 (p
 
     % region definition
     regions.Iron = [5:9,13:17,22:26,30:34];
+    regions.Air = [1:4,18:21, 10,12,27,29];
     regions.Magnet1down = 28;
     regions.Magnet1up = 11;
-    % regions.Magnets = [regions.Magnet1down, regions.Magnet1up];
-    regions.Air = [1:4,18:21, 10,12,27,29];
 
     % boundary definition
     boundaries.Dirichlet.patches = [14,15,16,31,32,33];
@@ -154,12 +153,11 @@ function [srf, regions, boundaries, params, magnetization] = GEO_IPMrotor_V_2 (p
 
     if (params.preview)
         preview_nurbs(srf, regions);
-
         % for i = 1:numel(point)
         %     scatter(point{i}(1), point{i}(2), "black", "filled");
         %     text(point{i}(1)+1e-4, point{i}(2), string(i))
         % end
-        view(2)
-        axis equal
+        % view(2)
+        % axis equal
     end
 end

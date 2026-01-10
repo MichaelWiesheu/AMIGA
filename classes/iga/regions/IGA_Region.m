@@ -666,6 +666,25 @@ classdef IGA_Region < EQS_System
             text(xmid(1,:), xmid(2,:), string(1:obj.NumberPatches), "HorizontalAlignment", "center", "VerticalAlignment", "middle", "FontSize", args.FontSize, "Color", args.Color);
         end
 
+        function plotPatchSideNumbers(obj, args)
+            arguments
+                obj 
+                args.FontSize = 14;
+                args.Color = "black";
+                args.Patches = 1:obj.NumberPatches;
+            end
+            xmid = zeros(2, numel(args.Patches), 4);
+            for iPatch = 1:numel(args.Patches)
+                for iBnd = 1:4
+                    nrb = nrbextract(obj.Geometry(args.Patches(iPatch)).nurbs, iBnd);
+                    mapval = nrbeval(nrb, 0.5);
+                    xmid(:,iPatch,iBnd) = mapval(1:2);
+                end
+            end
+            sideNumbers = reshape(repmat(1:4, [numel(args.Patches), 1]), [], 1);
+            text(xmid(1,:), xmid(2,:), string(sideNumbers(:)), "HorizontalAlignment", "center", "VerticalAlignment", "middle", "FontSize", args.FontSize, "Color", args.Color);
+        end
+
         function plotRegionNumbers(obj, args)
             arguments
                 obj 

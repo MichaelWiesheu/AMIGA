@@ -6,11 +6,11 @@ addpath(genpath("../../../"));
 %% Rotor Field
 [srfRotor, regionsRotor, boundariesRotor, paramsRotor] = GEO_IMrotor_C_1(preview=false);
 % Discretization
-RotorField = IGA_RegionMagnetic([3,3], [2,2], 0.1);
+RotorField = IGA_RegionMagnetic([3,3], [2,2], 0.1, "Symmetry", 4);
 RotorField.importSurface(srfRotor, regionsRotor, boundariesRotor);
 % Materials
 RotorField.resetMaterials();
-RotorCore = MAT_Magnetic(RotorField, 1, "FEMMname", "M-27 Steel", "LaminationThickness", 0.5e-3, "FillFactor", 0.95);
+RotorCore = MAT_Magnetic(RotorField, 1, "FEMMname", "M-27 Steel", "LaminationThickness", 0.5e-3, "FillFactor", 0.95, "Density", 7800);
 RotorCore.setLinear(true);
 RotorCore.setRelativePermeability(2000);
 MAT_Air(RotorField, 2);
@@ -59,7 +59,7 @@ end
 %% Stator Field
 [srfStator, regionsStator, boundariesStator, paramsStator] = GEO_DISstator_1(preview=false);
 % Discretization
-StatorField = IGA_RegionMagnetic([2, 2], [2,2], 0.1);
+StatorField = IGA_RegionMagnetic([2, 2], [2,2], 0.1, "Symmetry", 4);
 StatorField.importSurface(srfStator, regionsStator, boundariesStator);
 StatorField.calculatePlotPoints([5,5]);
 % Materials
@@ -138,7 +138,7 @@ Stator.addElement(PhaseW);
 
 %% Rotor-Stator Coupling
 load = @(t) 0;
-inertia = 0.039/4;
+inertia = 0.039;
 
 Coupling = ROT_HarmonicMortaring(RotorField, 2, StatorField, 2, "LoadFunction", load, "Inertia", inertia);
 nharm = 14;

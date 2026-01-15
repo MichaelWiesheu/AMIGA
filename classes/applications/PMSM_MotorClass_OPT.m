@@ -61,10 +61,10 @@ classdef PMSM_MotorClass_OPT < PMSM_MotorClass & OPT_System
             end
         end
     
-        function stop = outputFunction(obj, xnorm, optimValues, state)
+        function stop = outputFunction(obj, x, optimValues, state)
             stop = false;
-            x = xnorm.*(obj.UpperBounds-obj.LowerBounds) + obj.LowerBounds;
-            %assert(all(x==obj.LastTorquesx));
+            
+            % assert(all(x==obj.LastTorquesx));
             if ~isempty(obj.xsave1) && all(obj.xsave1 == x)
                 r = obj.rsave1;
             elseif ~isempty(obj.xsave2) && all(obj.xsave2 == x)

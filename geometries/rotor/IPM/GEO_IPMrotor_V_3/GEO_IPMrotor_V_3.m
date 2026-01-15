@@ -7,9 +7,9 @@ function [srf, regions, boundaries, params, magnetization] = GEO_IPMrotor_V_3(pa
         params.Symmetry = 8;
         params.REFINEMENT = [0, 0, 4, 0, 1, 0];
     
-        params.RRO = 78.6e-3;           % Rotor Radius Outer
+        params.RRO = 80e-3;           % Rotor Radius Outer
         params.RRI = 26.5e-3;           % Rotor Radius Inner
-        params.RAG = 78.9e-3;           % Radius Air Gap
+        params.RAG = 80.5e-3;           % Radius Air Gap
     
         params.DMAG = 20.5e-3;          % Distance Magnet Positioning 
         params.LSLIT1 = 3e-3;           % Air Slit Positioning

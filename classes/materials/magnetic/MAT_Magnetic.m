@@ -351,12 +351,19 @@ classdef MAT_Magnetic < MAT
         end
 
         function plotBH(obj)
-            b = 0:0.001:max(obj.Bvalues)*1.1;
-            h = b./obj.getPermeability(b);
+            if ~isempty(obj.Bvalues)
+                Bmax = max(obj.Bvalues)*1.1;
+            else
+                Bmax = 1;
+            end
+            B = -Bmax:0.001:Bmax;
+            H = obj.getMagneticFieldStrength(B, zeros(size(B)), zeros(size(B)), zeros(size(B)));
             % B-H curve
-            plot(h, b, "Color", "black", LineWidth=1.5)
-            hold on
-            scatter(obj.Hvalues, obj.Bvalues, "filled", "MarkerEdgeColor","black", "Marker","x","LineWidth",2)
+            plot(H, B, "Color", "black", LineWidth=1.5)
+            if ~isempty(obj.Bvalues)
+                hold on
+                scatter(obj.Hvalues, obj.Bvalues, "filled", "MarkerEdgeColor","black", "Marker","x","LineWidth",2)
+            end
             grid on
             xlabel("H (A/m)")
             ylabel("B (T)")

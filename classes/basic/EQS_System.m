@@ -592,6 +592,250 @@ classdef  EQS_System < EQS_Element
             obj.postprocess(tp, ytp, yprimetp);
             mytimer("HB", "stop");
         end
+
+        function y0red = solveHarmonicBalance1(obj, T, y0red, harmonics, nSample, verbose)
+            arguments
+                obj 
+                T 
+                y0red = [];
+                harmonics = 1; 
+                nSample = 20;
+                verbose = true;
+            end
+            nHarm = numel(harmonics);
+            kHarm = reshape(harmonics, 1, []);
+            obj.getBCmatrices();    % initialize BC matrices;
+            number_Kdofs = numel(obj.K);
+            if isempty(y0red)
+                y0red = zeros(number_Kdofs, nHarm);
+            end
+            mytimer("HBexp", "start");
+            % equidistant sampling points
+            tp = linspace(0, T, nSample+1);
+            tp = tp(1:end-1);
+            omega = 2*pi/T;
+            TwoT = 2/T;
+
+            % Initialize matrices, save linear ones for efficiency
+            if isempty(obj.Mlin)
+                [~, obj.Mlin] = obj.MassMatrix(0, zeros(obj.NumberDOF, 1));
+            end
+            if isempty(obj.Klin)
+                [~, obj.Klin] = obj.StiffnessMatrix(0, zeros(obj.NumberDOF, 1));
+            end
+            if isempty(obj.Flin)
+                [~, obj.Flin] = obj.ForceVector(0, zeros(obj.NumberDOF, 1));
+            end
+            Mlinred = obj.Mlin(obj.K, obj.K) + obj.Mlin(obj.K, obj.R)*obj.G + obj.G'*obj.Mlin(obj.R, obj.K) + obj.G'*obj.Mlin(obj.R, obj.R)*obj.G;
+            Klinred = obj.Klin(obj.K, obj.K) + obj.Klin(obj.K, obj.R)*obj.G + obj.G'*obj.Klin(obj.R, obj.K) + obj.G'*obj.Klin(obj.R, obj.R)*obj.G;
+            Flinred = obj.Flin(obj.K) + obj.G'*obj.Flin(obj.R); 
+
+            % indices for cos/sin coefficients
+            ind_yk = reshape(1:number_Kdofs*nHarm, number_Kdofs, nHarm);
+
+            % discrete evaluations of fourier expansion
+            yred_tp = reshape(real(sum(y0red.*exp(1i*TwoT*pi*kHarm.*reshape(tp,1,1,[])), 2)), numel(obj.K), numel(tp));
+            y_tp = obj.reconstructSolution(tp, yred_tp);
+
+            % evaluation of nonlinear state equation for sample points
+            f_nonlin_tp = zeros(size(yred_tp));
+            for itp = 1:nSample
+                t = tp(itp);
+                y = y_tp(:, itp);
+                yred = yred_tp(:, itp);
+                Knonlin = obj.StiffnessMatrix(t, y);
+                Knonlinred = Knonlin(obj.K, obj.K) + Knonlin(obj.K, obj.R)*obj.G + obj.G'*Knonlin(obj.R, obj.K) + obj.G'*Knonlin(obj.R, obj.R)*obj.G;
+                Fnonlin = obj.ForceVector(t, y);
+                Fnonlinred = Fnonlin(obj.K) + obj.G'*Fnonlin(obj.R);
+                % boundary conditions
+                [b, db] = obj.getBCvalues(t);
+                if any(b~=0, "all")
+                    Kmat = obj.Klin + Knonlin;
+                    Fnonlinred = Fnonlinred + (Kmat(obj.K, obj.R) + obj.G'*Kmat(obj.R, obj.R))*obj.H*b;
+                end
+                if any(db~=0, "all")
+                    Fnonlinred = Fnonlinred - obj.G'*obj.Mlin(obj.R,obj.R)*obj.H*db;
+                end
+                f_nonlin_tp(:, itp) = Knonlinred*yred + Fnonlinred;
+            end
+
+            gamma_k = zeros(number_Kdofs, nHarm);
+            for iHarm = 1:nHarm
+                k = harmonics(iHarm);
+                % linear contributions
+                gamma_k(:, iHarm) = Klinred*y0red(ind_yk(:, iHarm));
+                if k == 0
+                    gamma_k(:, iHarm) = 2*gamma_k(:, iHarm) + 2*Flinred;  % times 2 for compatibility with 2/T for nonlinear
+                end
+                % nonlinear contributions
+                gamma_k(:, iHarm) = gamma_k(:, iHarm) + 2/nSample*sum(f_nonlin_tp.*exp(-1i*k*omega*tp), 2);
+            end
+            
+            %%% generate residuum
+            res = zeros(number_Kdofs*nHarm, 1);
+            
+            % contributions cos terms
+            for iHarm = 1:nHarm
+                k = harmonics(iHarm);
+                yk = y0red(ind_yk(:, iHarm));
+                res(ind_yk(:, iHarm)) = 1i*Mlinred*yk*omega*k - gamma_k(:, iHarm);
+            end
+            
+            % rnorm = norm(abs(res));
+            rnorm = real(res)'*real(res) + imag(res)'*imag(res);
+
+            for iNewton = 1:obj.NewtonMaxIter
+                % Jacobian
+                rows = cell(0, 1);
+                cols = cell(0, 1);
+                vals = cell(0, 1);
+                % Jacobian (I): contributions from linear stiffness matrix
+                [rwsKlin, clsKlin, valsKlin] = find(Klinred);
+                for iHarm = 1:nHarm
+                    rows{end+1,1} = ind_yk(rwsKlin, iHarm);
+                    cols{end+1,1} = ind_yk(clsKlin, iHarm);
+                    vals{end+1,1} = -valsKlin;
+                    if harmonics(iHarm) == 0
+                        vals{end,1} = vals{end,1}*2;
+                    end
+                end
+                % Jacobian (II): contributions from nonlinearities
+                for itp = 1:nSample
+                    t = tp(itp);
+                    y = y_tp(:, itp);
+                    yred = yred_tp(:, itp);
+                    J_nonlin = obj.StiffnessMatrix(t, y) + obj.JacobianMatrix(t, y);
+                    Jred =  J_nonlin(obj.K, obj.K) + J_nonlin(obj.K, obj.R)*obj.G + obj.G'*J_nonlin(obj.R, obj.K) + obj.G'*J_nonlin(obj.R, obj.R)*obj.G;
+                    [rwsJ, clsJ, valsJ] = find(Jred);
+                    % % for efficiency: check if nonlinearities occur at the same indices
+                    % if itp == 1
+                    %     rwsJ1 = rwsJ;
+                    %     clsJ1 = clsJ;
+                    %     helpInd = numel(rows) + reshape(1:(nHarm)^2, nHarm, nHarm)';
+                    % end
+                    % % for efficiency: check if nonlinearities occur at the same indices
+                    % if (itp>1) &&(numel(rwsJ) == numel(rwsJ1)) && (numel(clsJ) == numel(clsJ1)) && all(rwsJ==rwsJ1) && all(clsJ==clsJ1)
+                    %     for iHarm = 1:nHarm
+                    %         k1 = harmonics(iHarm);
+                    %         for iHarm2 = 1:nHarm
+                    %             k2 = harmonics(iHarm2);
+                    %             vals{helpInd(iHarm,iHarm2)} = vals{helpInd(iHarm,iHarm2)} - 2/nSample*valsJ*exp(1i*omega*t*k2)*exp(-1i*omega*t*k1);
+                    %         end
+                    %     end
+                    % else    % otherwise generate new indices if it is different compared to before
+                        for iHarm = 1:nHarm
+                            k1 = harmonics(iHarm);
+                            for iHarm2 = 1:nHarm
+                                k2 = harmonics(iHarm2);
+                                rows{end+1,1} = ind_yk(rwsJ, iHarm);
+                                cols{end+1,1} = ind_yk(clsJ, iHarm2);
+                                vals{end+1,1} = - 2/nSample*valsJ*exp(1i*omega*t*k1)*exp(-1i*omega*t*k2);
+                            end
+                        end
+                    % end
+                end
+                % Jacobian (III): contributions from mass matrix
+                [rwsM, clsM, valsM] = find(Mlinred);
+                for iHarm = 1:nHarm
+                    k = harmonics(iHarm);
+                    rows{end+1,1} = ind_yk(rwsM, iHarm);
+                    cols{end+1,1} = ind_yk(clsM, iHarm);
+                    vals{end+1,1} = 1i*valsM*k*omega;
+                end
+                mytimer("HB1:Build", "start");
+                Jac = sparse(cell2mat(rows), cell2mat(cols), cell2mat(vals), number_Kdofs*nHarm, number_Kdofs*nHarm);
+                mytimer("HB1:Build", "stop");
+                mytimer("HB1:Solve", "start");
+                w = Jac\res;    %search direction
+                mytimer("HB1:Solve", "stop");
+                mytimer("HB1:Linesearch", "start");
+                for iLinesearch = 0:obj.LinesearchMaxIter
+                    tau = 0.5^iLinesearch;
+                    y1red = y0red - tau*reshape(w, numel(obj.K), nHarm);
+
+                    % discrete evaluations of fourier expansion
+                    yred_tp = reshape(real(sum(y1red.*exp(1i*pi*TwoT*kHarm.*reshape(tp,1,1,[])), 2)), numel(obj.K), numel(tp));
+                    y_tp = obj.reconstructSolution(tp, yred_tp);
+        
+                    % evaluation of nonlinear state equation for sample points
+                    f_nonlin_tp = zeros(size(yred_tp));
+                    for itp = 1:nSample
+                        t = tp(itp);
+                        y = y_tp(:, itp);
+                        yred = yred_tp(:, itp);
+                        mytimer("HB:StiffnessMatrix", "start")
+                        Knonlin = obj.StiffnessMatrix(t, y);
+                        mytimer("HB:StiffnessMatrix", "stop")
+                        Knonlinred = Knonlin(obj.K, obj.K) + Knonlin(obj.K, obj.R)*obj.G + obj.G'*Knonlin(obj.R, obj.K) + obj.G'*Knonlin(obj.R, obj.R)*obj.G;
+                        Fnonlin = obj.ForceVector(t, y);
+                        Fnonlinred = Fnonlin(obj.K) + obj.G'*Fnonlin(obj.R);
+                        % boundary conditions
+                        [b, db] = obj.getBCvalues(t);
+                        if any(b~=0, "all")
+                            Kmat = obj.Klin + Knonlin;
+                            Fnonlinred = Fnonlinred + (Kmat(obj.K, obj.R) + obj.G'*Kmat(obj.R, obj.R))*obj.H*b;
+                        end
+                        if any(db~=0, "all")
+                            Fnonlinred = Fnonlinred - obj.G'*obj.Mlin(obj.R,obj.R)*obj.H*db;
+                        end
+                        f_nonlin_tp(:, itp) = Knonlinred*yred + Fnonlinred;
+                    end
+        
+                    % fourier coefficients for cos terms
+                    gamma_k = zeros(number_Kdofs, nHarm);
+                    for iHarm = 1:nHarm
+                        k = harmonics(iHarm);
+                        % linear contributions
+                        gamma_k(:, iHarm) = Klinred*y1red(ind_yk(:, iHarm));
+                        if k == 0
+                            gamma_k(:, iHarm) = 2*gamma_k(:, iHarm) + 2*Flinred;  % times 2 for compatibility with 2/T for nonlinear
+                        end
+                        % nonlinear contributions
+                        gamma_k(:, iHarm) = gamma_k(:, iHarm) + 2/nSample*sum(f_nonlin_tp.*exp(-1i*k*omega*tp), 2);
+                    end
+                    
+                    %%% generate residuum
+                    res1 = zeros(number_Kdofs*nHarm, 1);
+                    % contributions cos terms
+                    for iHarm = 1:nHarm
+                        k = harmonics(iHarm);
+                        yk = y1red(ind_yk(:, iHarm));
+                        res1(ind_yk(:, iHarm)) = 1i*Mlinred*yk*omega*k - gamma_k(:, iHarm);
+                    end
+                    % rnorm1 = norm(abs(res1));
+                    rnorm1 = real(res1)'*real(res1) + imag(res1)'*imag(res1);
+
+                    if rnorm1<rnorm || rnorm1 < obj.NewtonTolerance
+                        res = res1;
+                        rnorm = rnorm1;
+                        y0red = y1red;
+                        if verbose
+                            disp(['NewtonIter: ' 9 num2str(iNewton) 9 'Residual: ' 9 num2str(rnorm1) 9 'Linesearch ' num2str(iLinesearch)]);
+                        end
+                        break;
+                    end
+                end
+                mytimer("HB:Linesearch", "stop");
+                if iLinesearch == obj.LinesearchMaxIter
+                    res = res1;
+                    rnorm = rnorm1;
+                    y0red = y1red;
+                    if verbose
+                        disp(['NewtonIter: ' 9 num2str(iNewton) 9 'Residual: ' 9 num2str(rnorm1) 9 'Linesearch max value ' num2str(iLinesearch)]);
+                    end
+                end
+                if rnorm1 < obj.NewtonTolerance
+                    break
+                end 
+            end
+
+            yred_tp = reshape(sum(y0red.*[cos(omega*kHarm.*reshape(tp,1,1,[])), sin(omega*kSin.*reshape(tp,1,1,[]))], 2), numel(obj.K), numel(tp));
+            yredprime_tp = reshape(sum(y0red.*[-kHarm.*sin(omega*kHarm.*reshape(tp,1,1,[])), kSin.*cos(omega*kSin.*reshape(tp,1,1,[]))], 2), numel(obj.K), numel(tp));
+            
+            [ytp, yprimetp] = obj.reconstructSolution(tp, yred_tp, yredprime_tp);
+            obj.postprocess(tp, ytp, yprimetp);
+            mytimer("HB", "stop");
+        end
         
         function stop = standardOutput(obj, t, y, flag)
             stop = false;

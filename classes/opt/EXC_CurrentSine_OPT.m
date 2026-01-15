@@ -48,13 +48,12 @@ classdef EXC_CurrentSine_OPT < EXC_CurrentSine & OPT_Element
         end
 
         function optimizationUpdate(obj, x)
-            if obj.ParentRegion.NumberOptimizationParameters == 0 
-                return 
+            if ~isempty(obj.ParentRegion.dCdP)
+                obj.updateExcitation(); 
             end
-
             % TBD CHECK IF THERE IS GEOMETRY-FUNCTION of PARENT-ELEMENT
             % If so: update, adjust also derivatives for change in coil size
-            obj.updateExcitation();
+            
 
             % Update current
             indCurrent = findStructName(obj.ParentRegion.OptimizationParameters, "IApp");

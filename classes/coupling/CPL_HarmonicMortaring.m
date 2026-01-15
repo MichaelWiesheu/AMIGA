@@ -155,7 +155,7 @@ classdef CPL_HarmonicMortaring < EQS_Element
                     obj.setRotationAngle(obj.RotationFunction(t));
                     obj.Region1.Solution.RotationAngle(iT) = obj.RotationFunction(t);
                 end
-                obj.Solution.Torque(iT) = -obj.MaterialParameter*a2(:,iT)'*obj.CouplingInterface2.CouplingMatrixDer*obj.Solution.Values(:,iT)*obj.Region2.Length;
+                obj.Solution.Torque(iT) = -obj.MaterialParameter*a2(:,iT)'*obj.CouplingInterface2.CouplingMatrixDer*obj.Solution.Values(:,iT)*obj.Region2.Length*obj.Region2.Symmetry;
             end
         end
 

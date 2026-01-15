@@ -3,6 +3,7 @@ classdef MAT_Magnet < MAT_Magnetic
         Br;
         Angle;
         Hc;
+        HBsplineNonshift, HBsplineNonshiftDer
     end
     methods (Access = public)
         function obj = MAT_Magnet(region, number, remanenceDirection, args)
@@ -22,8 +23,9 @@ classdef MAT_Magnet < MAT_Magnetic
             end
             obj@MAT_Magnetic(region, number, "CostPerKG", args.CostPerKG, "Conductivity", args.Conductivity, "Density", args.Density, ...
                 "PlotAlpha", args.PlotAlpha, "PlotColor", args.PlotColor, "RelativePermeability", args.RelativePermeability, "FEMMname", args.FEMMname);
-            
-            obj.Br = args.Remanence;
+            if isempty(args.FEMMname)
+                obj.Br = args.Remanence;
+            end
 
             if isnumeric(remanenceDirection)
                 obj.Angle = @(x,y) ones(size(x))*remanenceDirection;
@@ -33,36 +35,90 @@ classdef MAT_Magnet < MAT_Magnetic
                 error("MAT_Magnet:The remanence direction must be either a scalar or a function depending on x and y");
             end
         end
+
+        function [Knonlin, Klin] = StiffnessMatrix(obj, t, y)
+            Knonlin = sparse(obj.Space.ndof, obj.Space.ndof);
+            if nargout == 2
+                if obj.IsLinearMAG
+                    nu = obj.getReluctivity();
+                    Klin = - obj.Mesh.length*int_gradu_gradv(obj.Space, obj.Space, obj.Mesh, nu);
+                else
+                    Klin = sparse(obj.Space.ndof, obj.Space.ndof);
+                end
+            end
+        end
         
         function [Fnonlin, Flin] = ForceVector(obj, t, y)
-            Fnonlin = sparse(obj.Space.ndof, 1);
+            if obj.IsLinearMAG
+                Fnonlin = sparse(obj.Space.ndof, 1);
+            else
+                Fnonlin = -obj.Mesh.length*int_gradv_H_bot(obj.Space, obj.Space, obj.Mesh, y, obj);
+            end
+
             if nargout == 2
-                Flin = obj.Mesh.length*int_gradv_Br_bot(obj.Space, obj.Mesh, obj);
+                if obj.IsLinearMAG
+                    Flin = obj.Mesh.length*int_gradv_Br_bot(obj.Space, obj.Mesh, obj);
+                else
+                    Flin = zeros(obj.Space.ndof, 1);
+                end
+            end
+        end
+
+        function J = JacobianMatrix(obj, t, y)
+            if obj.IsLinearMAG
+                J = sparse(obj.Space.ndof, obj.Space.ndof);
+            else
+                J = -obj.Mesh.length*int_d_da_gradv_H_bot(obj.Space, obj.Space, obj.Mesh, y, obj);
             end
         end
 
         % overwrite and extend basic import from isotropic material
-        % function loadFEMMmaterial(obj, femmName)
-        %     obj.Name = femmName;
-        %     materialStruct = parseFEMMmagnetic(femmName);
-        %     if isempty(materialStruct)
-        %         error('MAT_Magnetic: FEMM Material not found');
-        %     end
-        %     obj.setConductivity(materialStruct.Sigma*1e6);
-        %     obj.setRelativePermeability(materialStruct.Mu_x);
-        %     obj.setCoercivity(materialStruct.H_c);
-        %     % obj.Br = 
-        %     if isempty(materialStruct.BH)
-        %         obj.IsLinearMAG = true;
-        %     else
-        %         obj.IsLinearMAG = false;
-        %         BHsymmetric = [flip(-materialStruct.BH(2:end, :), 1); materialStruct.BH];
-        %         obj.Bvalues = BHsymmetric(:,1)';
-        %         obj.Hvalues = BHsymmetric(:,2)' - obj.Hc;
-        %         % 
-        %         obj.fitHBspline(true);
-        %     end
-        % end
+        function loadFEMMmaterial(obj, femmName)
+            obj.Name = femmName;
+            materialStruct = parseFEMMmagnetic(femmName);
+            if isempty(materialStruct)
+                error('MAT_Magnetic: FEMM Material not found');
+            end
+            obj.setConductivity(materialStruct.Sigma*1e6);
+            obj.setRelativePermeability(materialStruct.Mu_x);
+            obj.setCoercivity(materialStruct.H_c);
+
+            if isempty(materialStruct.BH)
+                obj.IsLinearMAG = true;
+                obj.Br = obj.Hc*(obj.Mu0*obj.RelativePermeability);
+            else
+                obj.IsLinearMAG = false;
+                BHsymmetric = [flip(-materialStruct.BH(2:end, :), 1); materialStruct.BH];
+                obj.Bvalues = BHsymmetric(:,1)';
+                obj.Hvalues = BHsymmetric(:,2)' - obj.Hc;
+                % 
+                obj.fitHBspline(true);
+                BHspline = pchip(obj.Hvalues, obj.Bvalues);
+                obj.Br = ppval(BHspline, 0);
+            end
+        end
+
+        % overwrite to extend to extrapolate to both sides
+        function fitHBspline(obj, extendBH)
+            arguments
+                obj 
+                extendBH (1,1) logical = true;
+            end
+            % extend B and H manually by three linear points for smooth extrapolation of vacuum permeability
+            if extendBH
+                deltaH = obj.Hvalues(end) - obj.Hvalues(1);
+                deltaB = obj.Mu0*deltaH;
+                obj.Hvalues = [obj.Hvalues(1) - deltaH*(1:3), obj.Hvalues, obj.Hvalues(end) + deltaH*(1:3)];
+                obj.Bvalues = [obj.Bvalues(1) - deltaB*(1:3), obj.Bvalues, obj.Bvalues(end) + deltaB*(1:3)];
+            end
+            obj.HBspline = pchip(obj.Bvalues, obj.Hvalues);
+            obj.HBsplineDer = fnder(obj.HBspline);
+            obj.HBsplineDer2 = fnder(obj.HBsplineDer);
+            obj.HBsplineInt = fnint(obj.HBspline);
+
+            obj.HBsplineNonshift = pchip(obj.Bvalues, obj.Hvalues + obj.Hc);
+            obj.HBsplineNonshiftDer = fnder(obj.HBsplineNonshift);
+        end
 
         function setCoercivity(obj, Hc)
             obj.Hc = Hc;
@@ -75,9 +131,19 @@ classdef MAT_Magnet < MAT_Magnetic
 
         function [Hx, Hy] = getMagneticFieldStrength(obj, Bx, By, x, y)
             alpha = obj.Angle(x,y);
-            nu = obj.getReluctivity((Bx.^2+By.^2).^0.5);
-            Hx = nu.*(Bx - obj.Br*cos(alpha));
-            Hy = nu.*(By - obj.Br*sin(alpha));
+            if obj.IsLinearMAG
+                nu = obj.getReluctivity((Bx.^2+By.^2).^0.5);
+                Hx = nu.*(Bx - obj.Br*cos(alpha));
+                Hy = nu.*(By - obj.Br*sin(alpha));
+            else
+                Bparallel      = cos(alpha).*Bx - sin(alpha).*By;
+                Bperpendicular = sin(alpha).*Bx + cos(alpha).*By;
+                nu_bot = 1/(obj.RelativePermeability*obj.Mu0);
+                Hparallel = ppval(obj.HBspline, Bparallel);
+                Hperpendicular = nu_bot.*Bperpendicular;
+                Hx =  cos(alpha).*Hparallel + sin(alpha).*Hperpendicular;
+                Hy = -sin(alpha).*Hparallel + cos(alpha).*Hperpendicular;
+            end
         end
 
         function E = getEnergyDensity(obj, Bx, By, x, y)
@@ -106,6 +172,36 @@ classdef MAT_Magnet < MAT_Magnetic
             nu = obj.getReluctivity(B); 
             % int(H.dB) from -Hc to H. see https://www.femm.info/wiki/PMEnergy#ref3
             C = 0.5.*nu.*Balpha.^2 + 0.5.*nu.*Bbeta.^2; 
+        end
+
+
+        function plotBH(obj)
+            if ~isempty(obj.Bvalues)
+                Bmax = max(obj.Bvalues)*2.1;
+            else
+                Bmax = obj.Br*1.1;
+            end
+            B = -Bmax:0.001:Bmax;
+            if obj.IsLinearMAG
+                H = (B-obj.Br)./(obj.RelativePermeability*obj.Mu0);
+            else
+                H = ppval(obj.HBspline, B);
+            end
+            % B-H curve
+            plot(H, B, "Color", "black", LineWidth=1.5)
+            if ~isempty(obj.Bvalues)
+                hold on
+                scatter(obj.Hvalues, obj.Bvalues, "filled", "MarkerEdgeColor","black", "Marker","x","LineWidth",2)
+            end
+            grid on
+            xlabel("H (A/m)")
+            ylabel("B (T)")
+            title("B-H-curve")
+        end
+
+        function plotCharacteristics(obj)
+            figure("Name", "Material Characteristics");
+            obj.plotBH();
         end
     end
 end

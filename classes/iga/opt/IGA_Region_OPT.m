@@ -313,13 +313,23 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
             obj.OptimizationControlPoints(pos).Angles = atan2(obj.ControlPoints(numbers, 2), obj.ControlPoints(numbers, 1));
         end
 
-        function plotOptimizationControlPoints(obj)
-            numbers = [];
-            for iCtrlPts = 1:numel(obj.OptimizationControlPoints)
-                numbers = [numbers, reshape(obj.OptimizationControlPoints(iCtrlPts).Numbers, 1, [])];
+        function plotOptimizationControlPoints(obj, args)
+            arguments
+                obj 
+                args.DrawText (1,1) logical = false;
+                args.FontSize = 14;
+                args.MarkerSize = 15;
+                args.Color = TUDa_getColor("9b");
             end
-            scatter(obj.ControlPoints(numbers, 1), obj.ControlPoints(numbers, 2), "filled", "red")
-            text(obj.ControlPoints(numbers, 1), obj.ControlPoints(numbers, 2), string(numbers), "HorizontalAlignment", "center", "VerticalAlignment", "middle");
+            indices = [];
+            for iCtrlPts = 1:numel(obj.OptimizationControlPoints)
+                indices = [indices, reshape(obj.OptimizationControlPoints(iCtrlPts).Numbers, 1, [])];
+            end
+
+            scatter(obj.ControlPoints(indices, 1), obj.ControlPoints(indices, 2), "filled", 'MarkerFaceColor', args.Color, 'SizeData', args.MarkerSize, Marker='o')
+            if args.DrawText
+                text(obj.ControlPoints(indices, 1), obj.ControlPoints(indices, 2), string(indices), "HorizontalAlignment", "center", "VerticalAlignment", "middle", "FontSize", args.FontSize);
+            end
         end
 
         function stop = plotFunction(obj, x, optimValues, state)

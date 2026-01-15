@@ -14,7 +14,7 @@ Rotor.importSurface(srfRotor, regionsRotor, boundariesRotor);
 % Materials
 Rotor.resetMaterials();
 RotorCore = MAT_M27_OPT(Rotor, 1); %MAT_Magnetic_OPT(Rotor, 1, "FEMMname", "M-27", PlotColor=[0.9,0.9,0.9]);
-RotorAir = MAT_Air(Rotor, 2);
+RotorAir = MAT_Air_2nd(Rotor, 2);
 RotorMagnet = MAT_Magnet_OPT(Rotor, 3, mag, "Remanence", 1.4);
 % Boundary Conditions
 Rotor.resetBoundaryConditions()
@@ -33,8 +33,8 @@ Stator = IGA_RegionMagnetic_OPT([3, 3], [2,2], 0.1);
 Stator.importSurface(srfStator, regionsStator, boundariesStator);
 % Materials
 StatorCore = MAT_M27_OPT(Stator, 1);
-StatorAir = MAT_Air(Stator, 2);
-StatorWindings = MAT_Copper(Stator, 3:14);
+StatorAir = MAT_Air_2nd(Stator, 2);
+StatorWindings = MAT_Copper_2nd(Stator, 3:14);
 % Boundary Conditions
 Stator.resetBoundaryConditions()
 IGA_BCdirichlet(Stator,1);

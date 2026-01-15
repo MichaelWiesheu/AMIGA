@@ -15,6 +15,7 @@ classdef IGA_Region < EQS_System
         BoundaryInterfaces;                 % boundary information
         ControlPoints;                      % control points and weights
         NumberPatches;                      % patch counter
+        Symmetry;                           % Symmetry factor, 1 = full model
 
         % computation of spaces and meshes
         Spaces, SpacesEval;                 % space stores the shape functions of discrete spaces
@@ -47,11 +48,13 @@ classdef IGA_Region < EQS_System
                 degrees (1, 2) double = [2, 2];
                 length (1, 1) double = 1;
                 args.DegreeQuadrature = degrees + [1, 1];
+                args.Symmetry = 1;
             end
             obj.SubdivisionsPatches = subdivisions;
             obj.FormFunctionDegree = degrees;
             obj.Length = length;
             obj.DegreeQuadrature = args.DegreeQuadrature;
+            obj.Symmetry = args.Symmetry;
 
             obj.resetMaterials();
             obj.resetBoundaryConditions();
@@ -825,7 +828,7 @@ classdef IGA_Region < EQS_System
         function plotControlPoints(obj, args)
             arguments
                 obj 
-                args.DrawText (1,1) logical = true;
+                args.DrawText (1,1) logical = false;
                 args.FontSize = 14;
                 args.Indices = 1:size(obj.ControlPoints, 1);
                 args.MarkerSize = 15;

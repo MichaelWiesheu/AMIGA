@@ -67,7 +67,7 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
             indTorque = findStructName(obj.OptimizationResponses, "Torque");
             if ~isempty(indTorque)
                 nu0 = obj.MaterialParameter;
-                r(indTorque) = obj.Sgn2*nu0*a2'*obj.CouplingInterface2.CouplingMatrixDer*lambda*obj.Region2.Length;
+                r(indTorque) = obj.Sgn2*nu0*a2'*obj.CouplingInterface2.CouplingMatrixDer*lambda*obj.Region2.Length*obj.Region2.Symmetry;
             end
         end
 
@@ -82,7 +82,7 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
                 nu0 = obj.MaterialParameter;
                 drdy(indTorque, :) = obj.Sgn2*nu0*[sparse(obj.Region1.NumberDOF, 1); ...
                     obj.CouplingInterface2.CouplingMatrixDer*lambda; ...
-                    obj.CouplingInterface2.CouplingMatrixDer'*a2] *obj.Region2.Length;
+                    obj.CouplingInterface2.CouplingMatrixDer'*a2] *obj.Region2.Length*obj.Region2.Symmetry;
             end
         end
 
@@ -95,7 +95,7 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
                 a2 = y(obj.a2DOFs);
                 lambda = y(obj.couplingDOFs);
                 nu0 = obj.MaterialParameter;
-                drdx(indTorque,indAngle) = obj.Sgn2*nu0*a2'*obj.CouplingInterface2.CouplingMatrixDer2*lambda*obj.Region2.Length;
+                drdx(indTorque,indAngle) = obj.Sgn2*nu0*a2'*obj.CouplingInterface2.CouplingMatrixDer2*lambda*obj.Region2.Length*obj.Region2.Symmetry;
             end
             indRadius = findStructName(obj.OptimizationParameters, obj.RadiusName);
             if ~isempty(indTorque) && ~isempty(indRadius)
@@ -103,7 +103,7 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
                 lambda = y(obj.couplingDOFs);
                 nu0 = obj.MaterialParameter;
                 R = obj.CouplingInterface2.Radius;
-                drdx(indTorque,indRadius) = 1/R*obj.Sgn2*nu0*a2'*obj.CouplingInterface2.CouplingMatrixDer*lambda*obj.Region2.Length;
+                drdx(indTorque,indRadius) = 1/R*obj.Sgn2*nu0*a2'*obj.CouplingInterface2.CouplingMatrixDer*lambda*obj.Region2.Length*obj.Region2.Symmetry;
             end
         end
 

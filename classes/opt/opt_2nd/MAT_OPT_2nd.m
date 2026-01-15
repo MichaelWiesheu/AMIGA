@@ -20,19 +20,19 @@ classdef MAT_OPT_2nd < MAT_OPT & OPT_Element_2nd
             
             indArea = findStructName(obj.OptimizationResponses, "Area");
             if ~isempty(indArea) && ~isempty(obj.Region.dCdP)
-                Lxx(:, :, indArea) = int_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum, :, :), obj.Region.d2CdP2(obj.SpaceGeo.gnum, :, :, :));
+                Lxx(:, :, indArea) = obj.Region.Symmetry*int_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum, :, :), obj.Region.d2CdP2(obj.SpaceGeo.gnum, :, :, :));
             end
             indVolume = findStructName(obj.OptimizationResponses, "Volume");
             if ~isempty(indVolume) && ~isempty(obj.Region.dCdP)
-                Lxx(:, :, indVolume) = obj.Mesh.length*int_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum, :, :), obj.Region.d2CdP2(obj.SpaceGeo.gnum, :, :, :));
+                Lxx(:, :, indVolume) = obj.Region.Symmetry*obj.Mesh.length*int_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum, :, :), obj.Region.d2CdP2(obj.SpaceGeo.gnum, :, :, :));
             end
             indMass = findStructName(obj.OptimizationResponses, "Mass");
             if ~isempty(indMass) && ~isempty(obj.Region.dCdP)
-                Lxx(:, :, indMass) = obj.Mesh.length*obj.getDensity()*int_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum, :, :), obj.Region.d2CdP2(obj.SpaceGeo.gnum, :, :, :));
+                Lxx(:, :, indMass) = obj.Region.Symmetry*obj.Mesh.length*obj.getDensity()*int_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum, :, :), obj.Region.d2CdP2(obj.SpaceGeo.gnum, :, :, :));
             end
             indCost = findStructName(obj.OptimizationResponses, "Cost");
             if ~isempty(indCost) && ~isempty(obj.Region.dCdP)
-                Lxx(:, :, indCost) = obj.Mesh.length*obj.getDensity()*obj.getCostperKG()*int_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum, :, :), obj.Region.d2CdP2(obj.SpaceGeo.gnum, :, :, :));
+                Lxx(:, :, indCost) = obj.Region.Symmetry*obj.Mesh.length*obj.getDensity()*obj.getCostperKG()*int_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum, :, :), obj.Region.d2CdP2(obj.SpaceGeo.gnum, :, :, :));
             end
 
             for iExc = 1:numel(obj.Excitations)

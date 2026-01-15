@@ -277,8 +277,8 @@ classdef CPL_AirGapElement < EQS_Element
             theta = obj.CouplingInterface1.ArcLength/obj.CouplingInterface1.Radius;
             for iValues = 1:size(ys, 2)
                 ys_i = ys(:, iValues);
-                Lz = (obj.Region1.Length + obj.Region2.Length)/2;
-                Torques(iValues) = 0.5*theta*Lz*obj.MaterialParameter*ys_i'*TorqueMatrix*ys_i;
+                Lz = obj.Region1.Length;
+                Torques(iValues) = 0.5*theta*Lz*obj.MaterialParameter*ys_i'*TorqueMatrix*ys_i*obj.Region1.Symmetry;
             end            
         end
 

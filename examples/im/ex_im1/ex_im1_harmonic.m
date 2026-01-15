@@ -6,7 +6,7 @@ addpath(genpath("../../../"));
 %% Rotor Field
 [srfRotor, regionsRotor, boundariesRotor, paramsRotor] = GEO_IMrotor_C_1(preview=false);
 % Discretization
-RotorField = IGA_RegionMagnetic([6,6], [2,2], 0.1);
+RotorField = IGA_RegionMagnetic([6,6], [2,2], 0.1, "Symmetry", 4);
 RotorField.importSurface(srfRotor, regionsRotor, boundariesRotor);
 % Materials
 RotorField.resetMaterials();
@@ -60,7 +60,7 @@ end
 %% Stator Field
 [srfStator, regionsStator, boundariesStator, paramsStator] = GEO_DISstator_1(preview=false);
 % Discretization
-StatorField = IGA_RegionMagnetic([5, 5], [2,2], 0.1);
+StatorField = IGA_RegionMagnetic([5, 5], [2,2], 0.1, "Symmetry", 4);
 StatorField.importSurface(srfStator, regionsStator, boundariesStator);
 % Materials
 StatorField.resetMaterials();
@@ -181,7 +181,7 @@ for iSlip = 1:numel(Slips)
     Rotor.setOmega(omega_rt);
 
     MotorSim.solveHarmonic("Verbose", false);
-    Torques(iSlip) = poles*mean(Coupling.Solution.Torque);
+    Torques(iSlip) = mean(Coupling.Solution.Torque);
 end
 progressbar('done')
 
@@ -232,7 +232,7 @@ for iFrequency = 1:nFreq
         VoltageSourceW.Voltage = @(t)threephase(Vmax, 2/3*pi);
 
         MotorSim.solveHarmonic("Verbose", false);
-        TorquesLR(iFrequency, iVoltage) = poles*mean(Coupling.Solution.Torque);
+        TorquesLR(iFrequency, iVoltage) = mean(Coupling.Solution.Torque);
 
         iSim = iSim + 1;
         progressbar(iSim/numel(TorquesLR));

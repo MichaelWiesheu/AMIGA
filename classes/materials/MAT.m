@@ -69,7 +69,7 @@ classdef MAT < EQS_Element
         end
 
         function area = getArea(obj)
-            area = int_Omega(obj.Mesh);
+            area = int_Omega(obj.Mesh)*obj.Region.Symmetry;
         end
 
         function volume = getVolume(obj)
@@ -85,7 +85,8 @@ classdef MAT < EQS_Element
         end
 
         function inertia = getInertia(obj)
-            inertia = obj.Density*obj.Mesh.length*sum(obj.Mesh.jacdet.*obj.Mesh.quad_weights .* reshape((obj.Mesh.geo_map(1, :, :).^2 + obj.Mesh.geo_map(2, :, :).^2) , obj.Mesh.nqn, obj.Mesh.nel), 'all');
+            inertia = obj.Region.Symmetry*obj.Density*obj.Mesh.length*...
+                sum(obj.Mesh.jacdet.*obj.Mesh.quad_weights .* reshape((obj.Mesh.geo_map(1, :, :).^2 + obj.Mesh.geo_map(2, :, :).^2) , obj.Mesh.nqn, obj.Mesh.nel), 'all');
         end
 
         function addExcitation(obj, excitation)

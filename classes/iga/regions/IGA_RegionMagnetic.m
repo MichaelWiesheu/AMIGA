@@ -11,8 +11,9 @@ classdef IGA_RegionMagnetic < IGA_Region
                 degrees (1, 2) double = [2, 2];
                 length (1, 1) double = 1;
                 args.DegreeQuadrature = degrees + [1, 1];
+                args.Symmetry = 1;
             end
-            obj@IGA_Region(subdivisions, degrees, length, "DegreeQuadrature", args.DegreeQuadrature);
+            obj@IGA_Region(subdivisions, degrees, length, "DegreeQuadrature", args.DegreeQuadrature, "Symmetry", args.Symmetry);
         end
 
         function generateSpaces(obj)

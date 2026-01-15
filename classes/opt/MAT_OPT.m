@@ -76,22 +76,22 @@ classdef MAT_OPT < MAT & OPT_Element
             indArea = findStructName(obj.OptimizationResponses, "Area");
             if ~isempty(indArea) && ~isempty(obj.Region.dCdP)
                 dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum,:,:);
-                drdx(indArea, :) = int_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
+                drdx(indArea, :) = obj.Region.Symmetry*int_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
             end
             indVolume = findStructName(obj.OptimizationResponses, "Volume");
             if ~isempty(indVolume) && ~isempty(obj.Region.dCdP)
                 dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum,:,:);
-                drdx(indVolume, :) = obj.Mesh.length*int_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
+                drdx(indVolume, :) = obj.Region.Symmetry*obj.Mesh.length*int_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
             end
             indMass = findStructName(obj.OptimizationResponses, "Mass");
             if ~isempty(indMass) && ~isempty(obj.Region.dCdP)
                 dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum,:,:);
-                drdx(indMass, :) = obj.getDensity()*obj.Mesh.length*int_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
+                drdx(indMass, :) = obj.Region.Symmetry*obj.getDensity()*obj.Mesh.length*int_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
             end
             indCost = findStructName(obj.OptimizationResponses, "Cost");
             if ~isempty(indCost) && ~isempty(obj.Region.dCdP)
                 dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum,:,:);
-                drdx(indCost, :) = obj.getCostperKG()*obj.getDensity()*obj.Mesh.length*int_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
+                drdx(indCost, :) = obj.Region.Symmetry*obj.getCostperKG()*obj.getDensity()*obj.Mesh.length*int_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
             end
 
             for iEXC = 1:numel(obj.Excitations)

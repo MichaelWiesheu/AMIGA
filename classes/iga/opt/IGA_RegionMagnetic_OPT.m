@@ -11,8 +11,9 @@ classdef IGA_RegionMagnetic_OPT <  IGA_RegionMagnetic & IGA_Region_OPT
                 degrees (1, 2) double = [2, 2];
                 length (1, 1) double = 1;
                 args.degreeQuadrature = degrees + [1, 1];
+                args.Symmetry = 1;
             end
-            obj@IGA_RegionMagnetic(subdivisions, degrees, length, "degreeQuadrature", args.degreeQuadrature);
+            obj@IGA_RegionMagnetic(subdivisions, degrees, length, "degreeQuadrature", args.degreeQuadrature, "Symmetry", args.Symmetry);
         end
 
         function r = responses(obj, t, x, y)

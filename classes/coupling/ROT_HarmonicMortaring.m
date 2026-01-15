@@ -18,7 +18,7 @@ classdef ROT_HarmonicMortaring < CPL_HarmonicMortaring
                 args.LoadFunction = @(t) zeros(size(t));
                 args.Inertia = 1e-2;
                 args.FrictionCoefficient = 1e-2;
-                args.Symmetry = 1;
+                args.Symmetry = region1.Symmetry;
             end
             obj@CPL_HarmonicMortaring(region1, sides1, region2, sides2);
             obj.LoadFunction = args.LoadFunction;
@@ -116,7 +116,7 @@ classdef ROT_HarmonicMortaring < CPL_HarmonicMortaring
                 a2i = a2(:, iVal);
                 lambdai = obj.Solution.Values(:, iVal);
                 obj.setRotationAngle(obj.Solution.Angle(iVal));
-                obj.Solution.Torque(iVal) = -obj.MaterialParameter*a2i'*obj.CouplingInterface2.CouplingMatrixDer*lambdai*obj.Region2.Length;
+                obj.Solution.Torque(iVal) = -obj.MaterialParameter*a2i'*obj.CouplingInterface2.CouplingMatrixDer*lambdai*obj.Region2.Length*obj.Symmetry;
             end
         end
 

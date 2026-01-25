@@ -9,8 +9,9 @@ classdef FEM_RegionMagnetic < FEM_Region
             arguments
                 length (1, 1) double = 1;
                 args.degreeQuadrature = 1;
+                args.Symmetry = 1;
             end
-            obj@FEM_Region(length, "degreeQuadrature", args.degreeQuadrature);
+            obj@FEM_Region(length, "degreeQuadrature", args.degreeQuadrature, "Symmetry", args.Symmetry);
         end
 
         function generateSpaces(obj)

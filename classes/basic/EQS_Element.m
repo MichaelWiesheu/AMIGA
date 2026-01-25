@@ -10,10 +10,12 @@ classdef EQS_Element < handle
         G, H;           % Boundary Condition matrices
         R, K;           % Dependent and Independent degrees of freedom
         omega;          % for harmonic solutions
+        f0;    % for harmonic solutions
         % Auxiliary variables for efficiency
         LinearStiffnessMatrixReduced;
         LinearMassMatrixReduced;
         LinearForceVectorReduced;
+        Mlin, Klin, Flin;
     end
 
     methods (Abstract)
@@ -254,5 +256,276 @@ classdef EQS_Element < handle
             db = db(dofsR, 1);
         end
 
+        function Fhat = getHarmonicBalanceFunction(obj, yhat, args)
+            arguments
+                obj;
+                yhat; % Ndof x (nCos + nSin)
+                args.HarmonicsCos = 1;
+                args.HarmonicsSin = 1;
+                args.NumberSamples = 20;
+            end
+            assert(~isempty(obj.omega), "Use the setOmega function on system or element level before you solve harmonically");
+            T = 2*pi/obj.omega;
+            TwoT = 2/T;
+            tp = linspace(0, T, args.NumberSamples+1);
+            tp = tp(1:end-1);
+
+            nCos = numel(args.HarmonicsCos);
+            nSin = numel(args.HarmonicsSin);
+            kCos = reshape(args.HarmonicsCos, 1, []);
+            kSin = reshape(args.HarmonicsSin, 1, []);
+            % manually define number of dofs, as materials do not have internal/external dofs
+            nDOF = size(yhat, 1);
+
+            % Initialize matrices, save linear ones for efficiency
+            if isempty(obj.Mlin)
+                [~, obj.Mlin] = obj.MassMatrix(0, zeros(nDOF, 1));
+            end
+            if isempty(obj.Klin)
+                [~, obj.Klin] = obj.StiffnessMatrix(0, zeros(nDOF, 1));
+            end
+            if isempty(obj.Flin)
+                [~, obj.Flin] = obj.ForceVector(0, zeros(nDOF, 1));
+            end
+
+            % indices for cos/sin coefficients
+            ind_ak = reshape(1:nDOF*nCos, nDOF, nCos);
+            ind_bk = reshape(nDOF*nCos+(1:nDOF*nSin), nDOF, nSin);
+
+            % solution at evaluation points in time
+            y_tp = reshape(sum(yhat.*[cospi(TwoT*kCos.*reshape(tp,1,1,[])), sinpi(TwoT*kSin.*reshape(tp,1,1,[]))], 2), nDOF, numel(tp));
+
+            % evaluation of nonlinear state equation for sample points
+            mytimer("HB:f_nonlin_tp", "start")
+            f_nonlin_tp = zeros(size(y_tp));
+            for itp = 1:args.NumberSamples
+                t = tp(itp);
+                y = y_tp(:, itp);
+                Knonlin = obj.StiffnessMatrix(t, y);
+                Fnonlin = obj.ForceVector(t, y);
+                % boundary conditions
+                f_nonlin_tp(:, itp) = Knonlin*y + Fnonlin;
+            end
+            mytimer("HB:f_nonlin_tp", "stop")
+
+            % fourier coefficients for cos terms
+            mytimer("HB:alpha", "start")
+            alpha_k = zeros(nDOF, nCos);
+            for iCos = 1:nCos
+                k = args.HarmonicsCos(iCos);
+                % linear contributions
+                alpha_k(:, iCos) = obj.Klin*yhat(ind_ak(:, iCos));
+                if k == 0
+                    % TBD OR LATER DIVIDE JUST BY TWO IF EXISTS
+                    alpha_k(:, iCos) = 2*alpha_k(:, iCos) + 2*obj.Flin;  % times 2 for compatibility with 2/T for higher harmonics
+                end
+                % nonlinear contributions
+                alpha_k(:, iCos) = alpha_k(:, iCos) + 2/args.NumberSamples*sum(f_nonlin_tp.*cos(k*obj.omega*tp), 2);
+            end
+            mytimer("HB:alpha", "stop")
+            
+            % fourier coefficients for sin terms
+            mytimer("HB:beta", "start")
+            beta_k = zeros(nDOF, nSin);
+            for iSin = 1:nSin
+                k = args.HarmonicsSin(iSin);
+                % linear contributions
+                beta_k(:, iSin) = obj.Klin*yhat(ind_bk(:, iSin));
+                % nonlinear contributions
+                beta_k(:, iSin) = beta_k(:, iSin) + 2/args.NumberSamples*sum(f_nonlin_tp.*sin(k*obj.omega*tp), 2);
+            end
+            mytimer("HB:beta", "stop")
+
+            mytimer("HB:residuum:cos", "start")
+            %%% generate residuum
+            Fhat = zeros(nDOF*(nCos+nSin), 1);
+            [~, commonIndCos, commonIndSin] = intersect(args.HarmonicsCos, args.HarmonicsSin);
+            % contributions cos terms
+            for iCos = 1:nCos
+                k = args.HarmonicsCos(iCos);
+                if any(iCos == commonIndCos)
+                    sinPosition = commonIndSin(find(iCos == commonIndCos, 1, "first"));
+                    bk = yhat(ind_bk(:, sinPosition));
+                else
+                    bk = zeros(nDOF, 1);
+                end
+                Fhat(ind_ak(:, iCos)) = obj.Mlin*bk*obj.omega*k - alpha_k(:, iCos);
+            end
+            mytimer("HB:residuum:cos", "stop")
+
+            % contributions sin terms
+            mytimer("HB:residuum:sin", "start")
+            for iSin = 1:nSin
+                k = args.HarmonicsSin(iSin);
+                if any(iSin == commonIndSin)
+                    cosPosition = commonIndCos(find(iSin == commonIndSin, 1, "first"));
+                    ak = yhat(ind_ak(:, cosPosition));
+                else
+                    ak = zeros(nDOF, 1);
+                end
+                Fhat(ind_bk(:, iSin)) = obj.Mlin*ak*obj.omega*k + beta_k(:, iSin);
+            end
+            mytimer("HB:residuum:sin", "stop")
+        end
+
+
+        % Only nonlinear Jacobian part!
+        function varargout = getHarmonicBalanceJacobian(obj, yhat, args)
+            arguments
+                obj;
+                yhat;
+                args.HarmonicsCos = 1;
+                args.HarmonicsSin = 1;
+                args.NumberSamples = 20;
+            end
+            assert(~isempty(obj.omega), "Use the setOmega function on system or element level before you solve harmonically");
+            T = 2*pi/obj.omega;
+            TwoT = 2/T;
+            tp = linspace(0, T, args.NumberSamples+1);
+            tp = tp(1:end-1);
+
+            nCos = numel(args.HarmonicsCos);
+            nSin = numel(args.HarmonicsSin);
+            kCos = reshape(args.HarmonicsCos, 1, []);
+            kSin = reshape(args.HarmonicsSin, 1, []);
+            % manually define number of dofs, as materials do not have internal/external dofs
+            nDOF = size(yhat, 1);
+
+            % Initialize matrices, save linear ones for efficiency
+            if isempty(obj.Mlin)
+                [~, obj.Mlin] = obj.MassMatrix(0, zeros(nDOF, 1));
+            end
+            if isempty(obj.Klin)
+                [~, obj.Klin] = obj.StiffnessMatrix(0, zeros(nDOF, 1));
+            end
+            if isempty(obj.Flin)
+                [~, obj.Flin] = obj.ForceVector(0, zeros(nDOF, 1));
+            end
+
+            % indices for cos/sin coefficients
+            ind_ak = reshape(1:nDOF*nCos, nDOF, nCos);
+            ind_bk = reshape(nDOF*nCos+(1:nDOF*nSin), nDOF, nSin);
+            [~, commonIndCos, commonIndSin] = intersect(args.HarmonicsCos, args.HarmonicsSin);
+
+            % solution at evaluation points in time
+            y_tp = reshape(sum(yhat.*[cospi(TwoT*kCos.*reshape(tp,1,1,[])), sinpi(TwoT*kSin.*reshape(tp,1,1,[]))], 2), nDOF, numel(tp));
+
+            % Jacobian
+            rows = cell(0, 1);
+            cols = cell(0, 1);
+            vals = cell(0, 1);
+            % Jacobian (I): contributions from linear stiffness matrix
+            [rwsKlin, clsKlin, valsKlin] = find(obj.Klin);
+            for iCos = 1:nCos
+                rows{end+1,1} = ind_ak(rwsKlin, iCos);
+                cols{end+1,1} = ind_ak(clsKlin, iCos);
+                vals{end+1,1} = -valsKlin;
+                if args.HarmonicsCos(iCos) == 0
+                    vals{end,1} = vals{end,1}*2;
+                end
+            end
+            for iSin = 1:nSin
+                rows{end+1,1} = ind_bk(rwsKlin, iSin);
+                cols{end+1,1} = ind_bk(clsKlin, iSin);
+                vals{end+1,1} = valsKlin;
+            end
+            % Jacobian (II): contributions from nonlinearities
+            for itp = 1:args.NumberSamples
+                t = tp(itp);
+                y = y_tp(:, itp);
+                mytimer("HB:getJac", "start")
+                J_nonlin = obj.StiffnessMatrix(t, y) + obj.JacobianMatrix(t, y);
+                [rwsJ, clsJ, valsJ] = find(J_nonlin);
+                mytimer("HB:getJac", "stop")
+                mytimer("HB:forLoops", "start")
+                % for efficiency: check if nonlinearities occur at the same indices
+                if itp == 1
+                    rwsJ1 = rwsJ;
+                    clsJ1 = clsJ;
+                    helpInd = numel(rows) + reshape(1:(nCos+nSin)^2, nCos+nSin, nCos+nSin)';
+                end
+                % for efficiency: check if nonlinearities occur at the same indices
+                if (itp>1) &&(numel(rwsJ) == numel(rwsJ1)) && (numel(clsJ) == numel(clsJ1)) && all(rwsJ==rwsJ1) && all(clsJ==clsJ1)
+                    for iCos = 1:nCos
+                        k1 = args.HarmonicsCos(iCos);
+                        for iCos2 = 1:nCos
+                            k2 = args.HarmonicsCos(iCos2);
+                            vals{helpInd(iCos,iCos2)} = vals{helpInd(iCos,iCos2)} - 2/args.NumberSamples*valsJ*cos(k1*obj.omega*t)*cos(k2*obj.omega*t);
+                        end
+                        for iSin2 = 1:nSin
+                            k2 = args.HarmonicsSin(iSin2);
+                            vals{helpInd(iCos,nCos+iSin2)} = vals{helpInd(iCos,nCos+iSin2)} - 2/args.NumberSamples*valsJ*cos(k1*obj.omega*t)*sin(k2*obj.omega*t);
+                        end
+                    end
+                    for iSin = 1:nSin
+                        k1 = args.HarmonicsSin(iSin);
+                        for iCos2 = 1:nCos
+                            k2 = args.HarmonicsCos(iCos2);
+                            vals{helpInd(nCos+iSin,iCos2)} = vals{helpInd(nCos+iSin,iCos2)} + 2/args.NumberSamples*valsJ*sin(k1*obj.omega*t)*cos(k2*obj.omega*t);
+                        end
+                        for iSin2 = 1:nSin
+                            k2 = args.HarmonicsSin(iSin2);
+                            vals{helpInd(nCos+iSin,nCos+iSin2)} = vals{helpInd(nCos+iSin,nCos+iSin2)} + 2/args.NumberSamples*valsJ*sin(k1*obj.omega*t)*sin(k2*obj.omega*t);
+                        end
+                    end
+                else    % otherwise generate new indices if it is different compared to before
+                    for iCos = 1:nCos
+                        k1 = args.HarmonicsCos(iCos);
+                        for iCos2 = 1:nCos
+                            k2 = args.HarmonicsCos(iCos2);
+                            rows{end+1,1} = ind_ak(rwsJ, iCos);
+                            cols{end+1,1} = ind_ak(clsJ, iCos2);
+                            vals{end+1,1} = - 2/args.NumberSamples*valsJ*cos(k1*obj.omega*t)*cos(k2*obj.omega*t);
+                        end
+                        for iSin2 = 1:nSin
+                            k2 = args.HarmonicsSin(iSin2);
+                            rows{end+1,1} = ind_ak(rwsJ, iCos);
+                            cols{end+1,1} = ind_bk(clsJ, iSin2);
+                            vals{end+1,1} = - 2/args.NumberSamples*valsJ*cos(k1*obj.omega*t)*sin(k2*obj.omega*t); 
+                        end
+                    end
+                    for iSin = 1:nSin
+                        k1 = args.HarmonicsSin(iSin);
+                        for iCos2 = 1:nCos
+                            k2 = args.HarmonicsCos(iCos2);
+                            rows{end+1,1} = ind_bk(rwsJ, iSin);
+                            cols{end+1,1} = ind_ak(clsJ, iCos2);
+                            vals{end+1,1} = 2/args.NumberSamples*valsJ*sin(k1*obj.omega*t)*cos(k2*obj.omega*t);
+                        end
+                        for iSin2 = 1:nSin
+                            k2 = args.HarmonicsSin(iSin2);
+                            rows{end+1,1} = ind_bk(rwsJ, iSin);
+                            cols{end+1,1} = ind_bk(clsJ, iSin2);
+                            vals{end+1,1} = 2/args.NumberSamples*valsJ*sin(k1*obj.omega*t)*sin(k2*obj.omega*t);
+                        end
+                    end
+                end
+                mytimer("HB:forLoops", "stop")
+            end
+            % Jacobian (III): contributions from mass matrix
+            [rwsM, clsM, valsM] = find(obj.Mlin);
+            for iHarm = 1:numel(commonIndCos)
+                k1 = args.HarmonicsSin(commonIndSin(iHarm));
+                k2 = args.HarmonicsCos(commonIndCos(iHarm));
+                assert(k1==k2);
+                iSin = commonIndSin(iHarm);
+                iCos = commonIndCos(iHarm);
+                rows{end+1,1} = ind_ak(rwsM,iCos);
+                cols{end+1,1} = ind_bk(clsM,iSin);
+                vals{end+1,1} = valsM*k1*obj.omega;
+
+                rows{end+1,1} = ind_bk(rwsM,iSin);
+                cols{end+1,1} = ind_ak(clsM,iCos);
+                vals{end+1,1} = valsM*k1*obj.omega;
+            end
+
+            if nargout == 1
+                varargout{1} = sparse(cell2mat(rows), cell2mat(cols), cell2mat(vals), nDOF*(nCos+nSin), nDOF*(nCos+nSin));
+            elseif nargout == 3
+                varargout{1} = cell2mat(rows);
+                varargout{2} = cell2mat(cols);
+                varargout{3} = cell2mat(vals);
+            end
+        end
     end
 end

@@ -38,6 +38,10 @@ classdef MAT_Magnet < MAT_Magnetic
 
         function [Knonlin, Klin] = StiffnessMatrix(obj, t, y)
             Knonlin = sparse(obj.Space.ndof, obj.Space.ndof);
+            if ~obj.IsLinearMAG && ~obj.FastRHSassembly
+                Knonlin = - obj.Mesh.length*int_gradu_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
+            end
+
             if nargout == 2
                 if obj.IsLinearMAG
                     nu = obj.getReluctivity();
@@ -49,10 +53,16 @@ classdef MAT_Magnet < MAT_Magnetic
         end
         
         function [Fnonlin, Flin] = ForceVector(obj, t, y)
+            Fnonlin = zeros(obj.Space.ndof, 1);
+            if obj.FastRHSassembly && ~obj.IsLinearMAG
+                Fnonlin = - obj.Mesh.length*int_gradu_u_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
+            end
+
             if obj.IsLinearMAG
-                Fnonlin = sparse(obj.Space.ndof, 1);
+                % Fnonlin = sparse(obj.Space.ndof, 1);
             else
-                Fnonlin = -obj.Mesh.length*int_gradv_H_bot(obj.Space, obj.Space, obj.Mesh, y, obj);
+                % Fnonlin = -obj.Mesh.length*int_gradv_H_bot(obj.Space, obj.Space, obj.Mesh, y, obj);
+                Fnonlin = Fnonlin + obj.Mesh.length*int_gradv_H_bot1(obj.Space, obj.Space, obj.Mesh, y, obj);
             end
 
             if nargout == 2
@@ -68,11 +78,16 @@ classdef MAT_Magnet < MAT_Magnetic
             if obj.IsLinearMAG
                 J = sparse(obj.Space.ndof, obj.Space.ndof);
             else
-                J = -obj.Mesh.length*int_d_da_gradv_H_bot(obj.Space, obj.Space, obj.Mesh, y, obj);
+                if obj.FastRHSassembly
+                    J = - obj.Mesh.length*int_d_du_gradu_u_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
+                else
+                    J = - obj.Mesh.length*int_del_delu_gradu_u_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
+                end
             end
         end
 
         % overwrite and extend basic import from isotropic material
+        
         function loadFEMMmaterial(obj, femmName)
             obj.Name = femmName;
             materialStruct = parseFEMMmagnetic(femmName);
@@ -96,29 +111,30 @@ classdef MAT_Magnet < MAT_Magnetic
                 BHspline = pchip(obj.Hvalues, obj.Bvalues);
                 obj.Br = ppval(BHspline, 0);
             end
+            loadFEMMmaterial@MAT_Magnetic(obj, femmName);
         end
 
         % overwrite to extend to extrapolate to both sides
-        function fitHBspline(obj, extendBH)
-            arguments
-                obj 
-                extendBH (1,1) logical = true;
-            end
-            % extend B and H manually by three linear points for smooth extrapolation of vacuum permeability
-            if extendBH
-                deltaH = obj.Hvalues(end) - obj.Hvalues(1);
-                deltaB = obj.Mu0*deltaH;
-                obj.Hvalues = [obj.Hvalues(1) - deltaH*(1:3), obj.Hvalues, obj.Hvalues(end) + deltaH*(1:3)];
-                obj.Bvalues = [obj.Bvalues(1) - deltaB*(1:3), obj.Bvalues, obj.Bvalues(end) + deltaB*(1:3)];
-            end
-            obj.HBspline = pchip(obj.Bvalues, obj.Hvalues);
-            obj.HBsplineDer = fnder(obj.HBspline);
-            obj.HBsplineDer2 = fnder(obj.HBsplineDer);
-            obj.HBsplineInt = fnint(obj.HBspline);
-
-            obj.HBsplineNonshift = pchip(obj.Bvalues, obj.Hvalues + obj.Hc);
-            obj.HBsplineNonshiftDer = fnder(obj.HBsplineNonshift);
-        end
+        % function fitHBspline(obj, extendBH)
+        %     arguments
+        %         obj 
+        %         extendBH (1,1) logical = true;
+        %     end
+        %     % extend B and H manually by three linear points for smooth extrapolation of vacuum permeability
+        %     if extendBH
+        %         deltaH = obj.Hvalues(end) - obj.Hvalues(1);
+        %         deltaB = obj.Mu0*deltaH;
+        %         obj.Hvalues = [obj.Hvalues(1) - deltaH*(1:3), obj.Hvalues, obj.Hvalues(end) + deltaH*(1:3)];
+        %         obj.Bvalues = [obj.Bvalues(1) - deltaB*(1:3), obj.Bvalues, obj.Bvalues(end) + deltaB*(1:3)];
+        %     end
+        %     obj.HBspline = pchip(obj.Bvalues, obj.Hvalues);
+        %     obj.HBsplineDer = fnder(obj.HBspline);
+        %     obj.HBsplineDer2 = fnder(obj.HBsplineDer);
+        %     obj.HBsplineInt = fnint(obj.HBspline);
+        % 
+        %     obj.HBsplineNonshift = pchip(obj.Bvalues, obj.Hvalues + obj.Hc);
+        %     obj.HBsplineNonshiftDer = fnder(obj.HBsplineNonshift);
+        % end
 
         function setCoercivity(obj, Hc)
             obj.Hc = Hc;

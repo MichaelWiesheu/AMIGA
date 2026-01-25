@@ -13,6 +13,7 @@ classdef FEM_Region < EQS_System
         Spaces, SpacesEval;                 % space stores the shape functions of discrete spaces
         Meshes, MeshesEval;                 % mesh stores partition of domain and quadrature rule
         NumberRegions;
+        Symmetry;                           % Symmetry factor, 1 = full model
 
         Regions = struct('Name', {}, 'SubRegions', {}, 'Material', {});
 
@@ -29,13 +30,15 @@ classdef FEM_Region < EQS_System
     end
 
     methods
-        function obj = FEM_Region(length, args)
+        function obj = FEM_Region(Length, args)
             arguments
-                length (1,1) double = 1;
-                args.degreeQuadrature = 1;
+                Length (1,1) double = 1;
+                args.DegreeQuadrature = 1;
+                args.Symmetry = 1;
             end
-            obj.Length = length;
-            obj.DegreeQuadrature = args.degreeQuadrature;
+            obj.Length = Length;
+            obj.Symmetry = args.Symmetry;
+            obj.DegreeQuadrature = args.DegreeQuadrature;
             obj.resetMaterials();
             obj.resetBoundaryConditions();
             obj.PlotTool = PLT_TriangularPattern();

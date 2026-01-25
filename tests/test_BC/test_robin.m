@@ -18,7 +18,7 @@ Region1.setEvaluationPoints([1;0])
 
 %%
 Region1.resetMaterials();
-Air = MAT_Thermal(Region1, [1,2], "Conductivity", 0.1);
+Air = MAT_Thermal(Region1, [1,2], "Conductivity", 0.1, "HeatCapacity", 1);
 
 %% BC
 Region1.resetBoundaryConditions()

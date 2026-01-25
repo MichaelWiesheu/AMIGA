@@ -72,9 +72,16 @@ CoilPrimary.plotWindingCurrent("RadialPlot", false);
 CoilSecondary.plotWindingCurrent("RadialPlot", false);
 
 %% Transient Simulation
-CoupledSim.solveHarmonicBalance(1/f, [], [1:3], [1:3], 20);
+rng(42);
+y0 = rand(CoupledSim.NumberDOF, 6);
+CoupledSim.getBCmatrices();
+y0red = y0(CoupledSim.K, :);
+
+CoupledSim.solveHarmonicBalance(1/f, y0red, [1:3], [1:3], 20);
+
 %%
-CoupledSim.solveHarmonicBalance1(1/f, [], [1:3], 20);
+CoupledSim.setOmega(2*pi*f);
+CoupledSim.solveHarmonicBalance1(y0, "HarmonicsCos", 1:3, "HarmonicsSin", 1:3, "NumberSamples", 20);
 
 %%
 PrimaryFFT = fourierForward(CoilPrimary.Solution.Current, 2);
@@ -90,3 +97,49 @@ relErrPrimary = (PrimaryFundamental-(2.0446 - 0.1424*1i))/PrimaryFundamental;
 relErrSecondary = (SecundaryFundamental-(-5.8061 + 0.0173i))/SecundaryFundamental;
 assert(norm(relErrPrimary, "fro") < 2e-2)
 assert(norm(relErrSecondary, "fro") < 2e-2)
+
+%%
+CoupledSim.setOmega(2*pi*f);
+
+%%
+
+mytimer("reset")
+tic
+F = CoupledSim.getHarmonicBalanceFunction([], "HarmonicsCos", 0:10, "HarmonicsSin", 1:10, "NumberSamples", 20);
+toc
+
+%%
+y = rand(IronCore.Space.ndof, 11);
+
+IronCore.getHarmonicBalanceFunction(y, "HarmonicsCos", 0:5, "HarmonicsSin", 1:5, "NumberSamples", 20);
+
+%%
+tic
+J = IronCore.getHarmonicBalanceJacobian(y, "HarmonicsCos", 0:5, "HarmonicsSin", 1:5, "NumberSamples", 20);
+toc
+
+%%
+rng(42);
+y0 = rand(CoupledSim.NumberDOF, 11);
+
+F0 = CoupledSim.getHarmonicBalanceFunction(y0, "HarmonicsCos", 0:5, "HarmonicsSin", 1:5, "NumberSamples", 20);
+
+tic
+J = CoupledSim.getHarmonicBalanceJacobian(y0, "HarmonicsCos", 0:5, "HarmonicsSin", 1:5, "NumberSamples", 20);
+toc
+%%
+ind = 20;
+y1 = y0;
+Step = 1e-10;
+y1(ind) = y1(ind) + Step;
+
+F1 = CoupledSim.getHarmonicBalanceFunction(y1, "HarmonicsCos", 0:5, "HarmonicsSin", 1:5, "NumberSamples", 20);
+
+%%
+dFnum = (F1-F0)/Step;
+dFana = full(J(:, ind));
+
+dFnum = dFnum(dFnum~=0);
+dFana = dFana(dFana~=0);
+
+%%

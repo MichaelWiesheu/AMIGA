@@ -106,8 +106,8 @@ classdef ROT_HarmonicMortaring < CPL_HarmonicMortaring
             a1 = ys(obj.a1DOFs, :);
             a2 = ys(obj.a2DOFs, :);
             obj.Solution.Values = ys(obj.couplingDOFs, :);
-            obj.Solution.Angle = ys(obj.thetaDOF, :);
-            obj.Region1.Solution.RotationAngle = obj.Solution.Angle;
+            obj.Solution.Theta = ys(obj.thetaDOF, :);
+            obj.Region1.Solution.RotationAngle = obj.Solution.Theta;
             obj.Solution.Omega = ys(obj.omegaDOF, :);
             obj.Solution.Torque = zeros(size(ts));
 
@@ -115,7 +115,7 @@ classdef ROT_HarmonicMortaring < CPL_HarmonicMortaring
                 a1i = a1(:, iVal);
                 a2i = a2(:, iVal);
                 lambdai = obj.Solution.Values(:, iVal);
-                obj.setRotationAngle(obj.Solution.Angle(iVal));
+                obj.setRotationAngle(obj.Solution.Theta(iVal));
                 obj.Solution.Torque(iVal) = -obj.MaterialParameter*a2i'*obj.CouplingInterface2.CouplingMatrixDer*lambdai*obj.Region2.Length*obj.Symmetry;
             end
         end

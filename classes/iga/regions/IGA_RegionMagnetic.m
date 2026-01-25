@@ -44,7 +44,7 @@ classdef IGA_RegionMagnetic < IGA_Region
                 value {mustBeMember(value, ["MagneticFluxDensity", "MagneticVectorPotential", ...
                     "MagneticFieldStrength", "Remanence", "Permeability", "Reluctivity", "EnergyDensity", ...
                     "LossDensity", "CurrentDensity", "Demagnetization"])};
-                t=0;
+                t (1,1) double = 0;
                 args.FigureName = value;
                 args.ValueName = value;
                 args.StoreName = "Scalar";
@@ -128,7 +128,7 @@ classdef IGA_RegionMagnetic < IGA_Region
                 value {mustBeMember(value, ["MagneticFluxDensity", "MagneticVectorPotential", ...
                     "MagneticFieldStrength", "Remanence", "Permeability", "Reluctivity", "EnergyDensity", ...
                     "LossDensity", "CurrentDensity", "Demagnetization", "MagneticForceDensity"])};
-                t=0;
+                t (1,1) double = 0;
                 args.FigureName = value;
                 args.ValueName = value;
                 args.StoreName = "Contour";
@@ -210,7 +210,7 @@ classdef IGA_RegionMagnetic < IGA_Region
         function plotGeometry(obj, t, plotRemanence, args)
             arguments
                 obj
-                t = 0;
+                t (1,1) double = 0;
                 plotRemanence (1,1) logical = true;
                 args.FocusFigure (1,1) logical = true;
                 args.FigureName = "Geometry";
@@ -228,7 +228,7 @@ classdef IGA_RegionMagnetic < IGA_Region
             arguments
                 obj IGA_RegionMagnetic;
                 value {mustBeMember(value, ["MagneticFluxDensity", "MagneticFieldStrength", "Remanence"])};
-                t=0;
+                t (1,1) double = 0;
                 args.FigureName = value;
                 args.ValueName = value;
                 args.StoreName = "Vector";
@@ -303,7 +303,7 @@ classdef IGA_RegionMagnetic < IGA_Region
         function plotMagneticFluxDensity(obj, t, args)
             arguments
                 obj
-                t = 0
+                t (1,1) double = 0
                 args.cLimits = [0, 2];
                 args.Scaling = 0.5;
                 args.ArrowColor = "black";
@@ -334,7 +334,7 @@ classdef IGA_RegionMagnetic < IGA_Region
         function plotMagneticPotentialLines(obj, t, args)
             arguments
                 obj;
-                t = 0;
+                t (1,1) double 
                 args.nLevels = 20;
                 args.LevelLimits = [];
             end

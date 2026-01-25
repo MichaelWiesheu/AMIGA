@@ -195,7 +195,7 @@ classdef IGA_Region < EQS_System
                 obj.Regions(reg).Material = material;
             end
             
-            % add element manually
+            % add element manually, because region is not an external element but system
             obj.Elements(end+1).Element = material;
 
             obj.Elements(end).IndicesInt = [];
@@ -489,7 +489,7 @@ classdef IGA_Region < EQS_System
         function plotGeometry(obj, t, args)
             arguments
                 obj
-                t = 0;
+                t (1,1) double = 0;
                 args.FocusFigure (1,1) logical = true;
                 args.FigureName = "Geometry";
                 args.ValueName = "Geometry";
@@ -505,7 +505,7 @@ classdef IGA_Region < EQS_System
         function plotRegions(obj, t, args)
             arguments
                 obj
-                t = 0;
+                t (1,1) double = 0;
                 args.FigureName = "Geometry";
                 args.ValueName = "Geometry";
                 args.StoreName = "Geometry";
@@ -537,7 +537,7 @@ classdef IGA_Region < EQS_System
         function plotBoundary(obj, t, args)
             arguments
                 obj 
-                t = 0;
+                t (1,1) double = 0;
                 args.FigureName = "Geometry";
                 args.ValueName = "Geometry";
                 args.LineWidthMaterials = 1.5;

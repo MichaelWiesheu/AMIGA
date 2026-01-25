@@ -164,9 +164,9 @@ classdef MAT_Magnetic < MAT
             % Reverse fitting for nonlinear Iron
             BHspline = pchip(obj.Hvalues, obj.Bvalues);
             % Adjusted B-values considering air-like lamination
-            BvaluesAdjusted = fillFactor*ppval(BHspline, obj.Hvalues) + (1-fillFactor)*obj.Mu0*obj.Hvalues;
+            BvaluesEffective = fillFactor*ppval(BHspline, obj.Hvalues) + (1-fillFactor)*obj.Mu0*obj.Hvalues;
 
-            obj.HBspline = pchip(BvaluesAdjusted, obj.Hvalues);
+            obj.HBspline = pchip(BvaluesEffective, obj.Hvalues);
             obj.HBsplineDer = fnder(obj.HBspline);
             obj.HBsplineDer2 = fnder(obj.HBsplineDer);
             obj.HBsplineInt = fnint(obj.HBspline);

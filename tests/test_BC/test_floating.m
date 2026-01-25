@@ -33,7 +33,7 @@ solver = EQS_System();
 solver.addElement(magSim);
 solver.solveStatic();
 %%
-magSim.plotMagneticFluxDensity([0,2]);
+magSim.plotMagneticFluxDensity(0);
 %%
 magSim.plotMagneticPotentialLines(40)
 

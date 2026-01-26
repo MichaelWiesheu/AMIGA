@@ -678,6 +678,8 @@ classdef  EQS_System < EQS_Element
                 args.HarmonicsSin = 1;
                 args.NumberSamples = 20;
                 args.Verbose = true;
+                args.NumberPostprocessPeriods = 1;
+                args.NumberPostprocessSamples = 20;
             end
             mytimer("HB", "start");
             nCos = numel(args.HarmonicsCos);
@@ -697,7 +699,7 @@ classdef  EQS_System < EQS_Element
             G_HB = sparse(allRowsG, allColsG, allValsG, nR*nHarm, nK*nHarm);
             % consistent
             if isempty(y0hat)
-                y0hat_red = zeros(numel(obj.K), nHarm);
+                y0hat_red = zeros(numel(obj.K)*nHarm, 1);
             else
                 y0hat_red = reshape(y0hat(obj.K, :), [], 1);
             end
@@ -770,8 +772,8 @@ classdef  EQS_System < EQS_Element
                 end 
             end
 
-            % postprocess
-
+            obj.postprocessHarmonic(y1hat, "HarmonicsCos", args.HarmonicsCos, "HarmonicsSin", args.HarmonicsSin, ...
+                "NumberPeriods", args.NumberPostprocessPeriods, "NumberPeriodSamples", args.NumberPostprocessSamples);
 
             mytimer("HB", "stop");
         end
@@ -919,6 +921,14 @@ classdef  EQS_System < EQS_Element
             obj.omega = omega;
             for iEl = 1:numel(obj.Elements)
                 obj.Elements(iEl).Element.setOmega(omega);
+            end
+        end
+
+        % set omega for all elements for harmonic solution
+        function setFundamentalFrequency(obj, f)
+            obj.FundamentalFrequency = f;
+            for iEl = 1:numel(obj.Elements)
+                obj.Elements(iEl).Element.setFundamentalFrequency(f);
             end
         end
 
@@ -1109,18 +1119,35 @@ classdef  EQS_System < EQS_Element
                 args.NumberPeriods = 1;
                 args.NumberPeriodSamples = 20;
             end
+            assert(size(yhat, 2) == numel(args.HarmonicsCos) + numel(args.HarmonicsSin));
             cellargs = namedargs2cell(args);
 
             for iEl = 1:numel(obj.Elements)
                 el = obj.Elements(iEl).Element;
                 ind_el = obj.Elements(iEl).Indices;
+                yhat_iel = yhat(ind_el, :);
                 if isa(el, "EQS_System")
-                    yhat_iel = yhat(ind_el, :);
-                    obj.postprocessHarmonic(yhat_iel, cellargs{:});
+                    el.postprocessHarmonic(yhat_iel, cellargs{:});
                 elseif isa(el, "EQS_Element")
-                    T = el.omega
-                    yred_tp = reshape(sum(y0red.*[cos(omega*kCos.*reshape(tp,1,1,[])), sin(omega*kSin.*reshape(tp,1,1,[]))], 2), numel(obj.K), numel(tp));
-                    yredprime_tp = reshape(sum(y0red.*[-kCos.*sin(omega*kCos.*reshape(tp,1,1,[])), kSin.*cos(omega*kSin.*reshape(tp,1,1,[]))], 2), numel(obj.K), numel(tp));
+                    T = 1/el.FundamentalFrequency;
+                    ts = linspace(0, T*args.NumberPeriods, args.NumberPeriods*args.NumberPeriodSamples);
+                    ts(end) = [];
+                    kCos = reshape(args.HarmonicsCos, 1, []);
+                    kSin = reshape(args.HarmonicsSin, 1, []);
+                    y_ts = reshape(sum(yhat_iel.*[cospi(2/T*kCos.*reshape(ts,1,1,[])), sinpi(2/T*kSin.*reshape(ts,1,1,[]))], 2), size(yhat_iel, 1), numel(ts));
+                    y_ts_prime = reshape(sum(yhat_iel.*[-2*pi/T*kCos.*sinpi(2/T*kCos.*reshape(ts,1,1,[])), 2*pi/T*kSin.*cospi(2/T*kSin.*reshape(ts,1,1,[]))], 2), size(yhat_iel, 1), numel(ts));
+                    el.postprocess(ts, y_ts, y_ts_prime);
+                end
+                % also store values in system, in case it has the frequency set (e.g. for regions)
+                if ~isempty(obj.FundamentalFrequency)
+                    T = 1/obj.FundamentalFrequency;
+                    ts = linspace(0, T*args.NumberPeriods, args.NumberPeriods*args.NumberPeriodSamples);
+                    ts(end) = [];
+                    kCos = reshape(args.HarmonicsCos, 1, []);
+                    kSin = reshape(args.HarmonicsSin, 1, []);
+                    obj.Solution.Time = ts;
+                    obj.Solution.Values = reshape(sum(yhat.*[cospi(2/T*kCos.*reshape(ts,1,1,[])), sinpi(2/T*kSin.*reshape(ts,1,1,[]))], 2), size(yhat, 1), numel(ts));
+                    obj.Solution.ValuesDer = reshape(sum(yhat.*[-2*pi/T*kCos.*sinpi(2/T*kCos.*reshape(ts,1,1,[])), 2*pi/T*kSin.*cospi(2/T*kSin.*reshape(ts,1,1,[]))], 2), size(yhat, 1), numel(ts));
                 end
             end
         end

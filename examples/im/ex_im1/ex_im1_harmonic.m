@@ -179,8 +179,9 @@ for iSlip = 1:numel(Slips)
     s = Slips(iSlip);               % slip
     omega_rt = omega_st*s;          % rotor magnet field frequency
     Rotor.setOmega(omega_rt);
-
+    mytimer("Slip", "start");
     MotorSim.solveHarmonic("Verbose", false);
+    mytimer("Slip", "stop");
     Torques(iSlip) = mean(Coupling.Solution.Torque);
 end
 progressbar('done')
@@ -231,7 +232,10 @@ for iFrequency = 1:nFreq
         VoltageSourceV.Voltage = @(t)threephase(Vmax, -2/3*pi);
         VoltageSourceW.Voltage = @(t)threephase(Vmax, 2/3*pi);
 
+        mytimer("Voltage", "start");
         MotorSim.solveHarmonic("Verbose", false);
+        mytimer("Voltage", "stop");
+
         TorquesLR(iFrequency, iVoltage) = mean(Coupling.Solution.Torque);
 
         iSim = iSim + 1;

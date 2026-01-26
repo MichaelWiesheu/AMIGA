@@ -3,7 +3,7 @@ classdef MAT_Magnet < MAT_Magnetic
         Br;
         Angle;
         Hc;
-        HBsplineNonshift, HBsplineNonshiftDer
+        DemagBspline, DemagBsplineDer;
     end
     methods (Access = public)
         function obj = MAT_Magnet(region, number, remanenceDirection, args)
@@ -87,7 +87,6 @@ classdef MAT_Magnet < MAT_Magnetic
         end
 
         % overwrite and extend basic import from isotropic material
-        
         function loadFEMMmaterial(obj, femmName)
             obj.Name = femmName;
             materialStruct = parseFEMMmagnetic(femmName);
@@ -111,7 +110,43 @@ classdef MAT_Magnet < MAT_Magnetic
                 BHspline = pchip(obj.Hvalues, obj.Bvalues);
                 obj.Br = ppval(BHspline, 0);
             end
+            obj.fitDemagnetizationSpline(materialStruct.BH(:,1), materialStruct.BH(:,2), materialStruct.H_c);
             loadFEMMmaterial@MAT_Magnetic(obj, femmName);
+        end
+
+        function fitDemagnetizationSpline(obj, Bvals, Hvals, Hc)
+            arguments
+                obj 
+                Bvals (1,:) double; 
+                Hvals (1,:) double;
+                Hc (1,1) double;
+            end
+            obj.Hc = Hc;
+            if obj.IsLinearMAG == true
+                obj.Br = obj.Hc*(obj.Mu0*obj.RelativePermeability);
+            else
+                % make symmetric and shift by HC
+                BvalsSymm = [flip(-Bvals(1, 2:end), 2), Bvals];
+                HvalsSymm = [flip(-Hvals(1, 2:end), 2), Hvals] - obj.Hc;
+                % set recoil permeability to slope at (0, Br)
+                HBsplineFull = pchip(HvalsSymm, BvalsSymm);
+                MuRecoil = ppval(fnder(HBsplineFull), 0);
+                obj.Br = ppval(HBsplineFull, 0);
+                % extend with air permeability to extrapolate conservatively
+                deltaH = obj.Hc/5;
+                deltaB = MuRecoil*deltaH;
+                Bvals = [BvalsSymm(1) - deltaB*(1:3), BvalsSymm, BvalsSymm(end) + deltaB*(1:3)];
+                Hvals = [HvalsSymm(1) - deltaH*(1:3), HvalsSymm, HvalsSymm(end) + deltaH*(1:3)];
+                DemagValues = min(1 - (Bvals - MuRecoil.*Hvals)/obj.Br, 1);
+                obj.DemagBspline = pchip(Bvals, DemagValues);
+                obj.DemagBsplineDer = fnder(obj.DemagBspline);
+            end
+        end
+
+        function D = getDemagnetization(obj, Bx, By, x, y)
+            angle = obj.Angle(x,y);
+            B_norm = Bx.*cos(angle) + By.*sin(angle);
+            D = ppval(obj.DemagBspline, B_norm);
         end
 
         % overwrite to extend to extrapolate to both sides
@@ -147,19 +182,9 @@ classdef MAT_Magnet < MAT_Magnetic
 
         function [Hx, Hy] = getMagneticFieldStrength(obj, Bx, By, x, y)
             alpha = obj.Angle(x,y);
-            if obj.IsLinearMAG
-                nu = obj.getReluctivity((Bx.^2+By.^2).^0.5);
-                Hx = nu.*(Bx - obj.Br*cos(alpha));
-                Hy = nu.*(By - obj.Br*sin(alpha));
-            else
-                Bparallel      = cos(alpha).*Bx - sin(alpha).*By;
-                Bperpendicular = sin(alpha).*Bx + cos(alpha).*By;
-                nu_bot = 1/(obj.RelativePermeability*obj.Mu0);
-                Hparallel = ppval(obj.HBspline, Bparallel);
-                Hperpendicular = nu_bot.*Bperpendicular;
-                Hx =  cos(alpha).*Hparallel + sin(alpha).*Hperpendicular;
-                Hy = -sin(alpha).*Hparallel + cos(alpha).*Hperpendicular;
-            end
+            nu = obj.getReluctivity(sqrt(Bx.^2 + By.^2));
+            Hx =  nu.*Bx - cos(alpha).*obj.Hc;
+            Hy =  nu.*By - sin(alpha).*obj.Hc;
         end
 
         function E = getEnergyDensity(obj, Bx, By, x, y)

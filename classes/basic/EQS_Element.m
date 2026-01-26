@@ -10,7 +10,7 @@ classdef EQS_Element < handle
         G, H;           % Boundary Condition matrices
         R, K;           % Dependent and Independent degrees of freedom
         omega;          % for harmonic solutions
-        f0;    % for harmonic solutions
+        FundamentalFrequency;    % for harmonic solutions
         % Auxiliary variables for efficiency
         LinearStiffnessMatrixReduced;
         LinearMassMatrixReduced;
@@ -183,6 +183,10 @@ classdef EQS_Element < handle
             obj.omega = omega;
         end
 
+        function setFundamentalFrequency(obj, f)
+            obj.FundamentalFrequency = f;
+        end
+
         function W = OmegaMatrix(obj)
             W = obj.omega * speye(obj.NumberDOF);
         end
@@ -264,9 +268,9 @@ classdef EQS_Element < handle
                 args.HarmonicsSin = 1;
                 args.NumberSamples = 20;
             end
-            assert(~isempty(obj.omega), "Use the setOmega function on system or element level before you solve harmonically");
-            T = 2*pi/obj.omega;
-            TwoT = 2/T;
+            assert(~isempty(obj.FundamentalFrequency), "Use the setFundamentalFrequency function on system or element level before you solve harmonically");
+            f0 = obj.FundamentalFrequency;
+            T = 1/f0;
             tp = linspace(0, T, args.NumberSamples+1);
             tp = tp(1:end-1);
 
@@ -293,7 +297,7 @@ classdef EQS_Element < handle
             ind_bk = reshape(nDOF*nCos+(1:nDOF*nSin), nDOF, nSin);
 
             % solution at evaluation points in time
-            y_tp = reshape(sum(yhat.*[cospi(TwoT*kCos.*reshape(tp,1,1,[])), sinpi(TwoT*kSin.*reshape(tp,1,1,[]))], 2), nDOF, numel(tp));
+            y_tp = reshape(sum(yhat.*[cospi(2/T*kCos.*reshape(tp,1,1,[])), sinpi(2/T*kSin.*reshape(tp,1,1,[]))], 2), nDOF, numel(tp));
 
             % evaluation of nonlinear state equation for sample points
             mytimer("HB:f_nonlin_tp", "start")
@@ -320,7 +324,7 @@ classdef EQS_Element < handle
                     alpha_k(:, iCos) = 2*alpha_k(:, iCos) + 2*obj.Flin;  % times 2 for compatibility with 2/T for higher harmonics
                 end
                 % nonlinear contributions
-                alpha_k(:, iCos) = alpha_k(:, iCos) + 2/args.NumberSamples*sum(f_nonlin_tp.*cos(k*obj.omega*tp), 2);
+                alpha_k(:, iCos) = alpha_k(:, iCos) + 2/args.NumberSamples*sum(f_nonlin_tp.*cospi(2*k*f0*tp), 2);
             end
             mytimer("HB:alpha", "stop")
             
@@ -332,7 +336,7 @@ classdef EQS_Element < handle
                 % linear contributions
                 beta_k(:, iSin) = obj.Klin*yhat(ind_bk(:, iSin));
                 % nonlinear contributions
-                beta_k(:, iSin) = beta_k(:, iSin) + 2/args.NumberSamples*sum(f_nonlin_tp.*sin(k*obj.omega*tp), 2);
+                beta_k(:, iSin) = beta_k(:, iSin) + 2/args.NumberSamples*sum(f_nonlin_tp.*sinpi(2*k*f0*tp), 2);
             end
             mytimer("HB:beta", "stop")
 
@@ -349,7 +353,7 @@ classdef EQS_Element < handle
                 else
                     bk = zeros(nDOF, 1);
                 end
-                Fhat(ind_ak(:, iCos)) = obj.Mlin*bk*obj.omega*k - alpha_k(:, iCos);
+                Fhat(ind_ak(:, iCos)) = 2*pi*f0*obj.Mlin*bk*k - alpha_k(:, iCos);
             end
             mytimer("HB:residuum:cos", "stop")
 
@@ -363,7 +367,7 @@ classdef EQS_Element < handle
                 else
                     ak = zeros(nDOF, 1);
                 end
-                Fhat(ind_bk(:, iSin)) = obj.Mlin*ak*obj.omega*k + beta_k(:, iSin);
+                Fhat(ind_bk(:, iSin)) = 2*pi*f0*obj.Mlin*ak*k + beta_k(:, iSin);
             end
             mytimer("HB:residuum:sin", "stop")
         end
@@ -378,9 +382,9 @@ classdef EQS_Element < handle
                 args.HarmonicsSin = 1;
                 args.NumberSamples = 20;
             end
-            assert(~isempty(obj.omega), "Use the setOmega function on system or element level before you solve harmonically");
-            T = 2*pi/obj.omega;
-            TwoT = 2/T;
+            assert(~isempty(obj.FundamentalFrequency), "Use the setFundamentalFrequency function on system or element level before you solve harmonically");
+            f0 = obj.FundamentalFrequency;
+            T = 1/f0;
             tp = linspace(0, T, args.NumberSamples+1);
             tp = tp(1:end-1);
 
@@ -408,7 +412,7 @@ classdef EQS_Element < handle
             [~, commonIndCos, commonIndSin] = intersect(args.HarmonicsCos, args.HarmonicsSin);
 
             % solution at evaluation points in time
-            y_tp = reshape(sum(yhat.*[cospi(TwoT*kCos.*reshape(tp,1,1,[])), sinpi(TwoT*kSin.*reshape(tp,1,1,[]))], 2), nDOF, numel(tp));
+            y_tp = reshape(sum(yhat.*[cospi(2/T*kCos.*reshape(tp,1,1,[])), sinpi(2/T*kSin.*reshape(tp,1,1,[]))], 2), nDOF, numel(tp));
 
             % Jacobian
             rows = cell(0, 1);
@@ -450,22 +454,22 @@ classdef EQS_Element < handle
                         k1 = args.HarmonicsCos(iCos);
                         for iCos2 = 1:nCos
                             k2 = args.HarmonicsCos(iCos2);
-                            vals{helpInd(iCos,iCos2)} = vals{helpInd(iCos,iCos2)} - 2/args.NumberSamples*valsJ*cos(k1*obj.omega*t)*cos(k2*obj.omega*t);
+                            vals{helpInd(iCos,iCos2)} = vals{helpInd(iCos,iCos2)} - 2/args.NumberSamples*valsJ*cospi(2*f0*k1*t)*cospi(2*f0*k2*t);
                         end
                         for iSin2 = 1:nSin
                             k2 = args.HarmonicsSin(iSin2);
-                            vals{helpInd(iCos,nCos+iSin2)} = vals{helpInd(iCos,nCos+iSin2)} - 2/args.NumberSamples*valsJ*cos(k1*obj.omega*t)*sin(k2*obj.omega*t);
+                            vals{helpInd(iCos,nCos+iSin2)} = vals{helpInd(iCos,nCos+iSin2)} - 2/args.NumberSamples*valsJ*cospi(2*f0*k1*t)*sinpi(2*f0*k2*t);
                         end
                     end
                     for iSin = 1:nSin
                         k1 = args.HarmonicsSin(iSin);
                         for iCos2 = 1:nCos
                             k2 = args.HarmonicsCos(iCos2);
-                            vals{helpInd(nCos+iSin,iCos2)} = vals{helpInd(nCos+iSin,iCos2)} + 2/args.NumberSamples*valsJ*sin(k1*obj.omega*t)*cos(k2*obj.omega*t);
+                            vals{helpInd(nCos+iSin,iCos2)} = vals{helpInd(nCos+iSin,iCos2)} + 2/args.NumberSamples*valsJ*sinpi(2*f0*k1*t)*cospi(2*f0*k2*t);
                         end
                         for iSin2 = 1:nSin
                             k2 = args.HarmonicsSin(iSin2);
-                            vals{helpInd(nCos+iSin,nCos+iSin2)} = vals{helpInd(nCos+iSin,nCos+iSin2)} + 2/args.NumberSamples*valsJ*sin(k1*obj.omega*t)*sin(k2*obj.omega*t);
+                            vals{helpInd(nCos+iSin,nCos+iSin2)} = vals{helpInd(nCos+iSin,nCos+iSin2)} + 2/args.NumberSamples*valsJ*sinpi(2*f0*k1*t)*sinpi(2*f0*k2*t);
                         end
                     end
                 else    % otherwise generate new indices if it is different compared to before
@@ -475,13 +479,13 @@ classdef EQS_Element < handle
                             k2 = args.HarmonicsCos(iCos2);
                             rows{end+1,1} = ind_ak(rwsJ, iCos);
                             cols{end+1,1} = ind_ak(clsJ, iCos2);
-                            vals{end+1,1} = - 2/args.NumberSamples*valsJ*cos(k1*obj.omega*t)*cos(k2*obj.omega*t);
+                            vals{end+1,1} = - 2/args.NumberSamples*valsJ*cospi(2*f0*k1*t)*cospi(2*f0*k2*t);
                         end
                         for iSin2 = 1:nSin
                             k2 = args.HarmonicsSin(iSin2);
                             rows{end+1,1} = ind_ak(rwsJ, iCos);
                             cols{end+1,1} = ind_bk(clsJ, iSin2);
-                            vals{end+1,1} = - 2/args.NumberSamples*valsJ*cos(k1*obj.omega*t)*sin(k2*obj.omega*t); 
+                            vals{end+1,1} = - 2/args.NumberSamples*valsJ*cospi(2*f0*k1*t)*sinpi(2*f0*k2*t); 
                         end
                     end
                     for iSin = 1:nSin
@@ -490,13 +494,13 @@ classdef EQS_Element < handle
                             k2 = args.HarmonicsCos(iCos2);
                             rows{end+1,1} = ind_bk(rwsJ, iSin);
                             cols{end+1,1} = ind_ak(clsJ, iCos2);
-                            vals{end+1,1} = 2/args.NumberSamples*valsJ*sin(k1*obj.omega*t)*cos(k2*obj.omega*t);
+                            vals{end+1,1} = 2/args.NumberSamples*valsJ*sinpi(2*f0*k1*t)*cospi(2*f0*k2*t);
                         end
                         for iSin2 = 1:nSin
                             k2 = args.HarmonicsSin(iSin2);
                             rows{end+1,1} = ind_bk(rwsJ, iSin);
                             cols{end+1,1} = ind_bk(clsJ, iSin2);
-                            vals{end+1,1} = 2/args.NumberSamples*valsJ*sin(k1*obj.omega*t)*sin(k2*obj.omega*t);
+                            vals{end+1,1} = 2/args.NumberSamples*valsJ*sinpi(2*f0*k1*t)*sinpi(2*f0*k2*t);
                         end
                     end
                 end
@@ -512,11 +516,11 @@ classdef EQS_Element < handle
                 iCos = commonIndCos(iHarm);
                 rows{end+1,1} = ind_ak(rwsM,iCos);
                 cols{end+1,1} = ind_bk(clsM,iSin);
-                vals{end+1,1} = valsM*k1*obj.omega;
+                vals{end+1,1} = 2*pi*f0*valsM*k1;
 
                 rows{end+1,1} = ind_bk(rwsM,iSin);
                 cols{end+1,1} = ind_ak(clsM,iCos);
-                vals{end+1,1} = valsM*k1*obj.omega;
+                vals{end+1,1} = 2*pi*f0*valsM*k1;
             end
 
             if nargout == 1

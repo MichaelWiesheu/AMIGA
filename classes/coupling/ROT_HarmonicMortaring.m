@@ -121,7 +121,7 @@ classdef ROT_HarmonicMortaring < CPL_HarmonicMortaring
         end
 
         function plotSolution(obj)
-            figure
+            figure("Name", "Rotation")
             subplot(2,1,1);
             
             hold on

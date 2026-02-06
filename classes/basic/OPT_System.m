@@ -69,11 +69,9 @@ classdef  OPT_System < EQS_System & OPT_Element
             StartOptTime = string(datetime('now', 'Format', "yyyy-MM-dd-HH-mm"));
             obj.SaveDirectory = "plots/"+StartOptTime;
             mkdir(obj.SaveDirectory);
-            for iEl = 1:numel(obj.Elements)
-                if isa(obj.Elements(iEl).Element, "OPT_Element")
-                    obj.Elements(iEl).Element.SaveDirectory = obj.SaveDirectory;
-                end
-            end
+            obj.setOutputPaths(obj.SaveDirectory)
+            
+            
             
             problem.solver = 'fmincon';
             problem.objective = @(x) obj.objective_function(x);
@@ -233,13 +231,13 @@ classdef  OPT_System < EQS_System & OPT_Element
             end
             mytimer("FirstOrder", "start");
             mytimer("FirstOrder-Build", "start");
-            try
+            % try
                 obj.optimizationUpdate(x);
-            catch
-                r = NaN;
-                gradr = Nan;
-                return
-            end
+            % catch
+            %     r = NaN;
+            %     gradr = NaN;
+            %     return
+            % end
             mytimer("FirstOrder-Build", "stop");
             if isempty(obj.lasty)
                 y0 = zeros(obj.NumberDOF, 1);
@@ -535,6 +533,17 @@ classdef  OPT_System < EQS_System & OPT_Element
             for iEl = 1:numel(obj.Elements)
                 if isa(obj.Elements(iEl).Element, "OPT_Element")
                     obj.Elements(iEl).Element.resetOptimizationResponses();
+                end
+            end
+        end
+
+        function setOutputPaths(obj, path)
+            obj.SaveDirectory = path;
+            for iEl = 1:numel(obj.Elements)
+                if isa(obj.Elements(iEl).Element, "OPT_System")
+                    obj.Elements(iEl).Element.setOutputPaths(path);
+                elseif isa(obj.Elements(iEl).Element, "OPT_Element")
+                    obj.Elements(iEl).Element.SaveDirectory = path;
                 end
             end
         end

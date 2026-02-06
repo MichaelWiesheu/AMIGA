@@ -312,6 +312,39 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
             % Angle for radial offset fixed from beginning
             obj.OptimizationControlPoints(pos).Angles = atan2(obj.ControlPoints(numbers, 2), obj.ControlPoints(numbers, 1));
         end
+        
+        % individually add all control points (symmetrically) on a given radius
+        function addOptimizationControlPointOffsetRadius(obj, name, radius, initVal, minVal, maxVal, args)
+            arguments
+                obj 
+                name 
+                radius 
+                initVal 
+                minVal 
+                maxVal 
+                args.tol = 1e-5; % high tolerance since points do not necessarily lie on radius
+                args.symmetric = false;
+            end
+            radiuCP = vecnorm(obj.ControlPoints(:,1:2), 2, 2);
+            indCP = abs(radiuCP-radius) < args.tol;
+
+            if args.symmetric
+                angle = atan2(obj.ControlPoints(indCP,2), obj.ControlPoints(indCP,1));
+                pointNr = find(indCP);
+                [~ , indAngle] = sort(angle);
+                for iPoint = 1:numel(indAngle)/2
+                    obj.addOptimizationControlPointOffset(name+iPoint, [pointNr(indAngle(iPoint)), pointNr(indAngle(end+1-iPoint))], "r", initVal, minVal, maxVal);
+                end
+                if mod(numel(indAngle), 2) == 1
+                    obj.addOptimizationControlPointOffset(name+iPoint+1, pointNr(indAngle((end+1)/2)), "r", initVal, minVal, maxVal);
+                end
+            else
+                pointNr = find(indCP);
+                for iPoint = 1:numel(pointNr)
+                    obj.addOptimizationControlPointOffset(name+iPoint, pointNr(iPoint), "r", initVal, minVal, maxVal);
+                end
+            end
+        end
 
         function plotOptimizationControlPoints(obj, args)
             arguments

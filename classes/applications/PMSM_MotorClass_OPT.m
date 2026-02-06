@@ -11,7 +11,7 @@ classdef PMSM_MotorClass_OPT < PMSM_MotorClass & OPT_System
             obj@PMSM_MotorClass(rotor, stator, coupling);
         end
 
-        function [r, gradr] = response_function(obj, x)
+        function [r, gradr] = response_function(obj, x, t)
 
             indTorque = find(vertcat(obj.OptimizationResponses.Name) == "Torque");
             assert(indTorque>0, "Torque needs to be a response in order to calculate mean and std!");

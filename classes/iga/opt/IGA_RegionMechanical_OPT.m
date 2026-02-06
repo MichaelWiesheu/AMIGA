@@ -42,7 +42,7 @@ classdef IGA_RegionMechanical_OPT <  IGA_RegionMechanical & IGA_Region_OPT
                     ind_iel = obj.Elements(iEl).Indices;
                     yiel = y(ind_iel);
                     int_sigma_p = int_sigma_p + obj.Elements(iEl).Element.getStressPenalized(yiel, obj.MaxStress, obj.Penalization);
-                    int_d_du_sigma_p = int_d_du_sigma_p + obj.Elements(iEl).Element.getStressPenalizedDer(yiel, obj.MaxStress, obj.Penalization);
+                    int_d_du_sigma_p(ind_iel) = int_d_du_sigma_p(ind_iel) + obj.Elements(iEl).Element.getStressPenalizedDer(yiel, obj.MaxStress, obj.Penalization);
                 end
                 drdy(indStressNorm, :) = 1./obj.Penalization.*int_sigma_p.^(1/obj.Penalization-1).*int_d_du_sigma_p;
             end

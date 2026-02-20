@@ -37,7 +37,7 @@ classdef CPL_HarmonicMortaring < EQS_Element
                 warning('CPL_HarmonicMortaring: Radii of coupling circles are different! \t Radius 1: %.10g \t Radius 2: %.10g \t Difference: %.10g \n', obj.CouplingInterface1.Radius, obj.CouplingInterface2.Radius, abs(obj.CouplingInterface1.Radius - obj.CouplingInterface2.Radius));
             end
             % check which region is outside and inside by comparing the first region
-            if vecnorm(region1.getRegionCenter(1, true)) < vecnorm(region2.getRegionCenter(1, true))
+            if vecnorm(region1.getRegionCenter(1, true)) <= vecnorm(region2.getRegionCenter(1, true))
                 obj.Sgn1 = 1;
                 obj.Sgn2 = -1;
             else
@@ -51,7 +51,7 @@ classdef CPL_HarmonicMortaring < EQS_Element
             if region1 ~= region2
                 obj.addExternalElement(region2)
             else
-                warning('CPL_HarmonicMortaring: You are coupling the same element to itself! This will results in wrong plots for rotated geometries!');
+                warning('CPL_HarmonicMortaring: You are coupling the same element to itself! This will results in wrong plots for rotated geometries and possibly a wrong sign in the torque!');
             end
         end
 
@@ -99,7 +99,11 @@ classdef CPL_HarmonicMortaring < EQS_Element
             obj.CouplingInterface2.setHarmonics(sinValues, cosValues);
             obj.NumberDOF = numel(obj.CouplingInterface1.HarmonicsSin) + numel(obj.CouplingInterface1.HarmonicsCos);
             obj.a1DOFs = 1:obj.Region1.NumberDOF;
-            obj.a2DOFs = obj.Region1.NumberDOF+(1:obj.Region2.NumberDOF);
+            if obj.Region1 == obj.Region2
+                obj.a2DOFs = obj.a1DOFs;
+            else
+                obj.a2DOFs = obj.Region1.NumberDOF+(1:obj.Region2.NumberDOF);
+            end
             obj.couplingDOFs = obj.NumberDOFext+(1:obj.NumberDOF);
         end
 
@@ -156,6 +160,32 @@ classdef CPL_HarmonicMortaring < EQS_Element
                     obj.Region1.Solution.RotationAngle(iT) = obj.RotationFunction(t);
                 end
                 obj.Solution.Torque(iT) = -obj.MaterialParameter*a2(:,iT)'*obj.CouplingInterface2.CouplingMatrixDer*obj.Solution.Values(:,iT)*obj.Region2.Length*obj.Region2.Symmetry;
+            end
+        end
+
+        function T = calcTorqueMaxwellStress(obj, a, side)
+            arguments
+                obj 
+                a
+                side {mustBeMember(side, [1, 2])};
+            end
+            if side == 1
+                spu = obj.CouplingInterface1.BoundarySpace;
+                msh = obj.CouplingInterface1.BoundaryMesh;
+                L = obj.Region1.Length;
+                R = obj.CouplingInterface2.Radius;
+            else
+                spu = obj.CouplingInterface2.BoundarySpace;
+                msh = obj.CouplingInterface2.BoundaryMesh;
+                L = obj.Region2.Length;
+                R = obj.CouplingInterface2.Radius;
+            end
+            T = zeros(size(a, 2));
+            nu0 = obj.MaterialParameter;
+            M = int_gradNi_m_gradNj_nbot(spu,spu,msh);
+            for iT = 1:size(a, 2)
+                ai = a(spu.gnum,:);
+                T(iT) = -L*nu0*R*ai'*M*ai;
             end
         end
 

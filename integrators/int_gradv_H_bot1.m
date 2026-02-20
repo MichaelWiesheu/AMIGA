@@ -12,13 +12,15 @@ function varargout = int_gradv_H_bot1(spu, spv, msh, a, material)
     % Bx = permute(gradNi_ai(2,:,:,:,:), [1,2,5,3,4]);
     % By = -permute(gradNi_ai(1,:,:,:,:), [1,2,5,3,4]);
     
-    alpha = material.Angle(msh.geo_map(1,:,:), msh.geo_map(2,:,:));
+    % alpha = material.Angle(msh.geo_map(1,:,:), msh.geo_map(2,:,:));
+    alpha = material.MagnetizationDirection(msh.geo_map(1,:,:), msh.geo_map(2,:,:));
     
     % B_parallel = cos(alpha).*Bx + sin(alpha).*By;
     % B_perpendicular = -sin(alpha).*Bx + cos(alpha).*By;
 
     % nu = 1/(material.Mu0.*material.RelativePermeability);
-    H_parallel = material.Hc;
+    % H_parallel = material.Hc;
+    H_parallel = material.Coercivity;
     % H_perpendicular = nu.*B_perpendicular;
     H_perpendicular = 0;
 

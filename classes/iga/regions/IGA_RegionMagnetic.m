@@ -303,7 +303,7 @@ classdef IGA_RegionMagnetic < IGA_Region
         function plotMagneticFluxDensity(obj, t, args)
             arguments
                 obj
-                t (1,1) double = 0
+                t (1,1) double = 0;
                 args.cLimits = [0, 2];
                 args.Scaling = 0.5;
                 args.ArrowColor = "black";
@@ -334,7 +334,7 @@ classdef IGA_RegionMagnetic < IGA_Region
         function plotMagneticPotentialLines(obj, t, args)
             arguments
                 obj;
-                t (1,1) double 
+                t (1,1) double = 0;
                 args.nLevels = 20;
                 args.LevelLimits = [];
             end

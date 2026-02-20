@@ -599,6 +599,49 @@ classdef IGA_Region < EQS_System
                 end
             end
         end
+
+        function plotMesh(obj, t, args)
+            arguments
+                obj 
+                t (1,1) double = 0;
+                args.FigureName = "Geometry";
+                args.ValueName = "Mesh";
+                args.LineWidth = 1.5;
+                args.Color = [0.5, 0.5, 0.5];
+                args.Resolution = 10;
+                args.Patches = 1:obj.NumberPatches;
+                args.FocusFigure (1,1) logical = true;
+            end
+            obj.checkRotationUpdate(t);
+            linesValsX = [];
+            linesValsY = [];
+            for patchNr = args.Patches
+                msh = obj.Meshes.msh_patch{patchNr};
+                for knt = unique(obj.Spaces.sp_patch{patchNr}.knots{2})
+                    knot_vals =  linspace(0, 1, args.Resolution);
+                    xy = msh.map({knot_vals, knt})' * [cos(obj.PlotAngle), sin(obj.PlotAngle); -sin(obj.PlotAngle), cos(obj.PlotAngle)];
+                    linesValsX = [linesValsX; [xy(1:end-1, 1), xy(2:end, 1)]];
+                    linesValsY = [linesValsY; [xy(1:end-1, 2), xy(2:end, 2)]];
+                    % line(xy(1,:), xy(2,:), 'Color', [1,1,1]*0.5);
+                end
+                % Y lines
+                for knt = unique(obj.Spaces.sp_patch{patchNr}.knots{1})
+                    knot_vals =  linspace(0, 1, args.Resolution);
+                    xy = msh.map({knt, knot_vals})' * [cos(obj.PlotAngle), sin(obj.PlotAngle); -sin(obj.PlotAngle), cos(obj.PlotAngle)];
+                    linesValsX = [linesValsX; [xy(1:end-1, 1), xy(2:end, 1)]];
+                    linesValsY = [linesValsY; [xy(1:end-1, 2), xy(2:end, 2)]];
+                    % line(xy(1,:), xy(2,:), 'Color', [1,1,1]*0.5);
+                end
+            end
+
+            % plot boundaries
+            obj.PlotTool.initializeLines(args.FigureName, args.ValueName, "Mesh", size(linesValsX), args.FocusFigure);
+            
+            obj.PlotTool.setLines(args.FigureName, args.ValueName, "Mesh", 1, ...
+                "XData", linesValsX, "YData", linesValsY);
+            
+            obj.PlotTool.updateLines(args.FigureName, args.ValueName, "Mesh", "LineWidth", args.LineWidth, "EdgeColor", args.Color);
+        end
         
         function exportIGES1D(obj, args)
             arguments
@@ -834,10 +877,11 @@ classdef IGA_Region < EQS_System
                 args.MarkerSize = 15;
                 args.Color = TUDa_getColor("9b");
             end
+            pos = obj.ControlPoints(args.Indices, 1:2)*[cos(obj.PlotAngle), sin(obj.PlotAngle); -sin(obj.PlotAngle), cos(obj.PlotAngle)];
 
-            scatter(obj.ControlPoints(args.Indices, 1), obj.ControlPoints(args.Indices, 2), "filled", 'MarkerFaceColor', args.Color, 'SizeData', args.MarkerSize, Marker='o')
+            scatter(pos(:, 1), pos(:, 2), "filled", 'MarkerFaceColor', args.Color, 'SizeData', args.MarkerSize, Marker='o')
             if args.DrawText
-                text(obj.ControlPoints(args.Indices, 1), obj.ControlPoints(args.Indices, 2), string(args.Indices), "HorizontalAlignment", "center", "VerticalAlignment", "middle", "FontSize", args.FontSize);
+                text(pos(:, 1), pos(:, 2), string(args.Indices), "HorizontalAlignment", "center", "VerticalAlignment", "middle", "FontSize", args.FontSize);
             end
         end
 

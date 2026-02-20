@@ -10,9 +10,9 @@ MagnetSim.importFEMM_ans('GEO_HorseshoeMagnet.ans');
 %% Material Definition
 MagnetSim.resetMaterials();
 Air = MAT_Magnetic(MagnetSim, 1, "FEMMname", "Air", "PlotColor", "#009CDA");
-Iron = MAT_Magnetic(MagnetSim, [2,3], "FEMMname", "M-27");
-Magnet1 = MAT_Magnet(MagnetSim, 4, 0 , "FEMMname", "N55");
-Magnet2 = MAT_Magnet(MagnetSim, 5, pi , "FEMMname", "N55");
+Iron = MAT_Magnetic(MagnetSim, [2,3], "FEMMname", "M-27 Steel");
+Magnet1 = MAT_Magnetic(MagnetSim, 4, "FEMMname", "N55", "MagnetizationDirection", 0, "PlotColor", TUDa_getColor("3d"));
+Magnet2 = MAT_Magnetic(MagnetSim, 5, "FEMMname", "N55", "MagnetizationDirection", pi, "PlotColor", TUDa_getColor("3d"));
 
 %% Boundary Conditions
 MagnetSim.resetBoundaryConditions();

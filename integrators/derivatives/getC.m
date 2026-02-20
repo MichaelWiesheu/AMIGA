@@ -1,7 +1,9 @@
 function ControlPoints = getC(geometryFunction, allParameters, testParameters, spaceGeo)
-    paramNames = fieldnames(testParameters);
-    for iParam = 1:numel(paramNames)
-        allParameters.(paramNames{iParam}) = testParameters.(paramNames{iParam});
+    for iParam = 1:numel(testParameters)
+        name = testParameters(iParam).NameMap;
+        ind = testParameters(iParam).Index;
+        value = testParameters(iParam).Value;
+        allParameters.(name)(ind) = value;
     end
     unpackedParams = namedargs2cell(allParameters);
     srf = geometryFunction(unpackedParams{:});

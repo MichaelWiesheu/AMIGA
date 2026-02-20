@@ -21,7 +21,7 @@ classdef MESH_2D
         function obj = MESH_2D(meshEval, args)
             arguments
                 meshEval,
-                args.length = 1;
+                args.Length = 1;
             end
             jacdet_cell = cellfun(@(s) s.jacdet, meshEval, 'UniformOutput', false);
             quad_nodes_cell = cellfun(@(s) s.quad_nodes, meshEval, 'UniformOutput', false);
@@ -36,7 +36,7 @@ classdef MESH_2D
             obj.quad_weights = cat(2, quad_weights_cell{:});
             obj.geo_map = cat(3, geo_map_cell{:});
             obj.geo_map_jac = cat(4, geo_map_jac_cell{:});
-            obj.length = args.length;
+            obj.length = args.Length;
             obj.nel = sum(cat(1, nel_cell{:}));
             obj.nqn = meshEval{1}.nqn; % assume that all elements have same nqn
             obj.rdim = meshEval{1}.rdim;

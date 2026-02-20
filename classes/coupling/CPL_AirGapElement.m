@@ -107,7 +107,11 @@ classdef CPL_AirGapElement < EQS_Element
             obj.HarmonicsCos = obj.CouplingInterface1.HarmonicsCos;
             obj.NumberDOF = 2*(numel(obj.HarmonicsSin) + numel(obj.HarmonicsCos));
             obj.a1DOFs = 1:obj.Region1.NumberDOF;
-            obj.a2DOFs = obj.Region1.NumberDOF+(1:obj.Region2.NumberDOF);
+            if obj.Region1 == obj.Region2
+                obj.a2DOFs = obj.a1DOFs;
+            else
+                obj.a2DOFs = obj.Region1.NumberDOF+(1:obj.Region2.NumberDOF);
+            end
             obj.internalDOFs = obj.NumberDOFext+(1:obj.NumberDOF);
             obj.createMatrices();
         end

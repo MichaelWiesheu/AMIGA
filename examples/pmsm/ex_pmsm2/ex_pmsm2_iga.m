@@ -97,12 +97,16 @@ for iAngle = 1:numel(angles)
     Motor.setRotationAngle(angle, "deg");
     y0 = Motor.solveStatic(deg2rad(angle), y0);
     Torques(iAngle) = Coupling.Solution.Torque;
+    Torques1(iAngle) = Coupling.calcTorqueMaxwellStress(Rotor.Solution.Values, 1);
+    Torques2(iAngle) = Coupling.calcTorqueMaxwellStress(Stator.Solution.Values, 2);
 end
 %% Postprocessing
 figure(32)
 hold on
 poles = 4;
 plot(angles, poles*Torques, "Color", TUDa_getColor("8d"), LineWidth=2);
+plot(angles, poles*Torques1, "Color", TUDa_getColor("3d"), LineWidth=2);
+plot(angles, poles*Torques2, "Color", TUDa_getColor("1d"), LineWidth=2);
 grid on
 xlabel("Rotation angle (deg)")
 ylabel("Torque (Nm)")

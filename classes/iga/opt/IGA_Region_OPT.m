@@ -40,8 +40,9 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
                 % find which parameters are actually used by the geometry function
                 geoNames = fieldnames(obj.StandardParameters);
                 for iParam = 1:numel(obj.OptimizationParameters)
-                    if any(obj.OptimizationParameters(iParam).Name == geoNames)
-                        params.(obj.OptimizationParameters(iParam).Name) = x(iParam);
+                    if any(obj.OptimizationParameters(iParam).NameMap == geoNames)
+                        ind = obj.OptimizationParameters(iParam).Index;
+                        params.(obj.OptimizationParameters(iParam).NameMap)(ind) = x(iParam);
                     end
                 end
                 unpackedParams = namedargs2cell(params);
@@ -214,9 +215,13 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
             usedParams = 0;
             indUsedParams = [];
             for iParam = 1:numel(obj.OptimizationParameters)
-                if any(obj.OptimizationParameters(iParam).Name == geoNames)
+                if any(obj.OptimizationParameters(iParam).NameMap == geoNames)
                     usedParams = usedParams+1;
-                    checkParams.(obj.OptimizationParameters(iParam).Name) = x(iParam);
+                    % checkParams.(obj.OptimizationParameters(iParam).Name) = x(iParam);
+                    checkParams(usedParams).Name = obj.OptimizationParameters(iParam).Name;
+                    checkParams(usedParams).NameMap = obj.OptimizationParameters(iParam).NameMap;
+                    checkParams(usedParams).Index = obj.OptimizationParameters(iParam).Index;
+                    checkParams(usedParams).Value = x(iParam);
                     % make numerical step size relative to parameter ranges
                     steps(usedParams) = (obj.OptimizationParameters(iParam).Max - obj.OptimizationParameters(iParam).Min)*1e-6;
                     indUsedParams = [indUsedParams, iParam];
@@ -258,24 +263,8 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
             obj.dCdP = [];
         end
 
-        function resetOptimizationResponses(obj)
-            resetOptimizationResponses@OPT_Element(obj);
-            % pass to the materials
-            for iEl = 1:numel(obj.Elements)
-                if isa(obj.Elements(iEl).Element, "OPT_Element")
-                    obj.Elements(iEl).Element.resetOptimizationResponses();
-                end
-            end
-        end
-
         function resetOptimizationParameters(obj)
-            resetOptimizationParameters@OPT_Element(obj);
-            % pass to the materials
-            for iEl = 1:numel(obj.Elements)
-                if isa(obj.Elements(iEl).Element, "OPT_Element")
-                    obj.Elements(iEl).Element.resetOptimizationParameters();
-                end
-            end
+            resetOptimizationParameters@OPT_System(obj);
             obj.OptimizationControlPoints = struct('Name', {}, 'Numbers', {}, 'Dimension', {});
         end
 
@@ -289,12 +278,22 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
         end
 
         % Functions for adding responses to the element
-        function addOptimizationParameter(obj, name, initVal, minVal, maxVal)
-            addOptimizationParameter@OPT_Element(obj, name, initVal, minVal, maxVal);
+        function addOptimizationParameter(obj, name, initVal, minVal, maxVal, args)
+            arguments
+                obj 
+                name 
+                initVal 
+                minVal 
+                maxVal 
+            end
+            arguments (Repeating)
+                args
+            end
+            addOptimizationParameter@OPT_Element(obj, name, initVal, minVal, maxVal, args{:});
             % pass parameter name to the materials
             for iEl = 1:numel(obj.Elements)
                 if isa(obj.Elements(iEl).Element, "OPT_Element")
-                    obj.Elements(iEl).Element.addOptimizationParameter(name, initVal, minVal, maxVal);
+                    obj.Elements(iEl).Element.addOptimizationParameter(name, initVal, minVal, maxVal, args{:});
                 end
             end
             obj.lastx = [];
@@ -336,7 +335,7 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
                     obj.addOptimizationControlPointOffset(name+iPoint, [pointNr(indAngle(iPoint)), pointNr(indAngle(end+1-iPoint))], "r", initVal, minVal, maxVal);
                 end
                 if mod(numel(indAngle), 2) == 1
-                    obj.addOptimizationControlPointOffset(name+iPoint+1, pointNr(indAngle((end+1)/2)), "r", initVal, minVal, maxVal);
+                    obj.addOptimizationControlPointOffset(name+(iPoint+1), pointNr(indAngle((end+1)/2)), "r", initVal, minVal, maxVal);
                 end
             else
                 pointNr = find(indCP);
@@ -377,8 +376,12 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
             xStruct = obj.StandardParameters;
             geoNames = fieldnames(obj.StandardParameters);
             for iParam = 1:obj.NumberOptimizationParameters
-                if any(obj.OptimizationParameters(iParam).Name == geoNames)
-                    xStruct.(obj.OptimizationParameters(iParam).Name) = x(iParam);
+                % if any(obj.OptimizationParameters(iParam).Name == geoNames)
+                %     xStruct.(obj.OptimizationParameters(iParam).Name) = x(iParam);
+                % end
+                if any(obj.OptimizationParameters(iParam).NameMap == geoNames)
+                    ind = obj.OptimizationParameters(iParam).Index;
+                    xStruct.(obj.OptimizationParameters(iParam).NameMap)(ind) = x(iParam);
                 end
             end
         end

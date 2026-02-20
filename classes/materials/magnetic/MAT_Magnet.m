@@ -2,7 +2,7 @@ classdef MAT_Magnet < MAT_Magnetic
     properties (Access = public)
         Br;
         Angle;
-        Hc;
+        Hc=0;
         DemagBspline, DemagBsplineDer;
     end
     methods (Access = public)
@@ -25,6 +25,7 @@ classdef MAT_Magnet < MAT_Magnetic
                 "PlotAlpha", args.PlotAlpha, "PlotColor", args.PlotColor, "RelativePermeability", args.RelativePermeability, "FEMMname", args.FEMMname);
             if isempty(args.FEMMname)
                 obj.Br = args.Remanence;
+                obj.Hc = obj.Br/(obj.Mu0*obj.RelativePermeability);
             end
 
             if isnumeric(remanenceDirection)
@@ -144,9 +145,13 @@ classdef MAT_Magnet < MAT_Magnetic
         end
 
         function D = getDemagnetization(obj, Bx, By, x, y)
-            angle = obj.Angle(x,y);
-            B_norm = Bx.*cos(angle) + By.*sin(angle);
-            D = ppval(obj.DemagBspline, B_norm);
+            if obj.IsLinearMAG
+                D = zeros(size(x));
+            else
+                angle = obj.Angle(x,y);
+                B_norm = Bx.*cos(angle) + By.*sin(angle);
+                D = ppval(obj.DemagBspline, B_norm);
+            end
         end
 
         % overwrite to extend to extrapolate to both sides

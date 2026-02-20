@@ -16,8 +16,9 @@ function params = GEO_DISstator_3_femm(params)
         params.WSO = 2.5e-3;            % Width Slot Opening
         params.WS = 5.1e-3;             % Width Slot
     end
-    
-    
+    if params.MeshSize ~= 0
+        params.params.MeshSizeAG = min(params.MeshSizeAG, params.MeshSize);
+    end
 
     mytimer("FEMM", "start");
     
@@ -37,7 +38,7 @@ function params = GEO_DISstator_3_femm(params)
     point{6} = params.SRO*[cos(statorAngle), sin(statorAngle)];
 
     point{7} =  [cos(a1)*params.SRI, -params.WSO/2];
-    LS = params.SRO-params.HY-point{7}(1);
+    LS = params.SRO-params.HY-params.HSO-point{7}(1);
     
     point{8} =  [cos(a1)*params.SRI+params.HSO, -params.WSO/2];
     point{9} =  [cos(a1)*params.SRI+params.HSO, -params.WS/2];
@@ -73,7 +74,7 @@ function params = GEO_DISstator_3_femm(params)
 
     % GENERATE GEOMETRY
     % outer line
-    mi_drawarc(point{1}, point{4}, rad2deg(statorAngle), 360*params.MeshSizeAG/params.RAG);
+    mi_drawarc(point{1}, point{4}, rad2deg(statorAngle), rad2deg(params.MeshSizeAG/params.RAG));
     mi_drawarc(point{3}, point{6}, rad2deg(statorAngle), 1);
 
     mi_drawline(point{1}, point{2});
@@ -104,7 +105,7 @@ function params = GEO_DISstator_3_femm(params)
 
     % create slots
     for iSlot = 1:(params.SLOTS/params.Symmetry)
-        mi_drawarc(point{2+(iSlot-1)*nPoints}, point{7+(iSlot-1)*nPoints}, rad2deg(a3), 360*params.MeshSizeAG/params.SRI);
+        mi_drawarc(point{2+(iSlot-1)*nPoints}, point{7+(iSlot-1)*nPoints}, rad2deg(a3), rad2deg(params.MeshSizeAG/params.SRI));
         mi_drawline(point{7+(iSlot-1)*nPoints}, point{8+(iSlot-1)*nPoints});
         mi_drawline(point{8+(iSlot-1)*nPoints}, point{9+(iSlot-1)*nPoints});
         mi_drawline(point{9+(iSlot-1)*nPoints}, point{10+(iSlot-1)*nPoints});
@@ -113,7 +114,7 @@ function params = GEO_DISstator_3_femm(params)
         mi_drawline(point{12+(iSlot-1)*nPoints}, point{13+(iSlot-1)*nPoints});
         mi_drawline(point{13+(iSlot-1)*nPoints}, point{14+(iSlot-1)*nPoints});
         mi_drawline(point{8+(iSlot-1)*nPoints}, point{13+(iSlot-1)*nPoints});
-        mi_drawarc(point{14+(iSlot-1)*nPoints}, point{15+(iSlot-1)*nPoints}, rad2deg(a3), 360*params.MeshSizeAG/params.SRI);
+        mi_drawarc(point{14+(iSlot-1)*nPoints}, point{15+(iSlot-1)*nPoints}, rad2deg(a3), rad2deg(params.MeshSizeAG/params.SRI));
         % set copper
         xm = (point{9+(iSlot-1)*nPoints} + point{11+(iSlot-1)*nPoints})/2;
         mi_addblocklabel(xm);
@@ -138,7 +139,7 @@ function params = GEO_DISstator_3_femm(params)
 
     mi_zoomnatural
     
-    mi_saveas('GEO_DISstator_4.FEM');
+    mi_saveas('GEO_DISstator_3.FEM');
 
     mytimer("FEMM-mesh", "start");
     mi_createmesh();

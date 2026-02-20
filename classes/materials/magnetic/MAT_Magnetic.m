@@ -1,16 +1,19 @@
 classdef MAT_Magnetic < MAT
     properties
-        IsLinearMAG = true;
-        Mu0 = 4*pi*1e-7;
-        Conductivity;
-        RelativePermeability;
-        IsLaminatedZ;               % true if is laminated in z direction
-        LaminationThickness;        % thickness of one lamination in z
-        FillFactor;                 % filling factor due to lamination
-        FastRHSassembly = true;     % determine if Knonlin is explicicely built (false) or as Knonlin*a at the RHS (true)
-        Bvalues, Hvalues;           % values for nonlinear setting
-        HBspline, HBsplineDer, HBsplineDer2, HBsplineInt;
-        CurrentPostprocessing;
+        Mu0 = 4*pi*1e-7;                    % [H/m]
+        RelativePermeability;               % [-]
+        Conductivity;                       % [S/m]
+        IsLaminatedZ;                       % [true/false]
+        LaminationThickness;                % [m]
+        Remanence;                          % [T]               Permanent magnet properties
+        Coercivity;                         % [A/m]             Permanent magnet properties
+        MagnetizationDirection;             % [rad]             Function @f(x,y) for possible magnetization
+        FastRHSassembly = true;             % [true/false]      Determine if Knonlin is explicicely built (false) or as Knonlin*a at the RHS (true)
+        Bvalues, Hvalues;                   %                   Nonlinear material measurement points
+        HBspline, HBsplineDer;              %                   Preevaluated HB-Spline and derivaitves
+        HBsplineDer2, HBsplineInt;          %                   Preevaluated HB-Spline and derivaitves
+        DemagBspline, DemagBsplineDer;      %                   Permanent magnet properties
+        CurrentPostprocessing;              %                   Current density for plotting
     end
 
     methods (Access = public)
@@ -20,32 +23,160 @@ classdef MAT_Magnetic < MAT
                 regionNumbers;
                 args.CostPerKG = 0;
                 args.Density = 0;
+                args.IsLinear (1,1) logical = true;
+                args.FillFactor = 1;
                 args.PlotAlpha = 1;
                 args.PlotColor = [0.7,0.7,0.7];
-                % additional attributes
+                % magnetic attributes
                 args.FEMMname = [];
                 args.RelativePermeability = 1;
                 args.Conductivity = 0;
-                args.IsLinear (1,1) logical = true;
                 args.LaminationThickness = 0;
-                args.FillFactor = 1;
+                args.Remanence = 0;
+                args.Coercivity = 0;
+                args.MagnetizationDirection = 0;
             end
-            obj@MAT(region, regionNumbers, "CostPerKG", args.CostPerKG , "Density", args.Density, "PlotAlpha", args.PlotAlpha, "PlotColor", args.PlotColor);
-            obj.setLinear(args.IsLinear);
+            obj@MAT(region, regionNumbers, "CostPerKG", args.CostPerKG , "Density", args.Density, "FillFactor", args.FillFactor, ...
+                "IsLinear", args.IsLinear, "PlotAlpha", args.PlotAlpha, "PlotColor", args.PlotColor);
+
             obj.setRelativePermeability(args.RelativePermeability);
             obj.setConductivity(args.Conductivity);
-            obj.LaminationThickness = args.LaminationThickness;
-            obj.IsLaminatedZ = args.LaminationThickness > 0;
-            obj.FillFactor = args.FillFactor;
+            obj.setCoercivity(args.Coercivity);
+            % TBD check in linear case if coercivity/remanence fits
+            obj.setLaminationThickness(args.LaminationThickness);
+            obj.setMagnetizationDirection(args.MagnetizationDirection);
 
             if ~isempty(args.FEMMname)
                 obj.loadFEMMmaterial(args.FEMMname);
             end
-            if ~isempty(obj.Hvalues) && args.FillFactor ~= 1
-                obj.setLamination(args.LaminationThickness, args.FillFactor);
-            end
             obj.resetCurrentPostprocessing();
         end
+
+        function setRelativePermeability(obj, mur)
+            obj.RelativePermeability = mur;
+        end
+
+        function mur = getRelativePermeability(obj)
+            mur = obj.RelativePermeability;
+        end
+
+        function setConductivity(obj, sigma)
+            obj.Conductivity = sigma;
+        end
+
+        function sigma = getConductivity(obj)
+            sigma = obj.Conductivity;
+        end
+
+        function setMagnetizationDirection(obj, angle)
+            if isnumeric(angle)
+                obj.MagnetizationDirection = @(x,y) ones(size(x))*angle;
+            elseif isa(remanenceDirection, 'function_handle') && nargin(remanenceDirection) == 2
+                obj.MagnetizationDirection = angle;
+            else
+                error('MAT_Magnetic:The magnetization direction must be either a scalar or a function depending on x and y');
+            end
+        end
+
+        function setRemanence(obj, Br)
+            obj.Remanence = Br;
+        end
+
+        function [Bx, By] = getRemanence(obj, x, y)
+            arguments
+                obj
+                x = 0;
+                y = 0;
+            end
+            Bx = cos(obj.MagnetizationDirection(x,y))*obj.Remanence;
+            By = sin(obj.MagnetizationDirection(x,y))*obj.Remanence;
+        end
+
+        function setCoercivity(obj, Hc)
+            obj.Coercivity = Hc;
+        end
+
+        function [Hcx, Hcy] = getCoercivity(obj, x, y)
+            arguments
+                obj
+                x = 0;
+                y = 0;
+            end
+            Hcx = cos(obj.MagnetizationDirection(x,y))*obj.Coercivity;
+            Hcy = sin(obj.MagnetizationDirection(x,y))*obj.Coercivity;
+        end
+
+        function [Hx, Hy] = getMagneticFieldStrength(obj, Bx, By, x, y)
+            alpha = obj.MagnetizationDirection(x, y);
+            nu = obj.getReluctivity(sqrt(Bx.^2 + By.^2));
+            Hx =  nu.*Bx - cos(alpha).*obj.Coercivity;
+            Hy =  nu.*By - sin(alpha).*obj.Coercivity;
+        end
+
+        function setLaminationThickness(obj, d)
+            obj.LaminationThickness = d;
+            obj.IsLaminatedZ = d>0;
+            if obj.FillFactor == 1 && obj.LaminationThickness > 0
+                warning('MAT_Magnetic: You set a lamination thickness but the fill factor is 1.');
+            end
+        end
+
+        function d = getLaminationThickness(obj)
+            d = obj.LaminationThickness;
+        end
+
+        function mu = getPermeability(obj, B)
+            arguments
+                obj
+                B = 0;
+            end
+            if obj.IsLinear
+                mu = obj.RelativePermeability*obj.Mu0*ones(size(B));
+            else
+                B(B<=1e-8) = 1e-8; % avoid zero division
+                mu = B./ppval(obj.HBspline, B);
+                % correct B values higher than measurement (assume behavior like vacuum)
+                Hmax = ppval(obj.HBspline, obj.Bvalues(end));
+                mu(B>obj.Bvalues(end)) = B(B>obj.Bvalues(end))./((B(B>obj.Bvalues(end))-obj.Bvalues(end))./obj.Mu0 + Hmax);
+            end
+        end
+
+        function nu = getReluctivity(obj, B)
+            arguments
+                obj
+                B = 0;
+            end
+            if obj.IsLinear
+                nu = 1/(obj.RelativePermeability*obj.Mu0)*ones(size(B));
+            else
+                nu = 1./obj.getPermeability(B);
+            end
+        end
+
+        function nuPrime = getNuPrime(obj, B)
+            if obj.IsLinear
+                nuPrime = zeros(size(B));
+            else
+                B(B<=1e-8) = 1e-8; % avoid zero division
+                nuPrime = (ppval(obj.HBsplineDer, B).*B - ppval(obj.HBspline, B))./(B.^2);
+                % correct B values higher than measurement (assume behavior like vacuum)
+                B2correct = B(B>obj.Bvalues(end));
+                nuPrime(B>obj.Bvalues(end)) = (obj.Bvalues(end)-obj.Mu0*obj.Hvalues(end))/obj.Mu0./B2correct.^2;
+            end
+        end
+
+        function d2nudB2 = getd2nudB2(obj, B)
+            if obj.IsLinear
+                d2nudB2 = zeros(size(B));
+            else
+                B(B<=1e-8) = 1e-8; % avoid zero division
+                d2nudB2 = (ppval(obj.HBsplineDer2, B).*B.^2 - 2* ppval(obj.HBsplineDer, B).*B  + 2*ppval(obj.HBspline, B))./(B.^3);
+                B2correct = B(B>obj.Bvalues(end));
+                d2nudB2(B>obj.Bvalues(end)) = -2*(obj.Bvalues(end)-obj.Mu0*obj.Hvalues(end))/obj.Mu0./B2correct.^3;
+            end
+        end
+
+        %%%%%%%%%%%%%%%%%%%%%%%%%%%%% Matrix definitions %%%%%%%%%%%%%%%%%%%%%%%%%%%%%
 
         function [Mnonlin, Mlin] = MassMatrix(obj, t, y)
             Mnonlin = sparse(obj.Space.ndof, obj.Space.ndof);
@@ -61,12 +192,12 @@ classdef MAT_Magnetic < MAT
 
         function [Knonlin, Klin] = StiffnessMatrix(obj, t, y)
             Knonlin = sparse(obj.Space.ndof, obj.Space.ndof);
-            if ~obj.IsLinearMAG && ~obj.FastRHSassembly
+            if ~obj.IsLinear && ~obj.FastRHSassembly
                 Knonlin = - obj.Mesh.length*int_gradu_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
             end
 
             if nargout == 2
-                if obj.IsLinearMAG
+                if obj.IsLinear
                     nu = obj.getReluctivity();
                     Klin = - obj.Mesh.length*int_gradu_gradv(obj.Space, obj.Space, obj.Mesh, nu);
                 else
@@ -77,10 +208,15 @@ classdef MAT_Magnetic < MAT
 
         function [Fnonlin, Flin] = ForceVector(obj, t, y)
             Fnonlin = zeros(obj.Space.ndof, 1);
-            if obj.FastRHSassembly && ~obj.IsLinearMAG
+            if obj.FastRHSassembly && ~obj.IsLinear
                 Fnonlin = - obj.Mesh.length*int_gradu_u_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
             end
+
             Flin = zeros(obj.Space.ndof, 1);
+            if obj.Coercivity ~=0 && nargout == 2
+                Flin = obj.Mesh.length*int_gradv_H_bot1(obj.Space, obj.Space, obj.Mesh, y, obj);
+            end
+            
             for iExc = 1:numel(obj.Excitations)
                 Exc = obj.Excitations(iExc).Excitation;
                 if nargout == 2
@@ -95,7 +231,7 @@ classdef MAT_Magnetic < MAT
         end
 
         function J = JacobianMatrix(obj, t, y)
-            if obj.IsLinearMAG
+            if obj.IsLinear
                 J = sparse(obj.Space.ndof, obj.Space.ndof);
             else
                 if obj.FastRHSassembly
@@ -104,15 +240,6 @@ classdef MAT_Magnetic < MAT
                     J = - obj.Mesh.length*int_del_delu_gradu_u_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
                 end
             end
-        end
-
-        function resetCurrentPostprocessing(obj)
-            obj.CurrentPostprocessing = struct('Element', {}, 'Regions', {});
-        end
-
-        function addCurrentPostprocessing(obj, el, regions)
-            obj.CurrentPostprocessing(end+1).Element = el;
-            obj.CurrentPostprocessing(end).Regions = regions;
         end
 
         function postprocess(obj, ts, y, yprime)
@@ -131,11 +258,20 @@ classdef MAT_Magnetic < MAT
             obj.Solution.EnergyLoss = sum(obj.Solution.PowerLoss.*gradient(ts));
         end
 
+        function resetCurrentPostprocessing(obj)
+            obj.CurrentPostprocessing = struct('Element', {}, 'Regions', {});
+        end
+
+        function addCurrentPostprocessing(obj, el, regions)
+            obj.CurrentPostprocessing(end+1).Element = el;
+            obj.CurrentPostprocessing(end).Regions = regions;
+        end
+
         function loadFEMMmaterial(obj, femmName)
             obj.Name = femmName;
             materialStruct = parseFEMMmagnetic(femmName);
             if isempty(materialStruct)
-                error('MAT_Magnetic: FEMM Material not found');
+                error('MAT_Magnetic: FEMM Material not found. Check matlib.dat for your material');
             end
             if numel(materialStruct) > 1
                 warning('MAT_Magnetic: Multiple FEMM entries in FEMM database found, taking first one');
@@ -143,28 +279,46 @@ classdef MAT_Magnetic < MAT
             end
             obj.setConductivity(materialStruct.Sigma*1e6);
             obj.setRelativePermeability(materialStruct.Mu_x);
-            if isempty(materialStruct.BH)
-                obj.IsLinearMAG = true;
+            obj.setCoercivity(materialStruct.H_c);
+            obj.setLinear(isempty(materialStruct.BH));
+
+            if obj.IsLinear
+                obj.Remanence = obj.Coercivity*(obj.Mu0*obj.RelativePermeability);
             else
-                obj.IsLinearMAG = false;
-                obj.Bvalues = materialStruct.BH(:,1)';
-                obj.Hvalues = materialStruct.BH(:,2)';
-                obj.fitHBspline(true);
+                obj.loadHBdata(materialStruct.BH(:,1), materialStruct.BH(:,2));
+                BHspline = pchip(obj.Hvalues, obj.Bvalues);
+                obj.Remanence = ppval(BHspline, obj.Coercivity);
+            end
+            if obj.Coercivity ~= 0
+                obj.fitDemagnetizationCurve();
             end
         end
 
-        function setLamination(obj, laminationThickness, fillFactor)
-            if fillFactor == 1 && laminationThickness > 0
-                warning("MAT_Magnetic: You set a lamination thickness but the fill factor is 1.");
+        function loadHBdata(obj, Bs, Hs, extendBH)
+            arguments
+                obj
+                Bs (1,:) double;                    % [A/m]
+                Hs (1,:) double;                    % [T]
+                extendBH (1,1) logical = true;      % [true/false] add three more points extrapolated with mu0
             end
-            obj.LaminationThickness = laminationThickness;
-            obj.FillFactor = fillFactor;
-            obj.IsLaminatedZ = obj.LaminationThickness > 0;
-            
+            % extend B and H manually by three linear points for smooth extrapolation of vacuum permeability
+            if extendBH
+                deltaH = Hs(end) - Hs(1);
+                deltaB = obj.Mu0*deltaH;
+                Hs = [Hs, Hs(end) + deltaH*(1:3)];
+                Bs = [Bs, Bs(end) + deltaB*(1:3)];
+            end
+            obj.Hvalues = Hs;
+            obj.Bvalues = Bs;
+            obj.setLinear(false);
+            obj.fitHBdata();
+        end
+
+        function fitHBdata(obj)
             % Reverse fitting for nonlinear Iron
             BHspline = pchip(obj.Hvalues, obj.Bvalues);
             % Adjusted B-values considering air-like lamination
-            BvaluesEffective = fillFactor*ppval(BHspline, obj.Hvalues) + (1-fillFactor)*obj.Mu0*obj.Hvalues;
+            BvaluesEffective = obj.FillFactor*ppval(BHspline, obj.Hvalues) + (1-obj.FillFactor)*obj.Mu0*obj.Hvalues;
 
             obj.HBspline = pchip(BvaluesEffective, obj.Hvalues);
             obj.HBsplineDer = fnder(obj.HBspline);
@@ -172,81 +326,50 @@ classdef MAT_Magnetic < MAT
             obj.HBsplineInt = fnint(obj.HBspline);
         end
 
-        function setLinear(obj, trueFalse)
-            arguments
-                obj
-                trueFalse (1,1) logical
-            end
-            obj.IsLinearMAG = trueFalse;
+        function fitDemagnetizationCurve(obj)
+            % make symmetric and shift by HC
+            BvalsSymm = [flip(-obj.Bvalues(1, 2:end), 2), obj.Bvalues];
+            HvalsSymm = [flip(-obj.Hvalues(1, 2:end), 2), obj.Hvalues] - obj.Coercivity;
+            % set recoil permeability to slope at (0, Br)
+            HBsplineFull = pchip(HvalsSymm, BvalsSymm);
+            MuRecoil = ppval(fnder(HBsplineFull), 0);
+            % extend with air permeability to extrapolate conservatively
+            deltaH = obj.Coercivity/5;
+            deltaB = MuRecoil*deltaH;
+            Bvals = [BvalsSymm(1) - deltaB*(1:3), BvalsSymm, BvalsSymm(end) + deltaB*(1:3)];
+            Hvals = [HvalsSymm(1) - deltaH*(1:3), HvalsSymm, HvalsSymm(end) + deltaH*(1:3)];
+            DemagValues = min(1 - (Bvals - MuRecoil.*Hvals)/obj.Remanence, 1);
+            obj.DemagBspline = pchip(Bvals, DemagValues);
+            obj.DemagBsplineDer = fnder(obj.DemagBspline);
         end
 
-        function mu = getPermeability(obj, B)
-            arguments
-                obj 
-                B = 0;
-            end
-            if obj.IsLinearMAG
-                mu = obj.RelativePermeability*obj.Mu0*ones(size(B));
-            else
-                B(B<=1e-8) = 1e-8; % avoid zero division
-                mu = B./ppval(obj.HBspline, B);
-                % correct B values higher than measurement (assume behavior like vacuum)
-                Hmax = ppval(obj.HBspline, obj.Bvalues(end));
-                mu(B>obj.Bvalues(end)) = B(B>obj.Bvalues(end))./((B(B>obj.Bvalues(end))-obj.Bvalues(end))./obj.Mu0 + Hmax);
-            end
-        end
-
-        function nu = getReluctivity(obj, B)
-            arguments
-                obj 
-                B = 0;
-            end
-            if obj.IsLinearMAG
-                nu = 1/(obj.RelativePermeability*obj.Mu0)*ones(size(B));
-            else
-                nu = 1./obj.getPermeability(B);
-            end
-        end
-
-        function sig = getConductivity(obj)
-            sig = obj.Conductivity;
-        end
-
-        % default function for isotropic material
-        function [Bx, By] = getRemanence(obj, x, y)
-            Bx = zeros(size(x));
-            By = zeros(size(y));
-        end
-
-        % default function for isotropic material
-        function [Hx, Hy] = getMagneticFieldStrength(obj, Bx, By, x, y)
-            B = (Bx.^2+By.^2).^0.5;
-            nu = obj.getReluctivity(B);
-            Hx = nu.*Bx;
-            Hy = nu.*By;
-        end
-
-        % default function for isotropic material
         function E = getEnergyDensity(obj, Bx, By, ~, ~)
             B = (Bx.^2 + By.^2).^0.5;
-            if obj.IsLinearMAG
+            if obj.IsLinear
                 E = 1./(2*obj.getPermeability(B)).*B.^2;
             else
                 E = ppval(obj.HBsplineInt, B);
             end
+            % TBD INCLUDE MAGNETIZATION
         end
 
-        % default function for isotropic material
         function C = getCoenergyDensity(obj, Bx, By, ~, ~)
-            if obj.IsLinearMAG
+            if obj.IsLinear
                 C = 1./(2*obj.getPermeability(B)).*B.^2;
             else
                 C = B.^2./obj.getPermeability(B) - obj.getEnergyDensity(Bx, By);
             end
+            % TBD INCLUDE MAGNETIZATION
         end
 
         function D = getDemagnetization(obj, Bx, By, x, y)
-            D = zeros(size(x));
+            if obj.IsLinear || obj.Hc == 0
+                D = zeros(size(x));
+            else
+                angle = obj.MagnetizationDirection(x, y);
+                B_norm = Bx.*cos(angle) + By.*sin(angle);
+                D = ppval(obj.DemagBspline, B_norm);
+            end
         end
 
         function Jz = getCurrentDensity(obj, t, AzPrime, reg, x, y)
@@ -285,54 +408,7 @@ classdef MAT_Magnetic < MAT
             end
         end
 
-        function nuPrime = getNuPrime(obj, B)
-            if obj.IsLinearMAG
-                nuPrime = zeros(size(B));
-            else
-                B(B<=1e-8) = 1e-8; % avoid zero division
-                nuPrime = (ppval(obj.HBsplineDer, B).*B - ppval(obj.HBspline, B))./(B.^2);
-                % correct B values higher than measurement (assume behavior like vacuum)
-                B2correct = B(B>obj.Bvalues(end));
-                nuPrime(B>obj.Bvalues(end)) = (obj.Bvalues(end)-obj.Mu0*obj.Hvalues(end))/obj.Mu0./B2correct.^2; 
-            end
-        end
-
-        function d2nudB2 = getd2nudB2(obj, B)
-            if obj.IsLinearMAG
-                d2nudB2 = zeros(size(B));
-            else
-                B(B<=1e-8) = 1e-8; % avoid zero division
-                d2nudB2 = (ppval(obj.HBsplineDer2, B).*B.^2 - 2* ppval(obj.HBsplineDer, B).*B  + 2*ppval(obj.HBspline, B))./(B.^3);
-                B2correct = B(B>obj.Bvalues(end));
-                d2nudB2(B>obj.Bvalues(end)) = -2*(obj.Bvalues(end)-obj.Mu0*obj.Hvalues(end))/obj.Mu0./B2correct.^3; 
-            end
-        end
-
-        function setRelativePermeability(obj, mur)
-            obj.RelativePermeability = mur;
-        end
-
-        function setConductivity(obj, sigma)
-            obj.Conductivity = sigma;
-        end
-
-        function fitHBspline(obj, extendBH)
-            arguments
-                obj 
-                extendBH (1,1) logical = true;
-            end
-            % extend B and H manually by three linear points for smooth extrapolation of vacuum permeability
-            if extendBH
-                deltaH = obj.Hvalues(end) - obj.Hvalues(1);
-                deltaB = obj.Mu0*deltaH;
-                obj.Hvalues = [obj.Hvalues, obj.Hvalues(end) + deltaH*(1:3)];
-                obj.Bvalues = [obj.Bvalues, obj.Bvalues(end) + deltaB*(1:3)];
-            end
-            obj.HBspline = pchip(obj.Bvalues, obj.Hvalues);
-            obj.HBsplineDer = fnder(obj.HBspline);
-            obj.HBsplineDer2 = fnder(obj.HBsplineDer);
-            obj.HBsplineInt = fnint(obj.HBspline);
-        end
+        
 
         function plotCharacteristics(obj)
             figure("Name", "Material Characteristics");

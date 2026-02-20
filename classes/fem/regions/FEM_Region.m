@@ -188,6 +188,47 @@ classdef FEM_Region < EQS_System
             end
         end
 
+        % remove unused nodes, renumber Triangles and Boundaries
+        function cleanMesh(obj)
+            trianglesNew = zeros(size(obj.Triangles(:, 1:3)));
+            [uniqueNodes, ~, trianglesNew(:)] = unique(obj.Triangles(:, 1:3));
+            [uniqueRegions, ~, indRegionNew] = unique(obj.Triangles(:, 4));
+            warning('FEM_Region: Cleaning experimental! Reordering of nodes might influence the matrix structure. Duplicate nodes are not checked.');
+
+            % find incides of olddofs -> dofs 
+            [~,~,nodeOldToNew] = intersect(uniqueNodes, 1:size(obj.Nodes, 1));
+
+            % update all values
+            obj.Nodes = obj.Nodes(uniqueNodes, :);
+            obj.Triangles = [trianglesNew, indRegionNew];
+            for iLine = 1:numel(obj.Boundaries)
+                lines = obj.Boundaries(iLine).lines;
+                % remove lines where a node was removed
+                [lineStillThere, indLine] = ismember(lines, nodeOldToNew);
+                lineStillThere = lineStillThere(:,1) & lineStillThere(:,2);
+                % update node indices for lines
+                obj.Boundaries(iLine).lines = indLine(lineStillThere, :);
+                obj.Boundaries(iLine).dofs = unique(obj.Boundaries(iLine).lines);
+                obj.Boundaries(iLine).PlotDimensions = size(obj.Boundaries(iLine).lines);
+            end
+            obj.Boundaries = obj.Boundaries(~cellfun(@isempty, {obj.Boundaries.dofs}));
+
+            % individual regions
+            regionNumbers = unique(obj.Triangles(:,4));
+            obj.NumberRegions = numel(regionNumbers);
+            obj.resetMaterials();
+            for iRegion = 1:obj.NumberRegions
+                num = regionNumbers(iRegion);
+                obj.Geometry(iRegion).Triangles = obj.Triangles(obj.Triangles(:,4) == num, 1:3);
+                obj.Regions(iRegion).SubRegions = iRegion;
+            end
+            obj.NumberDOF = size(obj.Nodes, 1);
+
+            obj.generateMeshes(obj.DegreeQuadrature, obj.Length);
+            obj.generateSpaces();
+            obj.NodesPlot = obj.Nodes;
+        end
+
         function resetMaterials(obj)
             obj.Klin = []; obj.Mlin = []; obj.Flin = [];
             for iRegion = 1:obj.NumberRegions
@@ -293,16 +334,16 @@ classdef FEM_Region < EQS_System
             obj.PlotTool.updateColor(args.FigureName, args.ValueName, args.StoreName, "EdgeColor", args.edgeColor, "LineWidth", args.lineWidth);
         end
 
-        function plotDOFs(obj, dofs, plotText)
-            if ~exist("dofs", "var") || isempty(dofs)
-                dofs = 1:obj.NumberDOF;
+        function plotNodes(obj, args)
+            arguments
+                obj 
+                args.NodeNumbers = 1:obj.NumberDOF;
+                args.PlotText (1,1) logical = false;
+                args.Color = "black";
             end
-            if ~exist("plotText", "var")
-                plotText = false;
-            end
-            scatter(obj.NodesPlot(dofs, 1), obj.NodesPlot(dofs, 2), "filled", "black");
-            if plotText
-                text(obj.NodesPlot(dofs, 1), obj.NodesPlot(dofs, 2), string(dofs), "HorizontalAlignment", "center", "VerticalAlignment", "middle", "FontSize", 16);
+            scatter(obj.NodesPlot(args.NodeNumbers, 1), obj.NodesPlot(args.NodeNumbers, 2), "filled", args.Color);
+            if args.PlotText
+                text(obj.NodesPlot(args.NodeNumbers, 1), obj.NodesPlot(args.NodeNumbers, 2), string(args.NodeNumbers), "HorizontalAlignment", "center", "VerticalAlignment", "middle", "FontSize", 16);
             end
         end
 

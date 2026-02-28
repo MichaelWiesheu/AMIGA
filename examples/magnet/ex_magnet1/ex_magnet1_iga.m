@@ -20,8 +20,8 @@ MagnetSim.plotBoundaryNumbers("Color", "blue");
 MagnetSim.resetMaterials()
 Air = MAT_Magnetic(MagnetSim, 1, "FEMMname", "Air", "PlotColor", "#009CDA");
 Iron = MAT_Magnetic(MagnetSim, 2, "FEMMname", "M-27");
-Magnet1 = MAT_Magnet(MagnetSim, 3, 0, "Remanence", 1.4);
-Magnet2 = MAT_Magnet(MagnetSim, 4, pi, "Remanence", 1.4);
+Magnet1 = MAT_Magnetic(MagnetSim, 3, "MagnetizationDirection", 0, "Remanence", 1.4, "RelativePermeability", 1.05, "PlotColor", TUDa_getColor("3d"));
+Magnet2 = MAT_Magnetic(MagnetSim, 4, "MagnetizationDirection", pi, "Remanence", 1.4, "RelativePermeability", 1.05, "PlotColor", TUDa_getColor("3d"));
 
 %% Boundary Conditions
 MagnetSim.resetBoundaryConditions()

@@ -49,6 +49,7 @@ classdef IGA_RegionMagnetic < IGA_Region
                 args.ValueName = value;
                 args.StoreName = "Scalar";
                 args.EdgeColor  = "none";
+                args.FaceAlpha  = 1;
                 args.Shading {mustBeMember(args.Shading, ["interp", "flat"])} = "interp";
                 args.Patches = 1:obj.NumberPatches;
                 args.FlattenPlot (1,1) logical = false;
@@ -119,7 +120,7 @@ classdef IGA_RegionMagnetic < IGA_Region
                     "YData", obj.Geometry(patch).PlotPoints{2}, "ZData", PlotValue, "CData", PlotValue, "flat", args.FlattenPlot, "absolute", args.AbsoluteValues, "scaling", args.Scaling);
             end
 
-            obj.PlotTool.updateScalar(args.FigureName, args.ValueName, args.StoreName, "Shading", args.Shading, "EdgeColor", args.EdgeColor);
+            obj.PlotTool.updateScalar(args.FigureName, args.ValueName, args.StoreName, "Shading", args.Shading, "EdgeColor", args.EdgeColor, "FaceAlpha", args.FaceAlpha);
         end
 
         function plotContour(obj, value, t, args)

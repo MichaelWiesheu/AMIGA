@@ -113,6 +113,7 @@ classdef FEM_RegionMagnetic < FEM_Region
                 args.ValueName = value;
                 args.StoreName = "Scalar";
                 args.EdgeColor  = "none";
+                args.FaceAlpha = 1;
                 args.Shading {mustBeMember(args.Shading, ["interp", "flat"])} = "interp";
                 args.Regions = 1:obj.NumberRegions;
                 args.FlattenPlot (1,1) logical = false;
@@ -184,7 +185,7 @@ classdef FEM_RegionMagnetic < FEM_Region
                     "YData", xRot(:,2), "ZData", PlotValue, "CData", PlotValue, "flat", args.FlattenPlot, "absolute", args.AbsoluteValues, "scaling", args.Scaling);
             end
 
-            obj.PlotTool.updateScalar(args.FigureName, args.ValueName, args.StoreName, "Shading", args.Shading, "EdgeColor", args.EdgeColor);
+            obj.PlotTool.updateScalar(args.FigureName, args.ValueName, args.StoreName, "Shading", args.Shading, "EdgeColor", args.EdgeColor, "FaceAlpha", args.FaceAlpha);
         end
 
         function plotVector(obj, value, t, args)

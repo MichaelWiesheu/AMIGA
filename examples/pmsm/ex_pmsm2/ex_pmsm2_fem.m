@@ -4,7 +4,7 @@ restoredefaultpath
 addpath(genpath("../../../"));
 
 %% Discretization
-Rotor = FEM_RegionMagnetic(0.035);
+Rotor = FEM_RegionMagnetic(0.035, "Symmetry", 4);
 Rotor_V1();   % call msh file
 Rotor.importGMSH_m(msh, 1e-3);
 % Materials
@@ -15,16 +15,16 @@ MA2 = MA1 -pi + deg2rad(params.MA);
 
 Rotor.resetMaterials();
 RotorCore = MAT_Magnetic(Rotor, 1, "FEMMname", "M-27 Steel");
-MAT_Magnet(Rotor, 2, MA1, "Remanence", 1);
-MAT_Magnet(Rotor, 3, MA2, "Remanence", 1);
-MAT_Air(Rotor, 4);
+Magnet1 = MAT_Magnetic(Rotor, 2, "MagnetizationDirection", MA1, "Remanence", 1, "RelativePermeability", 1.05, "PlotColor", TUDa_getColor("3d"));
+Magnet2 = MAT_Magnetic(Rotor, 3, "MagnetizationDirection", MA2, "Remanence", 1, "RelativePermeability", 1.05, "PlotColor", TUDa_getColor("3d"));
+RotorAir = MAT_Air(Rotor, 4);
 % Boundary Conditions
 Rotor.resetBoundaryConditions()
 FEM_BCdirichlet(Rotor, 1);
 FEM_BCantiPeriodic(Rotor, 3, 4);
 
 %%
-Stator = FEM_RegionMagnetic(0.035);
+Stator = FEM_RegionMagnetic(0.035, "Symmetry", 4);
 Stator_D2();   % call msh file
 Stator.importGMSH_m(msh, 1e-3);
 % Materials
@@ -102,8 +102,7 @@ Stator.plotScalar("MagneticVectorPotential", "EdgeColor","none");
 %% Postprocessing
 figure(32)
 hold on
-poles = 4;
-plot(angles, poles*Torques, "Color", TUDa_getColor("8d"), LineWidth=2);
+plot(angles, Torques, "Color", TUDa_getColor("8d"), LineWidth=2);
 grid on
 xlabel("Rotation angle")
 ylabel("Torque (Nm/m)")
@@ -120,4 +119,4 @@ legend(["Matlab", "JMAG"]);
 
 %% Automated Testing
 % Mean relative differences < 1%
-assert(mean(abs((Jmag2Matlab-poles*Torques))./Jmag2Matlab) < 1e-2)
+assert(mean(abs((Jmag2Matlab-Torques))./Jmag2Matlab) < 1e-2)

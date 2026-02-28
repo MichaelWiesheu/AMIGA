@@ -69,12 +69,11 @@ classdef FEM_CouplingInterface < handle
             % check for sign change at 180 degrees
             idxSgnChange = theta2-theta1>pi;
             if any(idxSgnChange)
-                disp("Not yet confirmed to work for this, please confirm it works")
+                temp = theta1(idxSgnChange);
+                theta1(idxSgnChange) = theta2(idxSgnChange);
+                theta2(idxSgnChange) = temp+2*pi;
             end
-            temp = theta1(idxSgnChange);
-            theta1(idxSgnChange) = theta2(idxSgnChange);
-            theta2(idxSgnChange) = temp+2*pi;
-
+            
             % integration:
             n = obj.HarmonicsAll;
             N = numel(n);

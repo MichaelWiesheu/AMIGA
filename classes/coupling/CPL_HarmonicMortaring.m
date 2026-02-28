@@ -163,32 +163,6 @@ classdef CPL_HarmonicMortaring < EQS_Element
             end
         end
 
-        function T = calcTorqueMaxwellStress(obj, a, side)
-            arguments
-                obj 
-                a
-                side {mustBeMember(side, [1, 2])};
-            end
-            if side == 1
-                spu = obj.CouplingInterface1.BoundarySpace;
-                msh = obj.CouplingInterface1.BoundaryMesh;
-                L = obj.Region1.Length;
-                R = obj.CouplingInterface2.Radius;
-            else
-                spu = obj.CouplingInterface2.BoundarySpace;
-                msh = obj.CouplingInterface2.BoundaryMesh;
-                L = obj.Region2.Length;
-                R = obj.CouplingInterface2.Radius;
-            end
-            T = zeros(size(a, 2));
-            nu0 = obj.MaterialParameter;
-            M = int_gradNi_m_gradNj_nbot(spu,spu,msh);
-            for iT = 1:size(a, 2)
-                ai = a(spu.gnum,:);
-                T(iT) = -L*nu0*R*ai'*M*ai;
-            end
-        end
-
         function plotSolution(obj)
             figure()
             plot(obj.Solution.Time, obj.Solution.Torque, "Color", TUDa_getColor("1b"), LineWidth=1.5);

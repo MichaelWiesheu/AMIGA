@@ -109,17 +109,18 @@ classdef PLT_RectangularPattern < PLT_Lines
                 storeName;
                 args.Shading = 'interp';
                 args.EdgeColor = 'none';
+                args.FaceAlpha = 1;
             end
             if ~ishandle(obj.ScalarPlot.(figureName).(valueName).(storeName).Plot)
                 obj.ScalarPlot.(figureName).(valueName).(storeName).Plot = patch('Faces', obj.ScalarPlot.(figureName).(valueName).(storeName).Faces, 'Vertices', obj.ScalarPlot.(figureName).(valueName).(storeName).Vertices,...
-                    'FaceVertexCData', obj.ScalarPlot.(figureName).(valueName).(storeName).Colors, 'FaceColor', args.Shading, 'EdgeColor', args.EdgeColor, ...
+                    'FaceVertexCData', obj.ScalarPlot.(figureName).(valueName).(storeName).Colors, 'FaceColor', args.Shading, 'EdgeColor', args.EdgeColor, 'FaceAlpha', args.FaceAlpha, ...
                     'DeleteFcn', @(w, x) obj.removeDataScalar(figureName, valueName, storeName));
                 % necessary for initialization of the datatip template
                 datatip(obj.ScalarPlot.(figureName).(valueName).(storeName).Plot, 'Visible', 'off');
                 obj.ScalarPlot.(figureName).(valueName).(storeName).Plot.DataTipTemplate.DataTipRows(3,1).Value = 'CData';
             else
                 set(obj.ScalarPlot.(figureName).(valueName).(storeName).Plot, 'Faces', obj.ScalarPlot.(figureName).(valueName).(storeName).Faces, 'Vertices', obj.ScalarPlot.(figureName).(valueName).(storeName).Vertices,...
-                    'FaceVertexCData', obj.ScalarPlot.(figureName).(valueName).(storeName).Colors, 'FaceColor', args.Shading, 'EdgeColor', args.EdgeColor);
+                    'FaceVertexCData', obj.ScalarPlot.(figureName).(valueName).(storeName).Colors, 'FaceColor', args.Shading, 'EdgeColor', args.EdgeColor, 'FaceAlpha', args.FaceAlpha);
             end
         end
 

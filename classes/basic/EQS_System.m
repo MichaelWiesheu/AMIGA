@@ -19,6 +19,10 @@ classdef  EQS_System < EQS_Element
         end
 
         function addElement(obj, element)
+            arguments
+                obj 
+                element EQS_Element;
+            end
             pos = numel(obj.Elements) + 1;
             obj.Elements(pos).Element = element;
 
@@ -705,7 +709,8 @@ classdef  EQS_System < EQS_Element
             end
             y0hat = zeros(obj.NumberDOF*nHarm, 1);
             y0hat(K_HB) = y0hat_red;
-            y0hat(R_HB) = G_HB* y0hat_red;
+            bhat = obj.getHarmonicBalanceBoundaryTerms("HarmonicsCos", args.HarmonicsCos, "HarmonicsSin", args.HarmonicsSin, "NumberSamples", args.NumberSamples);
+            y0hat(R_HB) = G_HB* y0hat_red + bhat;
             y0hat = reshape(y0hat, obj.NumberDOF, nHarm);
             mytimer("HB:F", "start");
             F = obj.getHarmonicBalanceFunction(y0hat, "HarmonicsCos", args.HarmonicsCos, "HarmonicsSin", args.HarmonicsSin, "NumberSamples", args.NumberSamples);
@@ -737,7 +742,7 @@ classdef  EQS_System < EQS_Element
                     % reconstruct full dofs
                     y1hat = zeros(obj.NumberDOF*nHarm, 1);
                     y1hat(K_HB) = y1hat_red;
-                    y1hat(R_HB) = G_HB* y1hat_red;
+                    y1hat(R_HB) = G_HB* y1hat_red + bhat; 
                     y1hat = reshape(y1hat, obj.NumberDOF, nHarm);
 
                     mytimer("HB:F1", "start");
@@ -776,6 +781,48 @@ classdef  EQS_System < EQS_Element
                 "NumberPeriods", args.NumberPostprocessPeriods, "NumberPeriodSamples", args.NumberPostprocessSamples);
 
             mytimer("HB", "stop");
+        end
+
+        function bhat = getHarmonicBalanceBoundaryTerms(obj, args)
+            arguments
+                obj;
+                args.HarmonicsCos = 1;
+                args.HarmonicsSin = 1;
+                args.NumberSamples = 20;
+            end 
+            [~, H] = obj.getBCmatrices();
+
+            f0 = obj.FundamentalFrequency;
+            T = 1/f0;
+            tp = linspace(0, T, args.NumberSamples+1);
+            tp = tp(1:end-1);
+
+            nCos = numel(args.HarmonicsCos);
+            nSin = numel(args.HarmonicsSin);
+
+            nDOF = numel(obj.R);
+            b_tp = zeros(nDOF, numel(tp));
+            for itp = 1:args.NumberSamples
+                t = tp(itp);
+                bt = obj.getBCvalues(t);
+                b_tp(:, itp) = bt;
+            end
+
+            alpha_k = zeros(nDOF, nCos);
+            for iCos = 1:nCos
+                k = args.HarmonicsCos(iCos);
+                alpha_k(:, iCos) = H * 2/args.NumberSamples*sum(b_tp.*cospi(2*k*f0*tp), 2);
+                if k == 0
+                   alpha_k(:, iCos) = alpha_k(:, iCos)/2;
+                end
+            end
+           
+            beta_k = zeros(nDOF, nSin);
+            for iSin = 1:nSin
+                k = args.HarmonicsSin(iSin);
+                beta_k(:, iSin) = H * 2/args.NumberSamples*sum(b_tp.*sinpi(2*k*f0*tp), 2);
+            end
+            bhat = [reshape(alpha_k, [], 1); reshape(beta_k, [], 1)];
         end
         
 

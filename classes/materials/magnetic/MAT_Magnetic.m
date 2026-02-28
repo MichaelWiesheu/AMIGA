@@ -41,10 +41,11 @@ classdef MAT_Magnetic < MAT
 
             obj.setRelativePermeability(args.RelativePermeability);
             obj.setConductivity(args.Conductivity);
-            obj.setCoercivity(args.Coercivity);
-            % TBD check in linear case if coercivity/remanence fits
             obj.setLaminationThickness(args.LaminationThickness);
             obj.setMagnetizationDirection(args.MagnetizationDirection);
+            if obj.IsLinear
+                obj.setLinearMagnetProperties(args.Remanence, args.Coercivity);   
+            end
 
             if ~isempty(args.FEMMname)
                 obj.loadFEMMmaterial(args.FEMMname);
@@ -76,6 +77,19 @@ classdef MAT_Magnetic < MAT
             else
                 error('MAT_Magnetic:The magnetization direction must be either a scalar or a function depending on x and y');
             end
+        end
+
+        function setLinearMagnetProperties(obj, Br, Hc)
+            mu = obj.getPermeability(0);
+            if Br ~= 0 && Hc ~= 0
+                assert(abs(Br- mu*Hc) < 1e-10, 'You specified contradicting Remanence, Coercivity and Relative Permeability');
+            elseif Br ~=0
+                Hc = Br/mu;
+            elseif Hc ~=0
+                Br = mu*Hc;
+            end
+            obj.setRemanence(Br);
+            obj.setCoercivity(Hc); 
         end
 
         function setRemanence(obj, Br)

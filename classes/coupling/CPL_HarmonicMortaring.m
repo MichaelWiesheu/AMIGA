@@ -95,6 +95,7 @@ classdef CPL_HarmonicMortaring < EQS_Element
                     cosValues = harmonics;
                 end
             end
+            assert(all(sinValues>0), 'CPL_HarmonicMortaring: All sine values must be >= 1');
             obj.CouplingInterface1.setHarmonics(cosValues, sinValues);
             obj.CouplingInterface2.setHarmonics(cosValues, sinValues);
             obj.NumberDOF = numel(obj.CouplingInterface1.HarmonicsCos) + numel(obj.CouplingInterface1.HarmonicsSin);

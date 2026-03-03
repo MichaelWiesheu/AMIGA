@@ -45,8 +45,9 @@ Region1.plotGeometry();
 Region2.plotGeometry();
 
 %%
-Coupling = CPL_AirGapElement(Region1, [2,4], Region2, [1,3], "MaterialParameter", nu);
-% Coupling = CPL_AirGapElementRed(Region1, [2,4], Region2, [1,3], "MaterialParameter", nu);
+% Coupling = CPL_AirGapElement(Region1, [2,4], Region2, [1,3], "MaterialParameter", nu);
+Coupling = CPL_AirGapElementRed(Region1, [2,4], Region2, [1,3], "MaterialParameter", nu);
+% Coupling.setHarmonics("manual", "SinValues", [1,2,3,5,6,7,13], "CosValues", 0:40);
 Coupling.setHarmonics("manual", "SinValues", 1:40, "CosValues", 0:40);
 
 %%

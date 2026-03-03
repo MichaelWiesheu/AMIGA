@@ -16,6 +16,7 @@ classdef CPL_AirGapElement < EQS_Element
         D1, D2;
         KF;
         Xsym;
+        TorqueMatrix;
     end
 
     methods
@@ -102,6 +103,7 @@ classdef CPL_AirGapElement < EQS_Element
                     cosValues = harmonics;
                 end
             end
+            assert(all(sinValues>0), 'CPL_AirGapElement: All sine values must be >= 1');
             obj.CouplingInterface1.setHarmonics(cosValues, sinValues);
             obj.CouplingInterface2.setHarmonics(cosValues, sinValues);
             obj.HarmonicsCos = obj.CouplingInterface1.HarmonicsCos;
@@ -212,16 +214,34 @@ classdef CPL_AirGapElement < EQS_Element
             obj.D2 = obj.D2(usedCols, usedRows) * obj.MaterialParameter; % scale equality condition
 
             % make symmetric if possible
-            % if obj.HarmonicsCos(1) ~= 0
-            %     C = [obj.C1; obj.C2];
-            %     D = [obj.D1'; obj.D2'];
-            %     obj.Xsym = C\D;
-            %     obj.C1 = obj.C1*obj.Xsym;
-            %     obj.C2 = obj.C2*obj.Xsym;
-            %     obj.KF = obj.KF*obj.Xsym;
-            % else
+            if obj.HarmonicsCos(1) ~= 0
+                C = [obj.C1; obj.C2];
+                D = [obj.D1'; obj.D2'];
+                obj.Xsym = C\D;
+                obj.C1 = obj.C1*obj.Xsym;
+                obj.C2 = obj.C2*obj.Xsym;
+                obj.KF = obj.KF*obj.Xsym;
+            else
                 obj.Xsym = eye(obj.NumberDOF, obj.NumberDOF);
-            % end
+            end
+
+            obj.TorqueMatrix = sparse(obj.NumberDOF, obj.NumberDOF);
+            commonSinCos = intersect(obj.HarmonicsCos, obj.HarmonicsSin);
+            allSinCos = sort([obj.HarmonicsCos,obj.HarmonicsCos,obj.HarmonicsSin,obj.HarmonicsSin]);
+
+            % first indices, where a block of common sin/cos unknowns come
+            [~, indexSin, ~] = intersect(allSinCos, commonSinCos);
+
+            % find harmonics where both sin and cos values are used
+            for iHarm = 1:numel(commonSinCos)
+                n = commonSinCos(iHarm);
+                idx = indexSin(iHarm):indexSin(iHarm)+3;
+                obj.TorqueMatrix(idx, idx) = (obj.ri/obj.ro)^n* ...
+                                          [0,  0,  0,  -n^2;
+                                           0,  0,  n^2, 0;
+                                           0,  n^2,0,   0;
+                                          -n^2,0,  0,   0];
+            end
         end
 
         function setRotationAngle(obj, angleRad)
@@ -280,30 +300,12 @@ classdef CPL_AirGapElement < EQS_Element
         end
 
         function Torques = calcTorqueCoupling(obj, ys)
-
-            TorqueMatrix = sparse(obj.NumberDOF, obj.NumberDOF);
-            commonSinCos = intersect(obj.HarmonicsCos, obj.HarmonicsSin);
-            allSinCos = sort([obj.HarmonicsCos,obj.HarmonicsCos,obj.HarmonicsSin,obj.HarmonicsSin]);
-            % assert(numel(allSinCos) == obj.NumberDOF);
-
-            [~, indexSin, ~] = intersect(allSinCos, commonSinCos);
-
-            % find harmonics where both sin and cos values are used
-            for iHarm = 1:numel(commonSinCos)
-                n = commonSinCos(iHarm);
-                idx = indexSin(iHarm):indexSin(iHarm)+3;
-                TorqueMatrix(idx, idx) = (obj.ri/obj.ro)^n* ...
-                                          [0,  0,  0,  n^2;
-                                           0,  0, -n^2,0;
-                                           0, -n^2,0,  0;
-                                           n^2,0,  0,  0];
-            end
             Torques = zeros(1, size(ys, 2));
             theta = obj.CouplingInterface1.ArcLength/obj.CouplingInterface1.Radius;
             for iValues = 1:size(ys, 2)
                 ys_i = ys(:, iValues);
                 Lz = obj.Region1.Length;
-                Torques(iValues) = 0.5*theta*Lz*obj.MaterialParameter*ys_i'*TorqueMatrix*ys_i*obj.Region1.Symmetry;
+                Torques(iValues) = 0.5*theta*Lz*obj.MaterialParameter*ys_i'*obj.TorqueMatrix*ys_i*obj.Region1.Symmetry;
             end            
         end
 

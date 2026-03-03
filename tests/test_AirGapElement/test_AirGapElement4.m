@@ -116,21 +116,21 @@ hold on
 [Y,X] = pol2cart(Y,X);
 hold on
 Z = u_anaR(X, Y);
-surf(X, Y, Z, "FaceColor", "red")
+surf(X, Y, Z, "FaceColor", "green")
 
 hold on
 [X,Y] = meshgrid(linspace(RR, rS, 50), deg2rad(linspace(0,180,100)));
 [Y,X] = pol2cart(Y,X);
 hold on
 Z = u_anaA(X, Y);
-surf(X, Y, Z, "FaceColor", "red")
+surf(X, Y, Z, "FaceColor", "green")
 
 hold on
 [X,Y] = meshgrid(linspace(rS, RS, 50), deg2rad(linspace(0,180,100)));
 [Y,X] = pol2cart(Y,X);
 hold on
 Z = u_anaS(X, Y);
-surf(X, Y, Z, "FaceColor", "red")
+surf(X, Y, Z, "FaceColor", "green")
 
 legend(["Region1 numeric", "Region2 numeric", "AGE", "Region1 analytic", "AGE analytic", "Region2 analytic"])
 

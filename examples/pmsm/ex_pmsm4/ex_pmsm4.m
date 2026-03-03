@@ -7,7 +7,7 @@ addpath(genpath("../../../"));
 % Geometry
 [srfRotor, regionsRotor, boundariesRotor, paramsRotor] = GEO_SPMrotor_2(preview=false, Symmetry=2);%, RAG=42.75e-3);
 % Discretization
-Rotor = IGA_RegionMagnetic([8, 4], [2, 2], 1.3*60e-3);
+Rotor = IGA_RegionMagnetic([8, 4], [2, 2], 1.3*60e-3, "Symmetry", 2);
 Rotor.importSurface(srfRotor, regionsRotor, boundariesRotor);
 % Materials
 Rotor.resetMaterials();
@@ -26,7 +26,7 @@ IGA_BCantiPeriodic(Rotor, 3, 4);
 % Geometry
 [srfStator, regionsStator, boundariesStator, paramsStator] = GEO_CONstator_2(preview=false, LumpWindings=false, Symmetry=2);%, RAG=42.25e-3);
 % Discretization
-Stator = IGA_RegionMagnetic([4, 4], [2, 2], 60e-3);
+Stator = IGA_RegionMagnetic([4, 4], [2, 2], 60e-3, "Symmetry", 2);
 Stator.importSurface(srfStator, regionsStator, boundariesStator);
 % Materials
 Stator.resetMaterials();
@@ -74,12 +74,6 @@ PhaseW = EXC_CurrentSine(StatorWindings, phaseDefW, I0, omegaSyn, 2/3*pi, phase0
 %% Coupling
 Coupling = CPL_HarmonicMortaring(Rotor, 1, Stator, 2);
 Coupling.setHarmonics("automatic", "SymmetryType", "antiperiodic");
-% nharm = 100;
-% mult = 2;
-% CosValues = 1:mult:nharm;
-% SinValues = 1:mult:nharm;
-% Coupling.setHarmonics("manual", "CosValues", CosValues, "SinValues", SinValues);
-
 Coupling.RotationFunction = @(t_) omegaMech*t_;
 
 %%
@@ -139,9 +133,8 @@ progressbar("done")
 figure(7)
 %clf
 hold on
-symm = 2;
 angleShift = 180/12;    % rotor is shifted in comparison to reference
-plot(angles+angleShift, symm*Torques);
+plot(angles+angleShift, Torques);
 
 % a = readtable("loadless2.dat");
 a = readtable("load2.dat");
@@ -153,7 +146,7 @@ ylim([0, 4]);
 title("Torque");
 legend(["Matlab", "FEMAG"])
 
-assert (abs(mean(symm*Torques) - mean(a.M)) < 0.01);
+assert (abs(mean(Torques) - mean(a.M)) < 0.01);
 
 %% Transient simulation
 % nSteps = 40;
@@ -174,7 +167,3 @@ assert (abs(mean(symm*Torques) - mean(a.M)) < 0.01);
 %     drawnow();
 % end
 
-%%
-% figure
-% hold on
-% plot(rad2deg(omegaMech*Coupling.Solution.Time), symm*Coupling.Solution.Torque)

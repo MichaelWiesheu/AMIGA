@@ -14,8 +14,8 @@ Rotor.resetMaterials();
 RotorCore = MAT_Isovac_800_50A(Rotor, 1);
 RotorCore.setConductivity(0);
 RotorAir = MAT_Air(Rotor, 2);
-Magnet1 = MAT_Magnet(Rotor, [3,5,7], @(x,y) atan2(y,x), "RelativePermeability", 1.05, "Remanence", 0.4);
-Magnet2 = MAT_Magnet(Rotor, [4,6], @(x,y) atan2(y,x)+pi, "RelativePermeability", 1.05, "Remanence", 0.4);
+Magnet1 = MAT_Magnetic(Rotor, [3,5,7], "MagnetizationDirection", @(x,y) atan2(y,x), "RelativePermeability", 1.05, "Remanence", 0.4, "PlotColor", TUDa_getColor("3d"));
+Magnet2 = MAT_Magnetic(Rotor, [4,6], "MagnetizationDirection", @(x,y) atan2(y,x)+pi, "RelativePermeability", 1.05, "Remanence", 0.4, "PlotColor", TUDa_getColor("3d"));
 Magnet1.setConductivity(0); Magnet2.setConductivity(0);
 % Boundary Conditions
 Rotor.resetBoundaryConditions()

@@ -65,35 +65,35 @@ classdef IGA_CouplingInterface < handle
             obj.BoundarySpace = SPACE_2D(SpacesEval, obj.Region.Spaces.gnum(patches), obj.Region.Spaces.ncomp);
             
             obj.ArcLength = int_Omega(obj.BoundaryMesh);
-            obj.Radius = squeeze((obj.BoundaryMesh.geo_map(1,1,1).^2 + obj.BoundaryMesh.geo_map(2,1,1).^2).^0.5);
+            obj.Radius = squeeze((obj.BoundaryMesh.geo_map(1, 1, 1).^2 + obj.BoundaryMesh.geo_map(2, 1, 1).^2).^0.5);
 
             % check that coupling boundary is a circle
-            meshRadius = (obj.BoundaryMesh.geo_map(1,:,:).^2 + obj.BoundaryMesh.geo_map(2,:,:).^2).^0.5;
+            meshRadius = (obj.BoundaryMesh.geo_map(1, :, :).^2 + obj.BoundaryMesh.geo_map(2, :, :).^2).^0.5;
             if any(abs(meshRadius-obj.Radius) > 1e-10)
-                warning('IGA_CouplingInterface:Radius','Coupling Interface Warning: Nodes might not lie on a circle! \t Min Radius: %.5f \t Max Radius: %.5f \n', min(nodeRadius, [], "all"), max(nodeRadius, [], "all"));
+                warning('IGA_CouplingInterface:Radius', 'Coupling Interface Warning: Nodes might not lie on a circle! \t Min Radius: %.5f \t Max Radius: %.5f \n', min(nodeRadius, [], "all"), max(nodeRadius, [], "all"));
             end
         end
 
-        function setHarmonics(obj, sinValues, cosValues)
-            obj.HarmonicsSin = reshape(unique(sinValues), 1, []);
+        function setHarmonics(obj, cosValues, sinValues)
             obj.HarmonicsCos = reshape(unique(cosValues), 1, []);
-            obj.HarmonicsAll = union(obj.HarmonicsSin, obj.HarmonicsCos);
+            obj.HarmonicsSin = reshape(unique(sinValues), 1, []);
+            obj.HarmonicsAll = union(obj.HarmonicsCos, obj.HarmonicsSin);
 
-            [~, indexSin, ~] = intersect(obj.HarmonicsAll, obj.HarmonicsSin);
             [~, indexCos, ~] = intersect(obj.HarmonicsAll, obj.HarmonicsCos);
-            obj.CouplingIndices = union(2*indexSin-1, 2*indexCos);
+            [~, indexSin, ~] = intersect(obj.HarmonicsAll, obj.HarmonicsSin);
+            obj.CouplingIndices = union(2*indexCos-1, 2*indexSin);
             obj.generateCouplingMatrices();
         end
         
         function generateCouplingMatrices(obj)
             % define array functions for all harmonics
-            SinPhi =  @(x, y) sin(reshape(obj.HarmonicsAll, [], 1).* atan2 (reshape(y, [1, size(y)]), reshape(x, [1, size(x)])));
             CosPhi =  @(x, y) cos(reshape(obj.HarmonicsAll, [], 1).* atan2 (reshape(y, [1, size(y)]), reshape(x, [1, size(x)])));
-
+            SinPhi =  @(x, y) sin(reshape(obj.HarmonicsAll, [], 1).* atan2 (reshape(y, [1, size(y)]), reshape(x, [1, size(x)])));
+            
             obj.CouplingMatrixFull = spalloc (obj.Region.NumberDOF, 2*numel(obj.HarmonicsAll), 2*numel(obj.HarmonicsAll)*numel(obj.Region.getBoundaryDOFs(obj.PatchBoundaries)));
-            obj.CouplingMatrixFull(obj.BoundarySpace.gnum, 1:2:end) = int_fs_v (obj.BoundarySpace, obj.BoundaryMesh, SinPhi);
-            obj.CouplingMatrixFull(obj.BoundarySpace.gnum, 2:2:end) = int_fs_v (obj.BoundarySpace, obj.BoundaryMesh, CosPhi);
-
+            obj.CouplingMatrixFull(obj.BoundarySpace.gnum, 1:2:end) = int_fs_v (obj.BoundarySpace, obj.BoundaryMesh, CosPhi);
+            obj.CouplingMatrixFull(obj.BoundarySpace.gnum, 2:2:end) = int_fs_v (obj.BoundarySpace, obj.BoundaryMesh, SinPhi);
+            
             obj.CouplingMatrixInit = obj.CouplingMatrixFull(:, obj.CouplingIndices);
             obj.setRotationAngle(obj.RotationAngle);
         end
@@ -104,16 +104,16 @@ classdef IGA_CouplingInterface < handle
             nHarm = numel(obj.HarmonicsAll);
             rows = [1:2:nHarm*2, 1:2:nHarm*2, 2:2:nHarm*2, 2:2:nHarm*2];
             cols = [1:2:nHarm*2, 2:2:nHarm*2, 1:2:nHarm*2, 2:2:nHarm*2];
-            vals = [cos(obj.HarmonicsAll.*obj.RotationAngle), sin(obj.HarmonicsAll.*obj.RotationAngle), ...
-                   -sin(obj.HarmonicsAll.*obj.RotationAngle), cos(obj.HarmonicsAll.*obj.RotationAngle)];
+            vals = [cos(obj.HarmonicsAll.*obj.RotationAngle), -sin(obj.HarmonicsAll.*obj.RotationAngle), ...
+                    sin(obj.HarmonicsAll.*obj.RotationAngle), cos(obj.HarmonicsAll.*obj.RotationAngle)];
             R = sparse(rows, cols, vals, 2*nHarm, 2*nHarm);
 
-            valsDer = [-obj.HarmonicsAll.*sin(obj.HarmonicsAll.*obj.RotationAngle), obj.HarmonicsAll.*cos(obj.HarmonicsAll.*obj.RotationAngle), ...
-                       -obj.HarmonicsAll.*cos(obj.HarmonicsAll.*obj.RotationAngle), -obj.HarmonicsAll.*sin(obj.HarmonicsAll.*obj.RotationAngle)];
+            valsDer = [-obj.HarmonicsAll.*sin(obj.HarmonicsAll.*obj.RotationAngle), -obj.HarmonicsAll.*cos(obj.HarmonicsAll.*obj.RotationAngle), ...
+                        obj.HarmonicsAll.*cos(obj.HarmonicsAll.*obj.RotationAngle), -obj.HarmonicsAll.*sin(obj.HarmonicsAll.*obj.RotationAngle)];
             Rder = sparse(rows, cols, valsDer, 2*nHarm, 2*nHarm);
 
-            valsDer2 = [-obj.HarmonicsAll.^2.*cos(obj.HarmonicsAll.*obj.RotationAngle), -obj.HarmonicsAll.^2.*sin(obj.HarmonicsAll.*obj.RotationAngle), ...
-                         obj.HarmonicsAll.^2.*sin(obj.HarmonicsAll.*obj.RotationAngle), -obj.HarmonicsAll.^2.*cos(obj.HarmonicsAll.*obj.RotationAngle)];
+            valsDer2 = [-obj.HarmonicsAll.^2.*cos(obj.HarmonicsAll.*obj.RotationAngle),  obj.HarmonicsAll.^2.*sin(obj.HarmonicsAll.*obj.RotationAngle), ...
+                        -obj.HarmonicsAll.^2.*sin(obj.HarmonicsAll.*obj.RotationAngle), -obj.HarmonicsAll.^2.*cos(obj.HarmonicsAll.*obj.RotationAngle)];
             Rder2 = sparse(rows, cols, valsDer2, 2*nHarm, 2*nHarm);
 
             obj.RotationMatrix = R(obj.CouplingIndices, obj.CouplingIndices);
@@ -158,7 +158,7 @@ classdef IGA_CouplingInterface < handle
             end
             T = zeros(size(a, 2));
             for iT = 1:size(a, 2)
-                ai = a(spu.gnum,:);
+                ai = a(spu.gnum, :);
                 T(iT) = obj.Region.Symmetry*ai'*obj.MaxwellStressMat*ai;
             end
         end

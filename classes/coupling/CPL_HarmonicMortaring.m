@@ -95,9 +95,9 @@ classdef CPL_HarmonicMortaring < EQS_Element
                     cosValues = harmonics;
                 end
             end
-            obj.CouplingInterface1.setHarmonics(sinValues, cosValues);
-            obj.CouplingInterface2.setHarmonics(sinValues, cosValues);
-            obj.NumberDOF = numel(obj.CouplingInterface1.HarmonicsSin) + numel(obj.CouplingInterface1.HarmonicsCos);
+            obj.CouplingInterface1.setHarmonics(cosValues, sinValues);
+            obj.CouplingInterface2.setHarmonics(cosValues, sinValues);
+            obj.NumberDOF = numel(obj.CouplingInterface1.HarmonicsCos) + numel(obj.CouplingInterface1.HarmonicsSin);
             obj.a1DOFs = 1:obj.Region1.NumberDOF;
             if obj.Region1 == obj.Region2
                 obj.a2DOFs = obj.a1DOFs;

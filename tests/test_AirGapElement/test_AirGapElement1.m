@@ -57,6 +57,7 @@ Sim.addElement(Region1);
 Sim.addElement(Region2);
 Sim.addElement(Coupling);
 %%
+Sim.NewtonMaxIter = 1;
 Sim.solveStatic();
 
 %%

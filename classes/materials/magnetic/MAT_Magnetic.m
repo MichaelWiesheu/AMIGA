@@ -72,7 +72,7 @@ classdef MAT_Magnetic < MAT
         function setMagnetizationDirection(obj, angle)
             if isnumeric(angle)
                 obj.MagnetizationDirection = @(x,y) ones(size(x))*angle;
-            elseif isa(remanenceDirection, 'function_handle') && nargin(remanenceDirection) == 2
+            elseif isa(angle, 'function_handle') && nargin(angle) == 2
                 obj.MagnetizationDirection = angle;
             else
                 error('MAT_Magnetic:The magnetization direction must be either a scalar or a function depending on x and y');

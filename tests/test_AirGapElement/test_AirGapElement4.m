@@ -95,7 +95,7 @@ Sim.NewtonMaxIter = 1;
 Sim.addElement(Region1);
 Sim.addElement(Region2);
 Sim.addElement(Coupling);
-Sim.solveStatic([], [], false);
+Sim.solveStatic();
 
 % Error postprocessing
 [errh1_R, errl2_R, errh1s_R] = sp_h1_error(Region1.Spaces, Region1.Meshes, Region1.Solution.Values, u_anaR, gradf_R);

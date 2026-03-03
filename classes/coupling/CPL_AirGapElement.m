@@ -10,11 +10,11 @@ classdef CPL_AirGapElement < EQS_Element
         ri, ro;
 
         RotationFunction;
-        % scale=1;
         AirGapThickness;
         C1, C2;
         D1, D2;
         KF;
+        Xsym;
     end
 
     methods
@@ -193,14 +193,27 @@ classdef CPL_AirGapElement < EQS_Element
             factors = reshape([sin_fact1; sin_fact2; cos_fact1; cos_fact2], 1, []);
             factorR2 = factors(usedCols) * obj.Region2.Length;
 
-            obj.KF = sparse(reshape(repmat(1:2:obj.NumberDOF, [2,1]), 1, []), [1:obj.NumberDOF], factorR1, obj.NumberDOF, obj.NumberDOF) + ...
-                     sparse(reshape(repmat(2:2:obj.NumberDOF, [2,1]), 1, []), [1:obj.NumberDOF], factorR2, obj.NumberDOF, obj.NumberDOF);
+            obj.KF = obj.MaterialParameter.* ... % scale last condition
+                     (sparse(reshape(repmat(1:2:obj.NumberDOF, [2,1]), 1, []), [1:obj.NumberDOF], factorR1, obj.NumberDOF, obj.NumberDOF) + ...
+                      sparse(reshape(repmat(2:2:obj.NumberDOF, [2,1]), 1, []), [1:obj.NumberDOF], factorR2, obj.NumberDOF, obj.NumberDOF));
 
             % Factor matrix for D1 u_num = u_ana
             obj.D1 = sparse(1:2:4*n, 1:2*n, ones(2*n,1), 4*n,2*n);
-            obj.D1 = obj.D1(usedCols, usedRows);
+            obj.D1 = obj.D1(usedCols, usedRows) * obj.MaterialParameter; % scale last condition
             obj.D2 = sparse(2:2:4*n, 1:2*n, ones(2*n,1), 4*n,2*n);
-            obj.D2 = obj.D2(usedCols, usedRows);
+            obj.D2 = obj.D2(usedCols, usedRows) * obj.MaterialParameter; % scale last condition
+
+            % make symmetric if possible
+            if obj.HarmonicsCos(1) ~= 0
+                C = [obj.C1; obj.C2];
+                D = [obj.D1'; obj.D2'];
+                obj.Xsym = C\D;
+                obj.C1 = obj.C1*obj.Xsym;
+                obj.C2 = obj.C2*obj.Xsym;
+                obj.KF = obj.KF*obj.Xsym;
+            else
+                obj.Xsym = eye(obj.NumberDOF, obj.NumberDOF);
+            end
         end
 
         function setRotationAngle(obj, angleRad)
@@ -247,8 +260,8 @@ classdef CPL_AirGapElement < EQS_Element
 
         function postprocess(obj, ts, ys, ~)
             obj.Solution.Time = ts;
-            obj.Solution.Values = ys(obj.internalDOFs, :);
-            obj.Solution.Torque = obj.calcTorqueCoupling(ys(obj.internalDOFs, :));
+            obj.Solution.Values = obj.Xsym*ys(obj.internalDOFs, :);
+            obj.Solution.Torque = obj.calcTorqueCoupling(obj.Solution.Values);
             obj.Region1.Solution.RotationAngle = zeros(1, numel(ts));
             for iValue = 1:numel(ts)
                 t = ts(iValue);
@@ -331,9 +344,9 @@ classdef CPL_AirGapElement < EQS_Element
             for iFunc = 1:n
                 ni = ns(iFunc);
                 allFunctions{1, iFunc} = @(r, theta) sin(ni*theta).*(r./obj.ro).^ni;
-                allFunctions{2, iFunc} = @(r, theta) sin(ni*theta).*(obj.ri./r).^(ni);
-                allFunctions{3, iFunc} = @(r, theta) cos(ni*theta).*(r./obj.ro).^(ni);
-                allFunctions{4, iFunc} = @(r, theta) cos(ni*theta).*(obj.ri./r).^(ni);
+                allFunctions{2, iFunc} = @(r, theta) sin(ni*theta).*(obj.ri./r).^ni;
+                allFunctions{3, iFunc} = @(r, theta) cos(ni*theta).*(r./obj.ro).^ni;
+                allFunctions{4, iFunc} = @(r, theta) cos(ni*theta).*(obj.ri./r).^ni;
             end
             if ns(1) == 0
                 allFunctions{1,1} = @(r, theta) zeros(size(r));

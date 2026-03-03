@@ -313,7 +313,7 @@ classdef  EQS_System < EQS_Element
                     Fnonlinred = Fnonlinred + (Kmat(obj.K, obj.R) + obj.G'*Kmat(obj.R, obj.R))*obj.H*b;
                 end
                 if any(db~=0, "all")
-                    Fnonlinred = Fnonlinred - obj.G'*obj.Mlin(obj.R,obj.R)*obj.H*db;
+                    % Fnonlinred = Fnonlinred - obj.G'*obj.Mlin(obj.R,obj.R)*obj.H*db;
                 end
                 f_nonlin_tp(:, itp) = Knonlinred*yred + Fnonlinred;
             end
@@ -510,7 +510,7 @@ classdef  EQS_System < EQS_Element
                             Fnonlinred = Fnonlinred + (Kmat(obj.K, obj.R) + obj.G'*Kmat(obj.R, obj.R))*obj.H*b;
                         end
                         if any(db~=0, "all")
-                            Fnonlinred = Fnonlinred - obj.G'*obj.Mlin(obj.R,obj.R)*obj.H*db;
+                            % Fnonlinred = Fnonlinred - obj.G'*obj.Mlin(obj.R,obj.R)*obj.H*db;
                         end
                         f_nonlin_tp(:, itp) = Knonlinred*yred + Fnonlinred;
                     end

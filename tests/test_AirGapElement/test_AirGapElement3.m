@@ -15,10 +15,10 @@ srf1(1) = nrbruled(nrbcirc(r1, [0,0], 0, pi/2), nrbcirc(r21, [0,0], 0, pi/2));
 r22 = 2.1;
 r3 = 3;
 srf2(1) = nrbruled(nrbcirc(r22, [0,0], 0, pi/2), nrbcirc(r3, [0,0], 0, pi/2));
-nu = 200;
+nu = 1e4;
 
 %%
-Region1 = IGA_RegionMagnetic([10, 10], [2,2], 1);
+Region1 = IGA_RegionMagnetic([10, 10], [2,2], 0.5);
 Region1.importSurface(srf1);
 Region1.calculatePlotPoints([15, 15]);
 %
@@ -30,7 +30,7 @@ IGA_BCdirichlet(Region1, [3], value=u_analytic);
 IGA_BCantiPeriodic(Region1, [2], [1]);
 
 %%
-Region2 = IGA_RegionMagnetic([10, 10], [2,2], 1);
+Region2 = IGA_RegionMagnetic([10, 10], [2,2], 0.5);
 Region2.importSurface(srf2);
 Region2.calculatePlotPoints([15, 15]);
 %
@@ -85,3 +85,12 @@ fprintf('L2Error2: %f \n', L2Err2)
 
 assert(L2Err1<1e-2, 'Region 1 must not exceed the limit of 0.01')
 assert(L2Err2<1e-2, 'Region 2 must not exceed the limit of 0.01')
+
+%%
+K = Sim.StiffnessMatrixReduced();
+c = cond(full(K));
+assert(c < 1e3, 'Condition number %g not smaller %g!', c, 1e3);
+
+maxErr = full(max(K-K', [], "all"));
+tol = 1e-10;
+assert(maxErr < tol, 'Max error %g for symmetry not below tolerance %g!', maxErr, tol);

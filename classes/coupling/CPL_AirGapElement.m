@@ -137,9 +137,9 @@ classdef CPL_AirGapElement < EQS_Element
                 cos_fact1(1) = 0;
                 cos_fact2(1) = 1/R1;
             end
-            factors = reshape([cos_fact1; sin_fact1; cos_fact2; sin_fact2], 1, []);
-            rows = reshape(repmat(1:2*n, 2,1), 1, []);
-            cols = 1:4*n;
+            factors = reshape([cos_fact1, sin_fact1, cos_fact2, sin_fact2], 1, []);
+            rows = reshape([1:2:2*n, 2:2:2*n, 1:2:2*n, 2:2:2*n], 1, []);
+            cols = reshape([1:4:4*n, 2:4:4*n, 3:4:4*n, 4:4:4*n], 1, []);
 
             if obj.CouplingInterface2.Radius > obj.CouplingInterface1.Radius
                 sgn1 = 1;
@@ -163,9 +163,9 @@ classdef CPL_AirGapElement < EQS_Element
                 cos_fact1(1) = 0;
                 cos_fact2(1) = 1/R2;
             end
-            factors = reshape([cos_fact1; sin_fact1; cos_fact2; sin_fact2], 1, []);
-            rows = reshape(repmat(1:2*n, 2,1), 1, []);
-            cols = 1:4*n;
+            factors = reshape([cos_fact1, sin_fact1, cos_fact2, sin_fact2], 1, []);
+            rows = reshape([1:2:2*n, 2:2:2*n, 1:2:2*n, 2:2:2*n], 1, []);
+            cols = reshape([1:4:4*n, 2:4:4*n, 3:4:4*n, 4:4:4*n], 1, []);
 
             obj.C2 = sparse(rows, cols, factors, 2*n, 4*n);
             obj.C2 = sgn2*obj.C2(usedRows, usedCols)*obj.MaterialParameter;
@@ -181,8 +181,11 @@ classdef CPL_AirGapElement < EQS_Element
                 cos_fact1(1) = L1;
                 cos_fact2(1) = L1*log(R1);
             end
-            factors = reshape([cos_fact1; sin_fact1; cos_fact2; sin_fact2], 1, []);
-            factorR1 = factors(usedCols) * obj.Region1.Length;
+            factors = reshape([cos_fact1, sin_fact1, cos_fact2, sin_fact2], 1, []);
+            factorR1 = factors * obj.Region1.Length;
+            rows = [1:4:4*n, 2:4:4*n, 1:4:4*n, 2:4:4*n];
+            cols = [1:4:4*n, 2:4:4*n, 3:4:4*n, 4:4:4*n];
+            KF1 = sparse(rows, cols, factorR1, 4*n, 4*n);
 
             L2 = obj.CouplingInterface2.ArcLength;
             cos_fact1 = 0.5*L2*(R2/obj.ro).^ns;
@@ -194,18 +197,19 @@ classdef CPL_AirGapElement < EQS_Element
                 cos_fact1(1) = L2;
                 cos_fact2(1) = L2*log(R2);
             end
-            factors = reshape([cos_fact1; sin_fact1; cos_fact2; sin_fact2], 1, []);
-            factorR2 = factors(usedCols) * obj.Region2.Length;
+            factors = reshape([cos_fact1, sin_fact1, cos_fact2, sin_fact2], 1, []);
+            factorR2 = factors * obj.Region2.Length;
+            rows = [3:4:4*n, 4:4:4*n, 3:4:4*n, 4:4:4*n];
+            cols = [1:4:4*n, 2:4:4*n, 3:4:4*n, 4:4:4*n];
+            KF2 = sparse(rows, cols, factorR2, 4*n, 4*n);
 
-            obj.KF = obj.MaterialParameter.* ... % scale last condition
-                     (sparse(reshape(repmat(1:2:obj.NumberDOF, [2,1]), 1, []), [1:obj.NumberDOF], factorR1, obj.NumberDOF, obj.NumberDOF) + ...
-                      sparse(reshape(repmat(2:2:obj.NumberDOF, [2,1]), 1, []), [1:obj.NumberDOF], factorR2, obj.NumberDOF, obj.NumberDOF));
-
+            obj.KF = obj.MaterialParameter.*(KF1(usedCols, usedCols) + KF2(usedCols, usedCols));
+            
             % Factor matrix for D1 u_num = u_ana
-            obj.D1 = sparse(1:2:4*n, 1:2*n, ones(2*n,1), 4*n,2*n);
-            obj.D1 = obj.D1(usedCols, usedRows) * obj.MaterialParameter; % scale last condition
-            obj.D2 = sparse(2:2:4*n, 1:2*n, ones(2*n,1), 4*n,2*n);
-            obj.D2 = obj.D2(usedCols, usedRows) * obj.MaterialParameter; % scale last condition
+            obj.D1 = sparse(union(1:4:4*n, 2:4:4*n), 1:2*n, ones(2*n,1), 4*n, 2*n);
+            obj.D1 = obj.D1(usedCols, usedRows) * obj.MaterialParameter; % scale equality condition
+            obj.D2 = sparse(union(3:4:4*n, 4:4:4*n), 1:2*n, ones(2*n,1), 4*n, 2*n);
+            obj.D2 = obj.D2(usedCols, usedRows) * obj.MaterialParameter; % scale equality condition
 
             % make symmetric if possible
             % if obj.HarmonicsCos(1) ~= 0
@@ -350,25 +354,24 @@ classdef CPL_AirGapElement < EQS_Element
                 interval = [0, 2*pi];
             end
             ns = obj.CouplingInterface1.HarmonicsAll;
-            % TBD UPDATE FOR ONLY USED HARMONICS
+
             n = numel(ns);
             allFunctions = cell(4, n);
             for iFunc = 1:n
                 ni = ns(iFunc);
-                allFunctions{1, iFunc} = @(r, theta) sin(ni*theta).*(r./obj.ro).^ni;
-                allFunctions{2, iFunc} = @(r, theta) sin(ni*theta).*(obj.ri./r).^ni;
-                allFunctions{3, iFunc} = @(r, theta) cos(ni*theta).*(r./obj.ro).^ni;
-                allFunctions{4, iFunc} = @(r, theta) cos(ni*theta).*(obj.ri./r).^ni;
+                allFunctions{1, iFunc} = @(r, theta) cos(ni*theta).*(r./obj.ro).^ni;
+                allFunctions{2, iFunc} = @(r, theta) sin(ni*theta).*(r./obj.ro).^ni;
+                allFunctions{3, iFunc} = @(r, theta) cos(ni*theta).*(obj.ri./r).^ni;
+                allFunctions{4, iFunc} = @(r, theta) sin(ni*theta).*(obj.ri./r).^ni;
             end
             if ns(1) == 0
-                allFunctions{1,1} = @(r, theta) zeros(size(r));
+                allFunctions{1,1} = @(r, theta) ones(size(r));
                 allFunctions{2,1} = @(r, theta) zeros(size(r));
-                allFunctions{3,1} = @(r, theta) ones(size(r));
-                allFunctions{4,1} = @(r, theta) log(r);
+                allFunctions{3,1} = @(r, theta) log(r);
+                allFunctions{4,1} = @(r, theta) zeros(size(r));
             end
             allFunctions = reshape(allFunctions, 1, []);
-            CouplingIndices = obj.CouplingInterface1.CouplingIndices;
-            used_indices = union(2*CouplingIndices, 2*CouplingIndices-1);
+            used_indices = obj.HarmonicIndices;
 
             r = linspace(obj.CouplingInterface1.Radius, obj.CouplingInterface2.Radius, 10);
             thetas = linspace(interval(1), interval(2), 300);

@@ -159,83 +159,6 @@ classdef  EQS_System < EQS_Element
             [y, yprime] = obj.reconstructSolution(obj.TimeSolution.x, yred, yredprime);
             obj.postprocess(obj.TimeSolution.x, y, yprime);
         end
-
-        function y0 = solveHarmonic(obj, t, y0, args)
-            arguments
-                obj 
-                t = 0;
-                y0 = zeros(obj.NumberDOF, 1);
-                args.Verbose (1,1) logical = true;
-                args.FixpointTolerance = 1e-6;
-                args.PostprocessingSamples = 101;
-                args.PostprocessingFrequencies = 1;
-            end
-            % Init
-            W = obj.OmegaMatrix();
-            % Apply boundary conditions
-            obj.getBCmatrices();
-            y0red = y0(obj.K);
-
-            Wred = W(obj.K, obj.K);
-            Kred = obj.StiffnessMatrixReduced(t, y0red);
-            Mred = obj.MassMatrixReduced(t, y0red);
-            Fred = obj.ForceVectorReduced(t, y0red);
-
-            res = (-1i*Wred*Mred + Kred)*y0red + Fred;
-            rnorm = res'*res;
-            for iFixpoint = 1:50
-                % Build new matrix and rhs
-                y1red = (1i*Wred*Mred - Kred)\Fred;
-                w = y1red - y0red;    %search direction
-
-                for iLinesearch = 0:obj.LinesearchMaxIter
-                    tau = 0.5^iLinesearch;
-                    % update solution
-                    y1red = y0red + tau*w;
-
-                    % update system matrices
-                    Kred1 = obj.StiffnessMatrixReduced(t, y1red);
-                    Mred1 = obj.MassMatrixReduced(t, y1red);
-                    Fred1 = obj.ForceVectorReduced(t, y1red);
-                    % check residual
-                    res1 = (-1i*Wred*Mred1 + Kred1)*y1red + Fred1;
-                    rnorm1 = res1'*res1;
-                    if rnorm1<rnorm || rnorm1 < args.FixpointTolerance
-                        Kred = Kred1;
-                        Mred = Mred1;
-                        rnorm = rnorm1;
-                        y0red = y1red;
-                        if args.Verbose
-                            disp(['FixpointIter: ' 9 num2str(iFixpoint) 9 'Residual: ' 9 num2str(rnorm1) 9 'Linesearch ' num2str(iLinesearch)]);
-                        end
-                        break;
-                    end
-                end
-                if iLinesearch == obj.LinesearchMaxIter
-                    Kred = Kred1;
-                    Mred = Mred1;
-                    rnorm = rnorm1;
-                    y0red = y1red;
-                    if args.Verbose
-                        disp(['FixpointIter: ' 9 num2str(iFixpoint) 9 'Residual: ' 9 num2str(rnorm1) 9 'Linesearch max value ' num2str(iLinesearch)]);
-                    end
-                end
-                if rnorm1 < args.FixpointTolerance
-                    break
-                end
-            end
-
-            % reconstruct for time solution
-            omegas = diag(Wred);
-            Tmax = max(2*pi./abs(omegas(omegas~=0)));
-            t = linspace(0, Tmax*args.PostprocessingFrequencies, args.PostprocessingSamples);
-            t(end) = [];
-            yred = real(y0red.*exp(1i.*omegas.*t));
-            yredprime = real(1i.*omegas.*y0red.*exp(1i.*omegas.*t));
-
-            [y, yprime] = obj.reconstructSolution(t, yred, yredprime);
-            obj.postprocess(t, y, yprime);
-        end
         
         % Implementation according to P. Deuflhard: Newton Methods for Nonlinear Problems (2004) pp. 344-347
         % assumption: constant and time invariant mass matrix
@@ -963,29 +886,11 @@ classdef  EQS_System < EQS_Element
             J = sparse(cell2mat(rows), cell2mat(cols), cell2mat(vals), obj.NumberDOF, obj.NumberDOF);
         end
 
-        % set omega for all elements for harmonic solution
-        function setOmega(obj, omega)
-            obj.omega = omega;
-            for iEl = 1:numel(obj.Elements)
-                obj.Elements(iEl).Element.setOmega(omega);
-            end
-        end
-
-        % set omega for all elements for harmonic solution
+        % set fundamental frequency for all elements for harmonic solution
         function setFundamentalFrequency(obj, f)
             obj.FundamentalFrequency = f;
             for iEl = 1:numel(obj.Elements)
                 obj.Elements(iEl).Element.setFundamentalFrequency(f);
-            end
-        end
-
-        % assemble diagonal matrix for all omega values
-        function W = OmegaMatrix(obj)
-            W = sparse(obj.NumberDOF, obj.NumberDOF);
-            for iEl = 1:numel(obj.Elements)
-                ind_iel = obj.Elements(iEl).IndicesInt;
-                W_iel = obj.Elements(iEl).Element.OmegaMatrix();
-                W(ind_iel, ind_iel) = W(ind_iel, ind_iel) + W_iel;
             end
         end
 

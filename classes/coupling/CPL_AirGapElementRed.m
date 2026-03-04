@@ -35,10 +35,10 @@ classdef CPL_AirGapElementRed < CPL_AirGapElement
 
             B1 = obj.CouplingInterface1.CouplingMatrix*obj.Region1.Length;
             B2 = obj.CouplingInterface2.CouplingMatrix*obj.Region2.Length;
-            Knonlin(obj.a1DOFs, obj.a1DOFs) = B1*obj.C1*(obj.KF\(obj.D1*B1'));
-            Knonlin(obj.a1DOFs, obj.a2DOFs) = B1*obj.C1*(obj.KF\(obj.D2*B2'));
-            Knonlin(obj.a2DOFs, obj.a1DOFs) = B2*obj.C2*(obj.KF\(obj.D1*B1'));
-            Knonlin(obj.a2DOFs, obj.a2DOFs) = B2*obj.C2*(obj.KF\(obj.D2*B2'));
+            Knonlin(obj.a1DOFs, obj.a1DOFs) = B1*obj.C1*(obj.KF\(obj.D1'*B1'));
+            Knonlin(obj.a1DOFs, obj.a2DOFs) = B1*obj.C1*(obj.KF\(obj.D2'*B2'));
+            Knonlin(obj.a2DOFs, obj.a1DOFs) = B2*obj.C2*(obj.KF\(obj.D1'*B1'));
+            Knonlin(obj.a2DOFs, obj.a2DOFs) = B2*obj.C2*(obj.KF\(obj.D2'*B2'));
         end
 
         function postprocess(obj, ts, ys, ~)
@@ -54,7 +54,7 @@ classdef CPL_AirGapElementRed < CPL_AirGapElement
                 end
                 B1 = obj.CouplingInterface1.CouplingMatrix*obj.Region1.Length;
                 B2 = obj.CouplingInterface2.CouplingMatrix*obj.Region2.Length;
-                obj.Solution.Values(:, iValue) = obj.Xsym*(obj.KF\(obj.D1*B1'*art(:,iValue) + obj.D2*B2'*ast(:,iValue)));
+                obj.Solution.Values(:, iValue) = obj.Xsym*(obj.KF\(obj.D1'*B1'*art(:,iValue) + obj.D2'*B2'*ast(:,iValue)));
             end
             obj.Solution.Torque = obj.calcTorqueCoupling(obj.Solution.Values);
         end

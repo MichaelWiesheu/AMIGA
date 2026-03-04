@@ -1,6 +1,5 @@
 classdef MAT_Magnetic < MAT
     properties
-        Mu0 = 4*pi*1e-7;                    % [H/m]
         RelativePermeability;               % [-]
         Conductivity;                       % [S/m]
         IsLaminatedZ;                       % [true/false]
@@ -8,8 +7,11 @@ classdef MAT_Magnetic < MAT
         Remanence;                          % [T]               Permanent magnet properties
         Coercivity;                         % [A/m]             Permanent magnet properties
         MagnetizationDirection;             % [rad]             Function @f(x,y) for possible magnetization
-        FastRHSassembly = true;             % [true/false]      Determine if Knonlin is explicicely built (false) or as Knonlin*a at the RHS (true)
         Bvalues, Hvalues;                   %                   Nonlinear material measurement points
+    end
+    properties(Hidden)
+        Mu0 = 4*pi*1e-7;                    % [H/m]
+        FastRHSassembly = true;             % [true/false]      Determine if Knonlin is explicicely built (false) or as Knonlin*a at the RHS (true)
         HBspline, HBsplineDer;              %                   Preevaluated HB-Spline and derivaitves
         HBsplineDer2, HBsplineInt;          %                   Preevaluated HB-Spline and derivaitves
         DemagBspline, DemagBsplineDer;      %                   Permanent magnet properties

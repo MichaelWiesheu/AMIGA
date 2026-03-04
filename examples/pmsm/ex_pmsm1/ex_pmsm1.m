@@ -18,7 +18,8 @@ Rotor.resetMaterials();
 RotorCore = MAT_Magnetic(Rotor, 1, "FEMMname", "M-27 Steel", "LaminationThickness", 0.5e-3, "FillFactor", 0.95);
 RotorCore.FastRHSassembly = false;
 MAT_Air(Rotor, 2);
-Magnet1 = MAT_Magnetic(Rotor, 3, "MagnetizationDirection", mag(1), "Remanence", 1.4, "RelativePermeability", 1.05, "PlotColor", TUDa_getColor("3d"));
+Magnet1 = MAT_Magnetic(Rotor, 3, "MagnetizationDirection", mag(1), "Remanence", 1.4, ...
+    "RelativePermeability", 1.05, "Conductivity", 1/(1.4e-6), "PlotColor", TUDa_getColor("3d"));
 
 % Boundary Conditions
 Rotor.resetBoundaryConditions()
@@ -79,8 +80,8 @@ PhaseV = EXC_CurrentSine(StatorWindings, phaseDefV, I0, omega,-2/3*pi, phase0, "
 PhaseW = EXC_CurrentSine(StatorWindings, phaseDefW, I0, omega, 2/3*pi, phase0, "NumberWindings", NumberWindings, "PlotColor", TUDa_getColor("1c"));
 
 %% Coupling: Air Gap Element
-Coupling = CPL_AirGapElement(Rotor, 2, Stator, 2);
-% Coupling = CPL_AirGapElementRed(Rotor, 2, Stator, 2);
+% Coupling = CPL_AirGapElement(Rotor, 2, Stator, 2);
+Coupling = CPL_AirGapElementRed(Rotor, 2, Stator, 2);
 Coupling.setHarmonics("automatic", "Symmetry", 6, "SymmetryType", "antiperiodic", "DofRatio", 0.8);
 
 %% Coupled System
@@ -94,7 +95,6 @@ PhaseV.CircuitInterface.plotWindingCurrent();
 PhaseW.CircuitInterface.plotWindingCurrent();
 
 %% Magnetic Flux Density
-Coupling.setRotationAngle(deg2rad(10))
 Motor.solveStatic();
 Motor.plotMagneticFluxDensity();
 

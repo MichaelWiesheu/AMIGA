@@ -173,15 +173,14 @@ classdef CPL_AirGapElement < EQS_Element
             obj.C2 = sgn2*obj.C2(usedRows, usedCols)*obj.MaterialParameter;
             
             % Factor matrix KF for testing analytic function with sin/cos
-            L1 = obj.CouplingInterface1.ArcLength;
-            cos_fact1 = 0.5*L1*(R1/obj.ro).^ns;
-            sin_fact1 = 0.5*L1*(R1/obj.ro).^ns;
-            cos_fact2 = 0.5*L1*(obj.ri/R1).^ns;
-            sin_fact2 = 0.5*L1*(obj.ri/R1).^ns;
+            cos_fact1 = (R1/obj.ro).^ns;
+            sin_fact1 = (R1/obj.ro).^ns;
+            cos_fact2 = (obj.ri/R1).^ns;
+            sin_fact2 = (obj.ri/R1).^ns;
             % zero mode correction
             if ns(1) == 0
-                cos_fact1(1) = L1;
-                cos_fact2(1) = L1*log(R1);
+                cos_fact1(1) = 1;
+                cos_fact2(1) = log(R1);
             end
             factors = reshape([cos_fact1, sin_fact1, cos_fact2, sin_fact2], 1, []);
             factorR1 = factors * obj.Region1.Length;
@@ -189,15 +188,14 @@ classdef CPL_AirGapElement < EQS_Element
             cols = [1:4:4*n, 2:4:4*n, 3:4:4*n, 4:4:4*n];
             KF1 = sparse(rows, cols, factorR1, 4*n, 4*n);
 
-            L2 = obj.CouplingInterface2.ArcLength;
-            cos_fact1 = 0.5*L2*(R2/obj.ro).^ns;
-            sin_fact1 = 0.5*L2*(R2/obj.ro).^ns;
-            cos_fact2 = 0.5*L2*(obj.ri/R2).^ns;
-            sin_fact2 = 0.5*L2*(obj.ri/R2).^ns;
+            cos_fact1 = (R2/obj.ro).^ns;
+            sin_fact1 = (R2/obj.ro).^ns;
+            cos_fact2 = (obj.ri/R2).^ns;
+            sin_fact2 = (obj.ri/R2).^ns;
             % zero mode correction
             if ns(1) == 0
-                cos_fact1(1) = L2;
-                cos_fact2(1) = L2*log(R2);
+                cos_fact1(1) = 1;
+                cos_fact2(1) = log(R2);
             end
             factors = reshape([cos_fact1, sin_fact1, cos_fact2, sin_fact2], 1, []);
             factorR2 = factors * obj.Region2.Length;
@@ -208,15 +206,26 @@ classdef CPL_AirGapElement < EQS_Element
             obj.KF = obj.MaterialParameter.*(KF1(usedCols, usedCols) + KF2(usedCols, usedCols));
             
             % Factor matrix for D1 u_num = u_ana
-            obj.D1 = sparse(union(1:4:4*n, 2:4:4*n), 1:2*n, ones(2*n,1), 4*n, 2*n);
-            obj.D1 = obj.D1(usedCols, usedRows) * obj.MaterialParameter; % scale equality condition
-            obj.D2 = sparse(union(3:4:4*n, 4:4:4*n), 1:2*n, ones(2*n,1), 4*n, 2*n);
-            obj.D2 = obj.D2(usedCols, usedRows) * obj.MaterialParameter; % scale equality condition
+            L1 = obj.CouplingInterface1.ArcLength;
+            values1 = 2/L1 * ones(2*n,1)* obj.MaterialParameter; % scale equality condition
+            if ns(1) == 0
+                values1(1) = values1(1)/2;
+            end
+            obj.D1 = sparse(1:2*n, union(1:4:4*n, 2:4:4*n), values1, 2*n, 4*n);
+            obj.D1 = obj.D1(usedRows, usedCols); 
+
+            L2 = obj.CouplingInterface2.ArcLength;
+            values2 = 2/L2 * ones(2*n,1)* obj.MaterialParameter; % scale equality condition
+            if ns(1) == 0
+                values2(1) = values2(1)/2;
+            end
+            obj.D2 = sparse(1:2*n, union(3:4:4*n, 4:4:4*n), values2, 2*n, 4*n);
+            obj.D2 = obj.D2(usedRows, usedCols);
 
             % make symmetric if possible
             if obj.HarmonicsCos(1) ~= 0
                 C = [obj.C1; obj.C2];
-                D = [obj.D1'; obj.D2'];
+                D = [obj.D1; obj.D2];
                 obj.Xsym = C\D;
                 obj.C1 = obj.C1*obj.Xsym;
                 obj.C2 = obj.C2*obj.Xsym;
@@ -228,10 +237,8 @@ classdef CPL_AirGapElement < EQS_Element
             obj.TorqueMatrix = sparse(obj.NumberDOF, obj.NumberDOF);
             commonSinCos = intersect(obj.HarmonicsCos, obj.HarmonicsSin);
             allSinCos = sort([obj.HarmonicsCos,obj.HarmonicsCos,obj.HarmonicsSin,obj.HarmonicsSin]);
-
             % first indices, where a block of common sin/cos unknowns come
             [~, indexSin, ~] = intersect(allSinCos, commonSinCos);
-
             % find harmonics where both sin and cos values are used
             for iHarm = 1:numel(commonSinCos)
                 n = commonSinCos(iHarm);
@@ -265,12 +272,12 @@ classdef CPL_AirGapElement < EQS_Element
             % CouplingMatrix 2 may change with rotation angle
             Knonlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
             Knonlin(obj.a2DOFs, obj.internalDOFs) = obj.CouplingInterface2.CouplingMatrix*obj.C2*obj.Region2.Length;
-            Knonlin(obj.internalDOFs, obj.a2DOFs) = obj.D2*obj.CouplingInterface2.CouplingMatrix'*obj.Region2.Length;
+            Knonlin(obj.internalDOFs, obj.a2DOFs) = obj.D2'*obj.CouplingInterface2.CouplingMatrix'*obj.Region2.Length;
 
             if nargout == 2
                 Klin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
                 Klin(obj.a1DOFs, obj.internalDOFs) = obj.CouplingInterface1.CouplingMatrix*obj.C1*obj.Region1.Length;
-                Klin(obj.internalDOFs, obj.a1DOFs) = obj.D1*obj.CouplingInterface1.CouplingMatrix'*obj.Region1.Length;
+                Klin(obj.internalDOFs, obj.a1DOFs) = obj.D1'*obj.CouplingInterface1.CouplingMatrix'*obj.Region1.Length;
                 Klin(obj.internalDOFs, obj.internalDOFs) = -obj.KF;
             end
         end

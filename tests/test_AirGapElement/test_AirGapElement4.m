@@ -83,8 +83,8 @@ Region2.resetBoundaryConditions()
 IGA_BCdirichlet(Region2, [3, 4], value=u_anaS);
 
 %%
-% Coupling = CPL_AirGapElement(Region1, [2,4], Region2, [1,2], "MaterialParameter", nu, "nGaussPoints", [50,50]);
-Coupling = CPL_AirGapElementRed(Region1, [2,4], Region2, [1,2], "MaterialParameter", nu, "nGaussPoints", [50,50]);
+Coupling = CPL_AirGapElement(Region1, [2,4], Region2, [1,2], "MaterialParameter", nu, "nGaussPoints", [50,50]);
+% Coupling = CPL_AirGapElementRed(Region1, [2,4], Region2, [1,2], "MaterialParameter", nu, "nGaussPoints", [50,50]);
 
 Coupling.setHarmonics("manual", "SinValues", 1:Ncouple, "CosValues", 0:Ncouple);
 

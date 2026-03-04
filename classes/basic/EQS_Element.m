@@ -1,16 +1,17 @@
 classdef EQS_Element < handle
-    properties (Access = public)
+    properties
         Name;
         NumberDOF;
+        NumberDOFext = 0;
+        Solution = struct('Time', {[]});
+        FundamentalFrequency;    % for harmonic solutions
+    end
+    properties (Hidden)
         % Store the elements, whose internal DOFS are this external DOFS
         ExternalElements = struct('Element', {}, 'LocalIndices', {});
         BoundaryConditions = struct('Boundaries', {}, 'BoundaryCondition', {});
-        NumberDOFext = 0;
-        Solution = struct('Time', {[]});
         G, H;           % Boundary Condition matrices
         R, K;           % Dependent and Independent degrees of freedom
-        omega;          % for harmonic solutions
-        FundamentalFrequency;    % for harmonic solutions
         % Auxiliary variables for efficiency
         LinearStiffnessMatrixReduced;
         LinearMassMatrixReduced;
@@ -179,16 +180,8 @@ classdef EQS_Element < handle
             ysred = ys(obj.K, :);
         end
 
-        function setOmega(obj, omega)
-            obj.omega = omega;
-        end
-
         function setFundamentalFrequency(obj, f)
             obj.FundamentalFrequency = f;
-        end
-
-        function W = OmegaMatrix(obj)
-            W = obj.omega * speye(obj.NumberDOF);
         end
 
         function [G, H] = getBCmatrices(obj)

@@ -6,7 +6,8 @@ classdef MAT < EQS_Element
         IsLinear;
         PlotColor;
         PlotAlpha;
-        
+    end
+    properties (Hidden)
         Region, RegionNumbers;
         Space, Mesh;
         Excitations = struct('Excitation', {}, 'Indices', {});

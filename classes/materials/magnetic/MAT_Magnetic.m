@@ -380,7 +380,7 @@ classdef MAT_Magnetic < MAT
         end
 
         function D = getDemagnetization(obj, Bx, By, x, y)
-            if obj.IsLinear || obj.Hc == 0
+            if obj.IsLinear || obj.Coercivity == 0
                 D = zeros(size(x));
             else
                 angle = obj.MagnetizationDirection(x, y);

@@ -28,7 +28,7 @@ Test-HarmonicMortaring:
   script:
     - module load matlab
     - cd "./tests/test_HarmonicMortaring"
-    - matlab -nodesktop -wait -r test_HarmonicMortaring.m
+    - matlab -nodesktop -wait -r test_HM.m
   tags:
     - linux
     
@@ -74,6 +74,15 @@ AMIGA-Examples-Magnet:
     - module load matlab
     - cd "./tests"
     - matlab -nodesktop -wait -r test_examples_magnet
+  tags:
+    - linux
+    
+AMIGA-Misc:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests/test_misc"
+    - matlab -nodesktop -wait -r test_MISC
   tags:
     - linux
 

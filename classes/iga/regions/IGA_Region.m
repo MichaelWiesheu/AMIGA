@@ -915,19 +915,20 @@ classdef IGA_Region < EQS_System
             scatter(points(1,:), points(2,:), "filled", 'MarkerFaceColor', col, 'SizeData', markerSize, Marker='o');
         end
 
-        function plotEvaluationPoints(obj, options)
+        function plotEvaluationPoints(obj, args)
             arguments
                 obj = IGA_Region;
-                options.PlotNumbers (1,1) logical = false;
-                options.FontSize = 16;
+                args.PlotNumbers (1,1) logical = false;
+                args.Color = "black";
+                args.FontSize = 16;
             end
             xPhysical = zeros(size(obj.EvaluationPointsParam));
             for iPoint = 1:size(obj.EvaluationPointsParam, 2)
                 xPhysical(:,iPoint) = obj.Meshes.msh_patch{obj.EvaluationPatches(iPoint)}.map(obj.EvaluationPointsParam(:, iPoint));
             end
-            scatter(xPhysical(1,:), xPhysical(2,:), "black", "filled");
-            if options.PlotNumbers
-                text(xPhysical(1,:), xPhysical(2,:), " " +string(1:size(xPhysical,2)), "HorizontalAlignment", "left", "VerticalAlignment", "middle", "FontSize", options.FontSize);
+            scatter(xPhysical(1,:), xPhysical(2,:), args.Color, "filled");
+            if args.PlotNumbers
+                text(xPhysical(1,:), xPhysical(2,:), " " +string(1:size(xPhysical,2)), "HorizontalAlignment", "left", "VerticalAlignment", "middle", "FontSize", args.FontSize);
             end
         end
 

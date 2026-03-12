@@ -236,7 +236,7 @@ classdef  EQS_System < EQS_Element
                     Fnonlinred = Fnonlinred + (Kmat(obj.K, obj.R) + obj.G'*Kmat(obj.R, obj.R))*obj.H*b;
                 end
                 if any(db~=0, "all")
-                    % Fnonlinred = Fnonlinred - obj.G'*obj.Mlin(obj.R,obj.R)*obj.H*db;
+                    Fnonlinred = Fnonlinred - obj.G'*obj.Mlin(obj.R,obj.R)*obj.H*db;
                 end
                 f_nonlin_tp(:, itp) = Knonlinred*yred + Fnonlinred;
             end
@@ -433,7 +433,7 @@ classdef  EQS_System < EQS_Element
                             Fnonlinred = Fnonlinred + (Kmat(obj.K, obj.R) + obj.G'*Kmat(obj.R, obj.R))*obj.H*b;
                         end
                         if any(db~=0, "all")
-                            % Fnonlinred = Fnonlinred - obj.G'*obj.Mlin(obj.R,obj.R)*obj.H*db;
+                            Fnonlinred = Fnonlinred - obj.G'*obj.Mlin(obj.R,obj.R)*obj.H*db;
                         end
                         f_nonlin_tp(:, itp) = Knonlinred*yred + Fnonlinred;
                     end
@@ -608,6 +608,8 @@ classdef  EQS_System < EQS_Element
                 args.NumberPostprocessPeriods = 1;
                 args.NumberPostprocessSamples = 20;
             end
+            assert(numel(unique(args.HarmonicsCos)) == numel(args.HarmonicsCos), 'Your cos harmonics are not unique!')
+            assert(numel(unique(args.HarmonicsSin)) == numel(args.HarmonicsSin), 'Your sin harmonics are not unique!')
             mytimer("HB", "start");
             nCos = numel(args.HarmonicsCos);
             nSin = numel(args.HarmonicsSin);
@@ -714,6 +716,11 @@ classdef  EQS_System < EQS_Element
                 args.NumberSamples = 20;
             end 
             [~, H] = obj.getBCmatrices();
+            % assume homogeneous BC if the fundamental has not been set on the top system level
+            if isempty(obj.FundamentalFrequency)
+                bhat = zeros(numel(obj.R)*(numel(args.HarmonicsCos)+numel(args.HarmonicsSin)), 1);
+                return
+            end
 
             f0 = obj.FundamentalFrequency;
             T = 1/f0;
@@ -757,6 +764,11 @@ classdef  EQS_System < EQS_Element
         end
 
         function [Mnonlin, Mlin] = MassMatrix(obj, t, y)
+            arguments
+                obj 
+                t = 0;
+                y = zeros(obj.NumberDOF, 1);
+            end
             if nargout == 1
                 % Mnonlin = sparse(obj.NumberDOF, obj.NumberDOF);
                 rows = cell(numel(obj.Elements), 1);
@@ -803,6 +815,11 @@ classdef  EQS_System < EQS_Element
         end
 
         function [Knonlin, Klin] = StiffnessMatrix(obj, t, y)
+            arguments
+                obj 
+                t = 0;
+                y = zeros(obj.NumberDOF, 1);
+            end
             if nargout == 1
                 % Knonlin = sparse(obj.NumberDOF, obj.NumberDOF);
                 rows = cell(numel(obj.Elements), 1);
@@ -847,6 +864,11 @@ classdef  EQS_System < EQS_Element
         end
 
         function [Fnonlin, Flin] = ForceVector(obj, t, y)
+            arguments
+                obj 
+                t = 0;
+                y = zeros(obj.NumberDOF, 1);
+            end
             if nargout == 1
                 Fnonlin = zeros(obj.NumberDOF, 1);
                 for iEl = 1:numel(obj.Elements)
@@ -869,6 +891,11 @@ classdef  EQS_System < EQS_Element
         end
 
         function J = JacobianMatrix(obj, t, y)
+            arguments
+                obj 
+                t = 0;
+                y = zeros(obj.NumberDOF, 1);
+            end
             % J = sparse(obj.NumberDOF, obj.NumberDOF);
             rows = cell(numel(obj.Elements), 1);
             cols = cell(numel(obj.Elements), 1);
@@ -1082,7 +1109,7 @@ classdef  EQS_System < EQS_Element
                     el.postprocessHarmonic(yhat_iel, cellargs{:});
                 elseif isa(el, "EQS_Element")
                     T = 1/el.FundamentalFrequency;
-                    ts = linspace(0, T*args.NumberPeriods, args.NumberPeriods*args.NumberPeriodSamples);
+                    ts = linspace(0, T*args.NumberPeriods, args.NumberPeriods*args.NumberPeriodSamples + 1);
                     ts(end) = [];
                     kCos = reshape(args.HarmonicsCos, 1, []);
                     kSin = reshape(args.HarmonicsSin, 1, []);
@@ -1093,7 +1120,7 @@ classdef  EQS_System < EQS_Element
                 % also store values in system, in case it has the frequency set (e.g. for regions)
                 if ~isempty(obj.FundamentalFrequency)
                     T = 1/obj.FundamentalFrequency;
-                    ts = linspace(0, T*args.NumberPeriods, args.NumberPeriods*args.NumberPeriodSamples);
+                    ts = linspace(0, T*args.NumberPeriods, args.NumberPeriods*args.NumberPeriodSamples + 1);
                     ts(end) = [];
                     kCos = reshape(args.HarmonicsCos, 1, []);
                     kSin = reshape(args.HarmonicsSin, 1, []);

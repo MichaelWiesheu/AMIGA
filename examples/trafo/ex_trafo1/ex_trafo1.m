@@ -25,18 +25,18 @@ IronInf.setRelativePermeability(10^9)
 IronInf.setConductivity(0);
 % Create Material with Quadratic relationship
 Iron = MAT_Magnetic(TrafoSim, 2, "PlotColor", [0.4,0.4,0.4]);
-Iron.Bvalues = linspace(0,10,1000);
-Iron.Hvalues = 100*(Iron.Bvalues/2).^2;
-Iron.fitHBspline()
+B = linspace(0,10,1000);
+H = 100*(B/2).^2;
+Iron.loadHBdata(B, H, false);
+
 Iron.setLinear(false);
-Iron.setConductivity(0);
 
 Copper = MAT_Copper(TrafoSim, 3:6);
-Copper.setConductivity(0);
 
 % Boundary Conditions
 TrafoSim.resetBoundaryConditions()
 IGA_BCdirichlet(TrafoSim, 1);
+
 TrafoSim.plotGeometry()
 
 %% Circuit
@@ -66,6 +66,8 @@ SimFull.addElement(Load);
 SimFull.addElement(Source);
 SimFull.addElement(CoilOuter);
 SimFull.addElement(CoilInner);
+
+SimFull.NewtonTolerance = 1e-20;
 
 %% Solving
 aField = SimFull.solveStatic();

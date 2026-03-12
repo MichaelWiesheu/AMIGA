@@ -101,15 +101,8 @@ surf (X, Y, u_eval, 'FaceColor','red');
 legend(["Analytical Region1", "Numerical Region1", "Analytical Region2", "Numerical Region2"])
 
 %%
-L2Err1 = sp_l2_error(Region1.Spaces.sp_patch{1}, Region1.Meshes.msh_patch{1}, ...
-    Region1.Solution.Values, u_analytic);
+L2Err1 = int_L2(Air1.Space, Air1.Mesh, Air1.Solution.Values, u_analytic)
+L2Err2 = int_L2(Air2.Space, Air2.Mesh, Air2.Solution.Values, u_analytic)
 
-L2Err2 = sp_l2_error(Region2.Spaces.sp_patch{1}, Region2.Meshes.msh_patch{1}, ...
-    Region2.Solution.Values, u_analytic)
-
-disp(['L2Error1: ' num2str(L2Err1)])
-
-disp(['L2Error2: ' num2str(L2Err2)])
-
-assert(L2Err1<1e-4, 'L2Error of Region1 must not exceed 0.001')
-assert(L2Err2<1e-4, 'L2Error of Region2 must not exceed 0.001')
+assert(L2Err1<1e-4, 'L2Error of Region1 must not exceed 1e-4')
+assert(L2Err2<1e-4, 'L2Error of Region2 must not exceed 1e-4')

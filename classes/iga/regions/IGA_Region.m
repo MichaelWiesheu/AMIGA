@@ -224,7 +224,19 @@ classdef IGA_Region < EQS_System
                  globalDOFS = obj.Spaces.boundary.dofs(localDOFS);
                  dofs = union(dofs, globalDOFS);
              end
-         end
+        end
+
+        function dofs = getPatchInterfaceDOFs(obj, interfaceNumbers)
+            dofs = [];
+            for intNr = interfaceNumbers
+                patchNr = obj.PatchInterfaces(intNr).patch1;
+                side = obj.PatchInterfaces(intNr).side1;
+                patchDOFs = obj.Spaces.gnum{patchNr};
+                localDOFS = obj.Spaces.sp_patch{patchNr}.boundary(side).dofs;
+                globalDOFS = patchDOFs(localDOFS);
+                dofs = union(dofs, globalDOFS);
+            end
+        end
 
         % Sort DOFs such that the boundary discretization is sorted with the geometric sorting
         function dofs = getBoundaryDOFsSorted(obj, boundaryNumbers)

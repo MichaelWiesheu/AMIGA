@@ -48,7 +48,6 @@ classdef MAT_Magnetic < MAT
             if obj.IsLinear
                 obj.setLinearMagnetProperties(args.Remanence, args.Coercivity);   
             end
-
             if ~isempty(args.FEMMname)
                 obj.loadFEMMmaterial(args.FEMMname);
             end
@@ -297,6 +296,8 @@ classdef MAT_Magnetic < MAT
             obj.setRelativePermeability(materialStruct.Mu_x);
             obj.setCoercivity(materialStruct.H_c);
             obj.setLinear(isempty(materialStruct.BH));
+            obj.setFillFactor(materialStruct.LamFill);
+            obj.setLaminationThickness(materialStruct.d_lam*1e-3);
 
             if obj.IsLinear
                 obj.Remanence = obj.Coercivity*(obj.Mu0*obj.RelativePermeability);

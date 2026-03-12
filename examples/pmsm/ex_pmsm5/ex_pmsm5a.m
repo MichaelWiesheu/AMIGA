@@ -25,8 +25,8 @@ Rotor.resetMaterials();
 RotorCore = MAT_Magnetic(Rotor, 1, "FEMMname", "M-27 Steel");
 RotorCore.setConductivity(0);
 RotroAir = MAT_Air(Rotor, 2);
-RotorMagnet1 = MAT_Magnet(Rotor, 3, magRotor(1), "Remanence", 1.4, "RelativePermeability", 1.045);
-RotorMagnet2 = MAT_Magnet(Rotor, 4, magRotor(2), "Remanence", 1.4, "RelativePermeability", 1.045);
+RotorMagnet1 = MAT_Magnetic(Rotor, 3, "MagnetizationDirection", magRotor(1), "Remanence", 1.4, "RelativePermeability", 1.045);
+RotorMagnet2 = MAT_Magnetic(Rotor, 4, "MagnetizationDirection", magRotor(2), "Remanence", 1.4, "RelativePermeability", 1.045);
 % Boundary Conditions
 Rotor.resetBoundaryConditions()
 IGA_BCdirichlet(Rotor, 1);
@@ -34,7 +34,8 @@ IGA_BCantiPeriodic(Rotor, 3, 4);
 
 %% Stator
 % Geometry call
-HPNstator();
+% HPNstator();
+Stator_2026();
 % Discretization
 Stator = FEM_RegionMagnetic(0.12);
 Stator.importGMSH_m(msh, 1e-3);  

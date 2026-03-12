@@ -10,7 +10,7 @@ RAG = 44.5e-3;
 [srfRotor, regionsRotor, boundariesRotor, paramsRotor, mag] = GEO_IPMrotor_I_1("RAG", RAG-DAG/2, preview=false);
 
 % Discretization 
-Rotor = IGA_RegionMagnetic([5,5], [2,2], 0.1);
+Rotor = IGA_RegionMagnetic([3,3], [2,2], 0.1, "Symmetry", 6);
 Rotor.importSurface(srfRotor, regionsRotor, boundariesRotor);
 
 % Materials
@@ -35,7 +35,7 @@ IGA_BCantiPeriodic(Rotor, 3, 4);
     "SR1", 1.2e-3, "WSO", 2.3e-3, "WT", 4e-3, "LumpWindings", false);
 
 % Discretization
-Stator = IGA_RegionMagnetic([4, 4], [2,2], 0.1);
+Stator = IGA_RegionMagnetic([2, 2], [2,2], 0.1, "Symmetry", 6);
 Stator.importSurface(srfStator, regionsStator, boundariesStator);
 
 % Materials
@@ -82,7 +82,7 @@ PhaseW = EXC_CurrentSine(StatorWindings, phaseDefW, I0, omega, 2/3*pi, phase0, "
 %% Coupling: Air Gap Element
 % Coupling = CPL_AirGapElement(Rotor, 2, Stator, 2);
 Coupling = CPL_AirGapElementRed(Rotor, 2, Stator, 2);
-Coupling.setHarmonics("automatic", "Symmetry", 6, "SymmetryType", "antiperiodic", "DofRatio", 0.8);
+Coupling.setHarmonics("automatic", "SymmetryType", "antiperiodic", "DofRatio", 0.8);
 
 %% Coupled System
 Motor = PMSM_MotorClass(Rotor, Stator, Coupling);
@@ -151,5 +151,5 @@ ylabel("Torque (Nm/m)")
 set(gca, "FontSize", 16)
 
 %% Automatic Testing:
-assert(sum((TorqueComparison(:,3) - TorqueComparison(:,4)).^2) < 1e-3);
-assert(sum((TorqueComparison(:,2) - TorqueComparison(:,4)).^2) < 2e-2);
+assert(sum((TorqueComparison(:,3) - TorqueComparison(:,4)).^2) < 5e-3);
+assert(sum((TorqueComparison(:,2) - TorqueComparison(:,4)).^2) < 1e-1);

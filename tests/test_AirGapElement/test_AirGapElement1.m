@@ -45,9 +45,13 @@ Region2.resetBoundaryConditions()
 IGA_BCdirichlet(Region2, [2,4], value=u_analytic);
 
 %%
-nu = 1/(4*pi*1e-7);
+AirR1.Mu0 = 1;
+AirR2.Mu0 = 1;
+nu = 1;
+% nu = 1/(4*pi*1e-7);
 Coupling = CPL_AirGapElement(Region1, [2,4], Region2, [1,3], "MaterialParameter", nu);
 % Coupling = CPL_AirGapElementRed(Region1, [2,4], Region2, [1,3], "MaterialParameter", nu);
+
 
 Coupling.setHarmonics("manual", "SinValues", 1:10, "CosValues", 0:10);
 % Coupling.setHarmonics("manual", "SinValues", [1], "CosValues", [0,1]);

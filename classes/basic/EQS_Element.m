@@ -4,7 +4,7 @@ classdef EQS_Element < handle
         NumberDOF;
         NumberDOFext = 0;
         Solution = struct('Time', {[]});
-        FundamentalFrequency;    % for harmonic solutions
+        FundamentalFrequency;                   % for harmonic solutions
     end
     properties (Hidden)
         % Store the elements, whose internal DOFS are this external DOFS
@@ -313,8 +313,8 @@ classdef EQS_Element < handle
                 % linear contributions
                 alpha_k(:, iCos) = obj.Klin*yhat(ind_ak(:, iCos));
                 if k == 0
-                    % TBD OR LATER DIVIDE JUST BY TWO IF EXISTS
-                    alpha_k(:, iCos) = 2*alpha_k(:, iCos) + 2*obj.Flin;  % times 2 for compatibility with 2/T for higher harmonics
+                    % times 2 for compatibility with 2/T for higher harmonics (2*alpha0 = 0 in equation system)
+                    alpha_k(:, iCos) = 2*alpha_k(:, iCos) + 2*obj.Flin;  
                 end
                 % nonlinear contributions
                 alpha_k(:, iCos) = alpha_k(:, iCos) + 2/args.NumberSamples*sum(f_nonlin_tp.*cospi(2*k*f0*tp), 2);
@@ -364,7 +364,6 @@ classdef EQS_Element < handle
             end
             mytimer("HB:residuum:sin", "stop")
         end
-
 
         % Only nonlinear Jacobian part!
         function varargout = getHarmonicBalanceJacobian(obj, yhat, args)
@@ -418,6 +417,7 @@ classdef EQS_Element < handle
                 cols{end+1,1} = ind_ak(clsKlin, iCos);
                 vals{end+1,1} = -valsKlin;
                 if args.HarmonicsCos(iCos) == 0
+                    % times 2 for compatibility with 2/T for higher harmonics (2*alpha0 = 0 in equation system)
                     vals{end,1} = vals{end,1}*2;
                 end
             end

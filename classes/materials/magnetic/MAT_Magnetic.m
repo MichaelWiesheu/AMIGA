@@ -229,7 +229,7 @@ classdef MAT_Magnetic < MAT
 
             Flin = zeros(obj.Space.ndof, 1);
             if obj.Coercivity ~=0 && nargout == 2
-                Flin = obj.Mesh.length*int_gradv_H_bot1(obj.Space, obj.Space, obj.Mesh, y, obj);
+                Flin = obj.Mesh.length*int_gradv_H_bot(obj.Space, obj.Mesh, obj);
             end
             
             for iExc = 1:numel(obj.Excitations)

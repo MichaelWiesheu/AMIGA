@@ -1,27 +1,10 @@
 
-function varargout = int_gradv_H_bot1(spu, spv, msh, a, material)
-    ael = zeros(size(spu.connectivity));
-    for iel = 1:msh.nel
-        ael(:, iel) = a(spu.connectivity(:, iel));
-    end
+function varargout = int_gradv_H_bot(spv, msh, material)
 
-    % gradu = permute(spu.shape_function_gradients, [1,2,5,3,4]);
     gradv = spv.shape_function_gradients;
 
-    % gradNi_ai = sum(gradu.*permute(ael, [3,4,5,1,2]), 4);
-    % Bx = permute(gradNi_ai(2,:,:,:,:), [1,2,5,3,4]);
-    % By = -permute(gradNi_ai(1,:,:,:,:), [1,2,5,3,4]);
-    
-    % alpha = material.Angle(msh.geo_map(1,:,:), msh.geo_map(2,:,:));
     alpha = material.MagnetizationDirection(msh.geo_map(1,:,:), msh.geo_map(2,:,:));
-    
-    % B_parallel = cos(alpha).*Bx + sin(alpha).*By;
-    % B_perpendicular = -sin(alpha).*Bx + cos(alpha).*By;
-
-    % nu = 1/(material.Mu0.*material.RelativePermeability);
-    % H_parallel = material.Hc;
     H_parallel = material.Coercivity;
-    % H_perpendicular = nu.*B_perpendicular;
     H_perpendicular = 0;
 
     Hx =  cos(alpha).*H_parallel - sin(alpha).*H_perpendicular;

@@ -15,7 +15,7 @@ TrafoField.importFEMM_ans('mytransformer.ans', 0.0254);
 TrafoField.resetMaterials()
 
 AirPockets = MAT_Air(TrafoField, 6:9);
-IronCore = MAT_Magnetic(TrafoField, [5,10], "FEMMname", "M-45 Steel", "LaminationThickness", 0.635e-3, "FillFactor", 0.9);
+IronCore = MAT_Magnetic(TrafoField, [5,10], "FEMMname", "M-45 Steel");
 
 Windings = MAT_Copper(TrafoField, 1:4);
 Windings.setConductivity(0);
@@ -73,7 +73,7 @@ CoilSecondary.plotWindingCurrent("RadialPlot", false);
 
 %% Harmonic solution
 CoupledSim.setFundamentalFrequency(f);
-y1 = CoupledSim.solveHarmonicBalance1("HarmonicsCos", 1:3, "HarmonicsSin", 1:3);
+yhat = CoupledSim.solveHarmonic("HarmonicsCos", 1:3, "HarmonicsSin", 1:3);
 
 %%
 PrimaryFFT = fourierForward(CoilPrimary.Solution.Current, 2);

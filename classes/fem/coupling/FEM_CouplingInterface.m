@@ -8,8 +8,8 @@ classdef FEM_CouplingInterface < handle
         CouplingIndices;                % Indices for used sin/cos harmonics in all harmonics
         Radius;                         % Radius of Coupling Interface
         ArcLength;                      % Interface Length
-        Spaces, SpacesEval;             % 1D boundary spaces
-        MeshesEval;                     % 1D boundary meshes
+        % BoundarySpace;                  % not yet generally included: analytic formula   
+        % BoundaryMesh;                   % not yet generally included: analytic formula       
         NumberBoundaryDOFs;             % Number of FEM dofs that are coupled
 
         CouplingMatrixFull;             % Unrotated Matrix of all sin/cos/sin/cos... harmonics
@@ -36,26 +36,26 @@ classdef FEM_CouplingInterface < handle
             nodeRadius = vecnorm(obj.Region.Nodes(obj.Boundaries.dofs, :), 2, 2);
             obj.Radius = mean(nodeRadius);
             if any(abs(nodeRadius-obj.Radius) > 1e-5)
-                warning('FEM_CouplingInterface:Radius','Coupling Interface Warning: Nodes might not lie on a circle! \t Min Radius: %.5f \t Max Radius: %.5f \n', min(nodeRadius), max(nodeRadius));
+                warning('FEM_CouplingInterface:Radius', 'Coupling Interface Warning: Nodes might not lie on a circle! \t Min Radius: %.5f \t Max Radius: %.5f \n', min(nodeRadius), max(nodeRadius));
             end
 
             obj.ArcLength = 0;
             for iLine = 1:size(obj.Boundaries.lines, 1)
                 % Length between two successive nodes
-                L12 = vecnorm(obj.Region.Nodes(obj.Boundaries.lines(iLine,2),:) - obj.Region.Nodes(obj.Boundaries.lines(iLine,1),:));
+                L12 = vecnorm(obj.Region.Nodes(obj.Boundaries.lines(iLine, 2), :) - obj.Region.Nodes(obj.Boundaries.lines(iLine, 1), :));
                 % Projection to circle
                 obj.ArcLength = obj.ArcLength + 2*obj.Radius*asin(L12/(2*obj.Radius));
             end
         end
 
-        function setHarmonics(obj, sinValues, cosValues)
-            obj.HarmonicsSin = reshape(unique(sinValues), 1, []);
+        function setHarmonics(obj, cosValues, sinValues)
             obj.HarmonicsCos = reshape(unique(cosValues), 1, []);
-            obj.HarmonicsAll = union(obj.HarmonicsSin, obj.HarmonicsCos);
+            obj.HarmonicsSin = reshape(unique(sinValues), 1, []);
+            obj.HarmonicsAll = union(obj.HarmonicsCos, obj.HarmonicsSin);
 
-            [~, indexSin, ~] = intersect(obj.HarmonicsAll, obj.HarmonicsSin);
             [~, indexCos, ~] = intersect(obj.HarmonicsAll, obj.HarmonicsCos);
-            obj.CouplingIndices = union(2*indexSin-1, 2*indexCos);
+            [~, indexSin, ~] = intersect(obj.HarmonicsAll, obj.HarmonicsSin);
+            obj.CouplingIndices = union(2*indexCos-1, 2*indexSin);
             obj.generateCouplingMatrices();
         end
         
@@ -64,17 +64,16 @@ classdef FEM_CouplingInterface < handle
             nodes2 = obj.Boundaries.lines(:, 2);
             t1 = atan2(obj.Region.Nodes(nodes1, 2), obj.Region.Nodes(nodes1, 1));
             t2 = atan2(obj.Region.Nodes(nodes2, 2), obj.Region.Nodes(nodes2, 1));
-            theta1 = min(t1,t2);
-            theta2 = max(t1,t2);
+            theta1 = min(t1, t2);
+            theta2 = max(t1, t2);
             % check for sign change at 180 degrees
             idxSgnChange = theta2-theta1>pi;
             if any(idxSgnChange)
-                disp("Not yet confirmed to work for this, please confirm it works")
+                temp = theta1(idxSgnChange);
+                theta1(idxSgnChange) = theta2(idxSgnChange);
+                theta2(idxSgnChange) = temp+2*pi;
             end
-            temp = theta1(idxSgnChange);
-            theta1(idxSgnChange) = theta2(idxSgnChange);
-            theta2(idxSgnChange) = temp+2*pi;
-
+            
             % integration:
             n = obj.HarmonicsAll;
             N = numel(n);
@@ -93,12 +92,12 @@ classdef FEM_CouplingInterface < handle
 
             rows = [repmat(nodes1, N, 1); repmat(nodes2, N, 1); repmat(nodes1, N, 1); repmat(nodes2, N, 1)];
             nel = numel(nodes1);
-            cols = [reshape(repmat(1:2:2*N, nel ,1), [], 1); ...
-                    reshape(repmat(1:2:2*N, nel ,1), [], 1); ...
-                    reshape(repmat(2:2:2*N, nel ,1), [], 1); ...
-                    reshape(repmat(2:2:2*N, nel ,1), [], 1)];
-            vals = [reshape(intN1sin_nt, [], 1); reshape(intN2sin_nt, [], 1); ...
-                    reshape(intN1cos_nt, [], 1); reshape(intN2cos_nt, [], 1)]'*obj.Radius;
+            cols = [reshape(repmat(1:2:2*N, nel , 1), [], 1); ...
+                    reshape(repmat(1:2:2*N, nel , 1), [], 1); ...
+                    reshape(repmat(2:2:2*N, nel , 1), [], 1); ...
+                    reshape(repmat(2:2:2*N, nel , 1), [], 1)];
+            vals = [reshape(intN1cos_nt, [], 1); reshape(intN2cos_nt, [], 1); ...
+                    reshape(intN1sin_nt, [], 1); reshape(intN2sin_nt, [], 1)]'*obj.Radius;
             obj.CouplingMatrixFull = sparse(rows, cols, vals, obj.Region.NumberDOF, 2*N);
             
             % OLD VERSION with loop
@@ -108,8 +107,8 @@ classdef FEM_CouplingInterface < handle
             %     node2 = obj.Boundaries.lines(iLine, 2);
             %     t1 = atan2(obj.Region.Nodes(node1, 2), obj.Region.Nodes(node1, 1));
             %     t2 = atan2(obj.Region.Nodes(node2, 2), obj.Region.Nodes(node2, 1));
-            %     theta1 = min(t1,t2);
-            %     theta2 = max(t1,t2);
+            %     theta1 = min(t1, t2);
+            %     theta2 = max(t1, t2);
             %     % check for sign change at 180 degrees
             %     if theta2-theta1>pi
             %         temp = theta1;
@@ -128,10 +127,10 @@ classdef FEM_CouplingInterface < handle
             %     intN1cos_nt(obj.HarmonicsAll==0) = (theta2-theta1)/2;
             %     intN2cos_nt(obj.HarmonicsAll==0) = (theta2-theta1)/2;
             % 
-            %     obj.CouplingMatrixFull(node1, 1:2:end) = obj.CouplingMatrixFull (node1, 1:2:end) + intN1sin_nt*obj.Radius;
-            %     obj.CouplingMatrixFull(node2, 1:2:end) = obj.CouplingMatrixFull (node2, 1:2:end) + intN2sin_nt*obj.Radius;
-            %     obj.CouplingMatrixFull(node1, 2:2:end) = obj.CouplingMatrixFull (node1, 2:2:end) + intN1cos_nt*obj.Radius;
-            %     obj.CouplingMatrixFull(node2, 2:2:end) = obj.CouplingMatrixFull (node2, 2:2:end) + intN2cos_nt*obj.Radius;
+            %     obj.CouplingMatrixFull(node1, 1:2:end) = obj.CouplingMatrixFull (node1, 1:2:end) + intN1cos_nt*obj.Radius;
+            %     obj.CouplingMatrixFull(node2, 1:2:end) = obj.CouplingMatrixFull (node2, 1:2:end) + intN2cos_nt*obj.Radius;
+            %     obj.CouplingMatrixFull(node1, 2:2:end) = obj.CouplingMatrixFull (node1, 2:2:end) + intN1sin_nt*obj.Radius;
+            %     obj.CouplingMatrixFull(node2, 2:2:end) = obj.CouplingMatrixFull (node2, 2:2:end) + intN2sin_nt*obj.Radius;
             % end
 
             obj.CouplingMatrixInit = obj.CouplingMatrixFull(:, obj.CouplingIndices);
@@ -144,16 +143,16 @@ classdef FEM_CouplingInterface < handle
             nHarm = numel(obj.HarmonicsAll);
             rows = [1:2:nHarm*2, 1:2:nHarm*2, 2:2:nHarm*2, 2:2:nHarm*2];
             cols = [1:2:nHarm*2, 2:2:nHarm*2, 1:2:nHarm*2, 2:2:nHarm*2];
-            vals = [cos(obj.HarmonicsAll.*obj.RotationAngle), sin(obj.HarmonicsAll.*obj.RotationAngle), ...
-                   -sin(obj.HarmonicsAll.*obj.RotationAngle), cos(obj.HarmonicsAll.*obj.RotationAngle)];
+            vals = [cos(obj.HarmonicsAll.*obj.RotationAngle), -sin(obj.HarmonicsAll.*obj.RotationAngle), ...
+                    sin(obj.HarmonicsAll.*obj.RotationAngle), cos(obj.HarmonicsAll.*obj.RotationAngle)];
             R = sparse(rows, cols, vals, 2*nHarm, 2*nHarm);
 
-            valsDer = [-obj.HarmonicsAll.*sin(obj.HarmonicsAll.*obj.RotationAngle), obj.HarmonicsAll.*cos(obj.HarmonicsAll.*obj.RotationAngle), ...
-                       -obj.HarmonicsAll.*cos(obj.HarmonicsAll.*obj.RotationAngle), -obj.HarmonicsAll.*sin(obj.HarmonicsAll.*obj.RotationAngle)];
+            valsDer = [-obj.HarmonicsAll.*sin(obj.HarmonicsAll.*obj.RotationAngle), -obj.HarmonicsAll.*cos(obj.HarmonicsAll.*obj.RotationAngle), ...
+                        obj.HarmonicsAll.*cos(obj.HarmonicsAll.*obj.RotationAngle), -obj.HarmonicsAll.*sin(obj.HarmonicsAll.*obj.RotationAngle)];
             Rder = sparse(rows, cols, valsDer, 2*nHarm, 2*nHarm);
 
-            valsDer2 = [-obj.HarmonicsAll.^2.*cos(obj.HarmonicsAll.*obj.RotationAngle), -obj.HarmonicsAll.^2.*sin(obj.HarmonicsAll.*obj.RotationAngle), ...
-                         obj.HarmonicsAll.^2.*sin(obj.HarmonicsAll.*obj.RotationAngle), -obj.HarmonicsAll.^2.*cos(obj.HarmonicsAll.*obj.RotationAngle)];
+            valsDer2 = [-obj.HarmonicsAll.^2.*cos(obj.HarmonicsAll.*obj.RotationAngle),  obj.HarmonicsAll.^2.*sin(obj.HarmonicsAll.*obj.RotationAngle), ...
+                        -obj.HarmonicsAll.^2.*sin(obj.HarmonicsAll.*obj.RotationAngle), -obj.HarmonicsAll.^2.*cos(obj.HarmonicsAll.*obj.RotationAngle)];
             Rder2 = sparse(rows, cols, valsDer2, 2*nHarm, 2*nHarm);
 
             obj.RotationMatrix = R(obj.CouplingIndices, obj.CouplingIndices);
@@ -174,12 +173,12 @@ classdef FEM_CouplingInterface < handle
                 xvals = NaN(3*size(obj.Boundaries(iBnd).lines, 1), 2);
                 yvals = NaN(3*size(obj.Boundaries(iBnd).lines, 1), 2);
                 for iLine = 1:size(obj.Boundaries(iBnd).lines, 1)
-                    xvals((iLine-1)*3+1, 1) = obj.Region.NodesPlot(obj.Boundaries(iBnd).lines(iLine,1), 1);
-                    xvals((iLine-1)*3+2, 1) = obj.Region.NodesPlot(obj.Boundaries(iBnd).lines(iLine,2), 1);
-                    yvals((iLine-1)*3+1, 1) = obj.Region.NodesPlot(obj.Boundaries(iBnd).lines(iLine,1), 2);
-                    yvals((iLine-1)*3+2, 1) = obj.Region.NodesPlot(obj.Boundaries(iBnd).lines(iLine,2), 2);
+                    xvals((iLine-1)*3+1, 1) = obj.Region.NodesPlot(obj.Boundaries(iBnd).lines(iLine, 1), 1);
+                    xvals((iLine-1)*3+2, 1) = obj.Region.NodesPlot(obj.Boundaries(iBnd).lines(iLine, 2), 1);
+                    yvals((iLine-1)*3+1, 1) = obj.Region.NodesPlot(obj.Boundaries(iBnd).lines(iLine, 1), 2);
+                    yvals((iLine-1)*3+2, 1) = obj.Region.NodesPlot(obj.Boundaries(iBnd).lines(iLine, 2), 2);
                 end
-                patch('XData',xvals,'YData',yvals,'EdgeColor', col, 'LineWidth', lw);
+                patch('XData', xvals, 'YData', yvals, 'EdgeColor', col, 'LineWidth', lw);
             end
         end
     end

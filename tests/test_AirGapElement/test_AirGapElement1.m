@@ -25,7 +25,7 @@ A1 = W1 - A2*log(r1);
 u_analytic = @(x,y) A1 + A2*log(sqrt(x.^2 + y.^2));
 
 %%
-Region1 = IGA_RegionMagnetic([8, 8], [2,2], 0.5);
+Region1 = IGA_RegionMagnetic([8, 8], [2,2], 1);
 Region1.importSurface(srf1);
 Region1.calculatePlotPoints([15, 15]);
 %
@@ -35,7 +35,7 @@ Region1.resetBoundaryConditions()
 IGA_BCdirichlet(Region1, [1,3], value=u_analytic);
 
 %%
-Region2 = IGA_RegionMagnetic([10, 10], [3,3], 0.5);
+Region2 = IGA_RegionMagnetic([10, 10], [3,3], 1);
 Region2.importSurface(srf2);
 Region2.calculatePlotPoints([15, 15]);
 %
@@ -45,18 +45,23 @@ Region2.resetBoundaryConditions()
 IGA_BCdirichlet(Region2, [2,4], value=u_analytic);
 
 %%
-nu = 1/(4*pi*1e-7);
+AirR1.Mu0 = 1;
+AirR2.Mu0 = 1;
+nu = 1;
+% nu = 1/(4*pi*1e-7);
 Coupling = CPL_AirGapElement(Region1, [2,4], Region2, [1,3], "MaterialParameter", nu);
 % Coupling = CPL_AirGapElementRed(Region1, [2,4], Region2, [1,3], "MaterialParameter", nu);
 
-Coupling.setHarmonics("manual", "SinValues", [1:10], "CosValues", [0:10]);
 
+Coupling.setHarmonics("manual", "SinValues", 1:10, "CosValues", 0:10);
+% Coupling.setHarmonics("manual", "SinValues", [1], "CosValues", [0,1]);
 
 Sim = EQS_System();
 Sim.addElement(Region1);
 Sim.addElement(Region2);
 Sim.addElement(Coupling);
 %%
+Sim.NewtonMaxIter = 1;
 Sim.solveStatic();
 
 %%

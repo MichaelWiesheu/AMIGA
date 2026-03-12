@@ -1,5 +1,4 @@
 
-
 function [params, magnetization] = GEO_IPMrotor_V_2_femm (params)
     arguments
         params.preview = true;
@@ -13,21 +12,25 @@ function [params, magnetization] = GEO_IPMrotor_V_2_femm (params)
         params.RRI = 26.5e-3;          % Rotor Radius Inner
         params.RAG = 78.9e-3;           % Radius Air Gap
     
-        params.DMAG = 70.9e-3;            % Distance Magnet Positioning 
+        params.DMAG = 70.5e-3;          % Distance Magnet Positioning 
         params.LSLIT1 = 1.9e-3;         % Air Slit Positioning
         params.LSLIT2 = 6e-3;           % Air Slit Positioning
         params.DSLIT1 = 3.5e-3;         % Air Slit Positioning
         params.DSLIT2 = 0.1e-3;         % Air Slit Positioning
         params.MA = 160;                % Magnet opening Angle
         params.MH = 4.0e-3;             % Magnet Height
-        params.MW = 22.0e-3;            % Magnet Width
+        params.MW = 21.0e-3;            % Magnet Width
         params.RA1 = 190;               % Air Slit Angle 1
         params.RA2 = 210.0;             % Air Slit Angle 2
         params.RS = 1.4e-3;             % Rotor Iron Slit thickness
         params.WMAG = 1.7e-3;           % Width Magnet Positoning
     end
-    
+    if params.MeshSize ~= 0
+        params.params.MeshSizeAG = min(params.MeshSizeAG, params.MeshSize);
+    end
+
     mytimer("FEMM", "start");
+    
 
     % calculated parameters
     motorAngle = 2*pi/params.POLES;
@@ -72,7 +75,7 @@ function [params, magnetization] = GEO_IPMrotor_V_2_femm (params)
     % outer line
     mi_drawline(point{12}, point{13});
     mi_drawline(point{13}, point{14});
-    mi_drawarc(point{14}, point{17}, rad2deg(motorAngle), 360*params.MeshSizeAG/params.RAG);
+    mi_drawarc(point{14}, point{17}, rad2deg(motorAngle), rad2deg(params.MeshSizeAG/params.RAG)); % outer circle
     mi_drawline(point{15}, point{16});
     mi_drawline(point{16}, point{17});
     mi_drawarc(point{12}, point{15}, rad2deg(motorAngle), 10);
@@ -94,7 +97,7 @@ function [params, magnetization] = GEO_IPMrotor_V_2_femm (params)
     mi_setsegmentprop('AP2',0,1,0,0);
     mi_clearselected
     
-    mi_drawarc(point{13}, point{16}, rad2deg(motorAngle), 360*params.MeshSizeAG/params.RAG);
+    mi_drawarc(point{13}, point{16}, rad2deg(motorAngle), rad2deg(params.MeshSizeAG/params.RAG));
     % upper magnet
     mi_drawline(point{2}, point{6});
     mi_drawline(point{6}, point{5});

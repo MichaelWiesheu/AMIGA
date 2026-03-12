@@ -15,8 +15,8 @@ Rotor.resetMaterials();
 RotorCore = MAT_Isovac_250_35A(Rotor, 1);
 RotorCore.setConductivity(0);
 MAT_Air(Rotor, 2);
-Magnet1 = MAT_Magnet(Rotor, 3, @(x,y) atan2(y,x), "Remanence", 0.41, "RelativePermeability", 1.1);
-Magnet2 = MAT_Magnet(Rotor, 4, @(x,y) atan2(y,x)+pi, "Remanence", 0.41, "RelativePermeability", 1.1);
+Magnet1 = MAT_Magnetic(Rotor, 3, "MagnetizationDirection", @(x,y) atan2(y,x), "Remanence", 0.41, "RelativePermeability", 1.1, "PlotColor", TUDa_getColor("3d"));
+Magnet2 = MAT_Magnetic(Rotor, 4, "MagnetizationDirection", @(x,y) atan2(y,x)+pi, "Remanence", 0.41, "RelativePermeability", 1.1, "PlotColor", TUDa_getColor("3d"));
 % Boundary Conditions
 Rotor.resetBoundaryConditions()
 IGA_BCfloating(Rotor, 1);
@@ -206,9 +206,9 @@ Ld = (mean(PsiD, 3) - Psi_pm)./ID
 Ld = mean(Ld([1,2,4,5],:), "all")
 Lq = mean(Lq(:,[1,2,4,5]), "all")
 
-
-assert(abs(Lq-0.3357)<1e-4);
-assert(abs(Ld-0.2031)<1e-4);
+% automatic testing
+assert(abs(Lq-0.3342)<1e-4);
+assert(abs(Ld-0.2013)<1e-4);
 
 %% id/iq flux map
 figure

@@ -19,6 +19,10 @@ classdef  EQS_System < EQS_Element
         end
 
         function addElement(obj, element)
+            arguments
+                obj 
+                element EQS_Element;
+            end
             pos = numel(obj.Elements) + 1;
             obj.Elements(pos).Element = element;
 
@@ -155,442 +159,6 @@ classdef  EQS_System < EQS_Element
             [y, yprime] = obj.reconstructSolution(obj.TimeSolution.x, yred, yredprime);
             obj.postprocess(obj.TimeSolution.x, y, yprime);
         end
-
-        function y0 = solveHarmonic(obj, t, y0, args)
-            arguments
-                obj 
-                t = 0;
-                y0 = zeros(obj.NumberDOF, 1);
-                args.Verbose (1,1) logical = true;
-                args.FixpointTolerance = 1e-6;
-                args.PostprocessingSamples = 101;
-                args.PostprocessingFrequencies = 1;
-            end
-            % Init
-            W = obj.OmegaMatrix();
-            % Apply boundary conditions
-            obj.getBCmatrices();
-            y0red = y0(obj.K);
-
-            Wred = W(obj.K, obj.K);
-            Kred = obj.StiffnessMatrixReduced(t, y0red);
-            Mred = obj.MassMatrixReduced(t, y0red);
-            Fred = obj.ForceVectorReduced(t, y0red);
-
-            res = (-1i*Wred*Mred + Kred)*y0red + Fred;
-            rnorm = res'*res;
-            for iFixpoint = 1:50
-                % Build new matrix and rhs
-                y1red = (1i*Wred*Mred - Kred)\Fred;
-                w = y1red - y0red;    %search direction
-
-                for iLinesearch = 0:obj.LinesearchMaxIter
-                    tau = 0.5^iLinesearch;
-                    % update solution
-                    y1red = y0red + tau*w;
-
-                    % update system matrices
-                    Kred1 = obj.StiffnessMatrixReduced(t, y1red);
-                    Mred1 = obj.MassMatrixReduced(t, y1red);
-                    Fred1 = obj.ForceVectorReduced(t, y1red);
-                    % check residual
-                    res1 = (-1i*Wred*Mred1 + Kred1)*y1red + Fred1;
-                    rnorm1 = res1'*res1;
-                    if rnorm1<rnorm || rnorm1 < args.FixpointTolerance
-                        Kred = Kred1;
-                        Mred = Mred1;
-                        rnorm = rnorm1;
-                        y0red = y1red;
-                        if args.Verbose
-                            disp(['FixpointIter: ' 9 num2str(iFixpoint) 9 'Residual: ' 9 num2str(rnorm1) 9 'Linesearch ' num2str(iLinesearch)]);
-                        end
-                        break;
-                    end
-                end
-                if iLinesearch == obj.LinesearchMaxIter
-                    Kred = Kred1;
-                    Mred = Mred1;
-                    rnorm = rnorm1;
-                    y0red = y1red;
-                    if args.Verbose
-                        disp(['FixpointIter: ' 9 num2str(iFixpoint) 9 'Residual: ' 9 num2str(rnorm1) 9 'Linesearch max value ' num2str(iLinesearch)]);
-                    end
-                end
-                if rnorm1 < args.FixpointTolerance
-                    break
-                end
-            end
-
-            % reconstruct for time solution
-            omegas = diag(Wred);
-            Tmax = max(2*pi./abs(omegas(omegas~=0)));
-            t = linspace(0, Tmax*args.PostprocessingFrequencies, args.PostprocessingSamples);
-            t(end) = [];
-            yred = real(y0red.*exp(1i.*omegas.*t));
-            yredprime = real(1i.*omegas.*y0red.*exp(1i.*omegas.*t));
-
-            [y, yprime] = obj.reconstructSolution(t, yred, yredprime);
-            obj.postprocess(t, y, yprime);
-        end
-        
-        % Implementation according to P. Deuflhard: Newton Methods for Nonlinear Problems (2004) pp. 344-347
-        % assumption: constant and time invariant mass matrix
-        % T: time period length
-        % nSample: Number of sample points for fourier estimation
-        function y0red = solveHarmonicBalance(obj, T, y0red, harmonicsCos, harmonicsSin, nSample, verbose)
-            if ~exist("T", "var")
-                error("give the time interval for the fundamental!");
-            end
-            if ~exist("harmonicsCos", "var") || isempty(harmonicsCos)
-                harmonicsCos = 1;
-            end
-            if ~exist("harmonicsSin", "var") || isempty(harmonicsSin)
-                harmonicsSin = 1;
-            end
-            nCos = numel(harmonicsCos);
-            nSin = numel(harmonicsSin);
-            kCos = reshape(harmonicsCos, 1, []);
-            kSin = reshape(harmonicsSin, 1, []);
-            obj.getBCmatrices();    % initialize BC matrices;
-            number_Kdofs = numel(obj.K);
-            if ~exist("y0red", "var") || isempty(y0red)
-                y0red = zeros(number_Kdofs, nCos+nSin);
-            end
-            if ~exist("nSample", "var") || isempty(nSample)
-                nSample = 20;
-            end
-            if ~exist("verbose", "var") || isempty(verbose)
-                verbose = true;
-            end
-            mytimer("HB", "start");
-            % equidistant sampling points
-            tp = linspace(0, T, nSample+1);
-            tp = tp(1:end-1);
-            omega = 2*pi/T;
-            TwoT = 2/T;
-
-            % Initialize matrices, save linear ones for efficiency
-            if isempty(obj.Mlin)
-                [~, obj.Mlin] = obj.MassMatrix(0, zeros(obj.NumberDOF, 1));
-            end
-            if isempty(obj.Klin)
-                [~, obj.Klin] = obj.StiffnessMatrix(0, zeros(obj.NumberDOF, 1));
-            end
-            if isempty(obj.Flin)
-                [~, obj.Flin] = obj.ForceVector(0, zeros(obj.NumberDOF, 1));
-            end
-            Mlinred = obj.Mlin(obj.K, obj.K) + obj.Mlin(obj.K, obj.R)*obj.G + obj.G'*obj.Mlin(obj.R, obj.K) + obj.G'*obj.Mlin(obj.R, obj.R)*obj.G;
-            Klinred = obj.Klin(obj.K, obj.K) + obj.Klin(obj.K, obj.R)*obj.G + obj.G'*obj.Klin(obj.R, obj.K) + obj.G'*obj.Klin(obj.R, obj.R)*obj.G;
-            Flinred = obj.Flin(obj.K) + obj.G'*obj.Flin(obj.R); 
-
-            % indices for cos/sin coefficients
-            ind_ak = reshape(1:number_Kdofs*nCos, number_Kdofs, nCos);
-            ind_bk = reshape(number_Kdofs*nCos+(1:number_Kdofs*nSin), number_Kdofs, nSin);
-
-            % discrete evaluations of fourier expansion
-            % yred_tp = reshape(sum(y0red.*[cos(omega*kCos.*reshape(tp,1,1,[])), sin(omega*kSin.*reshape(tp,1,1,[]))], 2), numel(obj.K), numel(tp));
-            yred_tp = reshape(sum(y0red.*[cospi(TwoT*kCos.*reshape(tp,1,1,[])), sinpi(TwoT*kSin.*reshape(tp,1,1,[]))], 2), numel(obj.K), numel(tp));
-            y_tp = obj.reconstructSolution(tp, yred_tp);
-
-            % evaluation of nonlinear state equation for sample points
-            f_nonlin_tp = zeros(size(yred_tp));
-            for itp = 1:nSample
-                t = tp(itp);
-                y = y_tp(:, itp);
-                yred = yred_tp(:, itp);
-                Knonlin = obj.StiffnessMatrix(t, y);
-                Knonlinred = Knonlin(obj.K, obj.K) + Knonlin(obj.K, obj.R)*obj.G + obj.G'*Knonlin(obj.R, obj.K) + obj.G'*Knonlin(obj.R, obj.R)*obj.G;
-                Fnonlin = obj.ForceVector(t, y);
-                Fnonlinred = Fnonlin(obj.K) + obj.G'*Fnonlin(obj.R);
-                % boundary conditions
-                [b, db] = obj.getBCvalues(t);
-                if any(b~=0, "all")
-                    Kmat = obj.Klin + Knonlin;
-                    Fnonlinred = Fnonlinred + (Kmat(obj.K, obj.R) + obj.G'*Kmat(obj.R, obj.R))*obj.H*b;
-                end
-                if any(db~=0, "all")
-                    Fnonlinred = Fnonlinred - obj.G'*obj.Mlin(obj.R,obj.R)*obj.H*db;
-                end
-                f_nonlin_tp(:, itp) = Knonlinred*yred + Fnonlinred;
-            end
-
-            % fourier coefficients for cos terms
-            alpha_k = zeros(number_Kdofs, nCos);
-            for iCos = 1:nCos
-                k = harmonicsCos(iCos);
-                % linear contributions
-                alpha_k(:, iCos) = Klinred*y0red(ind_ak(:, iCos));
-                if k == 0
-                    alpha_k(:, iCos) = 2*alpha_k(:, iCos) + 2*Flinred;  % times 2 for compatibility with 2/T for nonlinear
-                end
-                % nonlinear contributions
-                alpha_k(:, iCos) = alpha_k(:, iCos) + 2/nSample*sum(f_nonlin_tp.*cos(k*omega*tp), 2);
-            end
-            % fourier coefficients for sin terms
-            beta_k = zeros(number_Kdofs, nSin);
-            for iSin = 1:nSin
-                k = harmonicsSin(iSin);
-                % linear contributions
-                beta_k(:, iSin) = Klinred*y0red(ind_bk(:, iSin));
-                % nonlinear contributions
-                beta_k(:, iSin) = beta_k(:, iSin) + 2/nSample*sum(f_nonlin_tp.*sin(k*omega*tp), 2);
-            end
-            
-            %%% generate residuum
-            res = zeros(number_Kdofs*(nCos+nSin), 1);
-            [~, commonIndCos, commonIndSin] = intersect(harmonicsCos, harmonicsSin);
-            % contributions cos terms
-            for iCos = 1:nCos
-                k = harmonicsCos(iCos);
-                if any(iCos == commonIndCos)
-                    sinPosition = commonIndSin(find(iCos == commonIndCos, 1, "first"));
-                    bk = y0red(ind_bk(:, sinPosition));
-                else
-                    bk = sparse(numel(obj.K), 1);
-                end
-                res(ind_ak(:, iCos)) = Mlinred*bk*omega*k - alpha_k(:, iCos);
-            end
-            % contributions sin terms
-            for iSin = 1:nSin
-                k = harmonicsSin(iSin);
-                if any(iSin == commonIndSin)
-                    cosPosition = commonIndCos(find(iSin == commonIndSin, 1, "first"));
-                    ak = y0red(ind_ak(:, cosPosition));
-                else
-                    ak = sparse(numel(obj.K), 1);
-                end
-                res(ind_bk(:, iSin)) = Mlinred*ak*omega*k + beta_k(:, iSin);
-            end
-
-            rnorm = res'*res;
-
-            for iNewton = 1:obj.NewtonMaxIter
-                % Jacobian
-                rows = cell(0, 1);
-                cols = cell(0, 1);
-                vals = cell(0, 1);
-                % Jacobian (I): contributions from linear stiffness matrix
-                [rwsKlin, clsKlin, valsKlin] = find(Klinred);
-                for iCos = 1:nCos
-                    rows{end+1,1} = ind_ak(rwsKlin, iCos);
-                    cols{end+1,1} = ind_ak(clsKlin, iCos);
-                    vals{end+1,1} = -valsKlin;
-                    if harmonicsCos(iCos) == 0
-                        vals{end,1} = vals{end,1}*2;
-                    end
-                end
-                for iSin = 1:nSin
-                    rows{end+1,1} = ind_bk(rwsKlin, iSin);
-                    cols{end+1,1} = ind_bk(clsKlin, iSin);
-                    vals{end+1,1} = valsKlin;
-                end
-                % Jacobian (II): contributions from nonlinearities
-                for itp = 1:nSample
-                    t = tp(itp);
-                    y = y_tp(:, itp);
-                    yred = yred_tp(:, itp);
-                    J_nonlin = obj.StiffnessMatrix(t, y) + obj.JacobianMatrix(t, y);
-                    Jred =  J_nonlin(obj.K, obj.K) + J_nonlin(obj.K, obj.R)*obj.G + obj.G'*J_nonlin(obj.R, obj.K) + obj.G'*J_nonlin(obj.R, obj.R)*obj.G;
-                    [rwsJ, clsJ, valsJ] = find(Jred);
-                    % for efficiency: check if nonlinearities occur at the same indices
-                    if itp == 1
-                        rwsJ1 = rwsJ;
-                        clsJ1 = clsJ;
-                        helpInd = numel(rows) + reshape(1:(nCos+nSin)^2, nCos+nSin, nCos+nSin)';
-                    end
-                    % for efficiency: check if nonlinearities occur at the same indices
-                    if (itp>1) &&(numel(rwsJ) == numel(rwsJ1)) && (numel(clsJ) == numel(clsJ1)) && all(rwsJ==rwsJ1) && all(clsJ==clsJ1)
-                        for iCos = 1:nCos
-                            k1 = harmonicsCos(iCos);
-                            for iCos2 = 1:nCos
-                                k2 = harmonicsCos(iCos2);
-                                vals{helpInd(iCos,iCos2)} = vals{helpInd(iCos,iCos2)} - 2/nSample*valsJ*cos(k1*omega*t)*cos(k2*omega*t);
-                            end
-                            for iSin2 = 1:nSin
-                                k2 = harmonicsSin(iSin2);
-                                vals{helpInd(iCos,nCos+iSin2)} = vals{helpInd(iCos,nCos+iSin2)} - 2/nSample*valsJ*cos(k1*omega*t)*sin(k2*omega*t);
-                            end
-                        end
-                        for iSin = 1:nSin
-                            k1 = harmonicsSin(iSin);
-                            for iCos2 = 1:nCos
-                                k2 = harmonicsCos(iCos2);
-                                vals{helpInd(nCos+iSin,iCos2)} = vals{helpInd(nCos+iSin,iCos2)} + 2/nSample*valsJ*sin(k1*omega*t)*cos(k2*omega*t);
-                            end
-                            for iSin2 = 1:nSin
-                                k2 = harmonicsSin(iSin2);
-                                vals{helpInd(nCos+iSin,nCos+iSin2)} = vals{helpInd(nCos+iSin,nCos+iSin2)} + 2/nSample*valsJ*sin(k1*omega*t)*sin(k2*omega*t);
-                            end
-                        end
-                    else    % otherwise generate new indices if it is different compared to before
-                        for iCos = 1:nCos
-                            k1 = harmonicsCos(iCos);
-                            for iCos2 = 1:nCos
-                                k2 = harmonicsCos(iCos2);
-                                rows{end+1,1} = ind_ak(rwsJ, iCos);
-                                cols{end+1,1} = ind_ak(clsJ, iCos2);
-                                vals{end+1,1} = - 2/nSample*valsJ*cos(k1*omega*t)*cos(k2*omega*t);
-                            end
-                            for iSin2 = 1:nSin
-                                k2 = harmonicsSin(iSin2);
-                                rows{end+1,1} = ind_ak(rwsJ, iCos);
-                                cols{end+1,1} = ind_bk(clsJ, iSin2);
-                                vals{end+1,1} = - 2/nSample*valsJ*cos(k1*omega*t)*sin(k2*omega*t); 
-                            end
-                        end
-                        for iSin = 1:nSin
-                            k1 = harmonicsSin(iSin);
-                            for iCos2 = 1:nCos
-                                k2 = harmonicsCos(iCos2);
-                                rows{end+1,1} = ind_bk(rwsJ, iSin);
-                                cols{end+1,1} = ind_ak(clsJ, iCos2);
-                                vals{end+1,1} = 2/nSample*valsJ*sin(k1*omega*t)*cos(k2*omega*t);
-                            end
-                            for iSin2 = 1:nSin
-                                k2 = harmonicsSin(iSin2);
-                                rows{end+1,1} = ind_bk(rwsJ, iSin);
-                                cols{end+1,1} = ind_bk(clsJ, iSin2);
-                                vals{end+1,1} = 2/nSample*valsJ*sin(k1*omega*t)*sin(k2*omega*t);
-                            end
-                        end
-                    end
-                end
-                % Jacobian (III): contributions from mass matrix
-                [rwsM, clsM, valsM] = find(Mlinred);
-                for iHarm = 1:numel(commonIndCos)
-                    k1 = harmonicsSin(commonIndSin(iHarm));
-                    k2 = harmonicsCos(commonIndCos(iHarm));
-                    assert(k1==k2);
-                    iSin = commonIndSin(iHarm);
-                    iCos = commonIndCos(iHarm);
-                    rows{end+1,1} = ind_ak(rwsM,iCos);
-                    cols{end+1,1} = ind_bk(clsM,iSin);
-                    vals{end+1,1} = valsM*k1*omega;
-
-                    rows{end+1,1} = ind_bk(rwsM,iSin);
-                    cols{end+1,1} = ind_ak(clsM,iCos);
-                    vals{end+1,1} = valsM*k1*omega;
-                end
-                mytimer("HB:Build", "start");
-                Jac = sparse(cell2mat(rows), cell2mat(cols), cell2mat(vals), number_Kdofs*(nCos+nSin), number_Kdofs*(nCos+nSin));
-                mytimer("HB:Build", "stop");
-                mytimer("HB:Solve", "start");
-                w = Jac\res;    %search direction
-                mytimer("HB:Solve", "stop");
-                mytimer("HB:Linesearch", "start");
-                for iLinesearch = 0:obj.LinesearchMaxIter
-                    tau = 0.5^iLinesearch;
-                    y1red = y0red - tau*reshape(w, numel(obj.K), nSin+nCos);
-
-                    % discrete evaluations of fourier expansion
-                    % yred_tp = reshape(sum(y1red.*[cos(omega*kCos.*reshape(tp,1,1,[])), sin(omega*kSin.*reshape(tp,1,1,[]))], 2), numel(obj.K), numel(tp));
-                    yred_tp = reshape(sum(y1red.*[cospi(TwoT*kCos.*reshape(tp,1,1,[])), sinpi(TwoT*kSin.*reshape(tp,1,1,[]))], 2), numel(obj.K), numel(tp));
-                    y_tp = obj.reconstructSolution(tp, yred_tp);
-        
-                    % evaluation of nonlinear state equation for sample points
-                    f_nonlin_tp = zeros(size(yred_tp));
-                    for itp = 1:nSample
-                        t = tp(itp);
-                        y = y_tp(:, itp);
-                        yred = yred_tp(:, itp);
-                        mytimer("HB:StiffnessMatrix", "start")
-                        Knonlin = obj.StiffnessMatrix(t, y);
-                        mytimer("HB:StiffnessMatrix", "stop")
-                        Knonlinred = Knonlin(obj.K, obj.K) + Knonlin(obj.K, obj.R)*obj.G + obj.G'*Knonlin(obj.R, obj.K) + obj.G'*Knonlin(obj.R, obj.R)*obj.G;
-                        Fnonlin = obj.ForceVector(t, y);
-                        Fnonlinred = Fnonlin(obj.K) + obj.G'*Fnonlin(obj.R);
-                        % boundary conditions
-                        [b, db] = obj.getBCvalues(t);
-                        if any(b~=0, "all")
-                            Kmat = obj.Klin + Knonlin;
-                            Fnonlinred = Fnonlinred + (Kmat(obj.K, obj.R) + obj.G'*Kmat(obj.R, obj.R))*obj.H*b;
-                        end
-                        if any(db~=0, "all")
-                            Fnonlinred = Fnonlinred - obj.G'*obj.Mlin(obj.R,obj.R)*obj.H*db;
-                        end
-                        f_nonlin_tp(:, itp) = Knonlinred*yred + Fnonlinred;
-                    end
-        
-                    % fourier coefficients for cos terms
-                    alpha_k = zeros(number_Kdofs, nCos);
-                    for iCos = 1:nCos
-                        k = harmonicsCos(iCos);
-                        % linear contributions
-                        alpha_k(:, iCos) = Klinred*y1red(ind_ak(:, iCos));
-                        if k == 0
-                            alpha_k(:, iCos) = 2*alpha_k(:, iCos) + 2*Flinred;  % times 2 for compatibility with 2/T for nonlinear
-                        end
-                        % nonlinear contributions
-                        alpha_k(:, iCos) = alpha_k(:, iCos) + 2/nSample*sum(f_nonlin_tp.*cos(k*omega*tp), 2);
-                    end
-                    % fourier coefficients for sin terms
-                    beta_k = zeros(number_Kdofs, nSin);
-                    for iSin = 1:nSin
-                        k = harmonicsSin(iSin);
-                        % linear contributions
-                        beta_k(:, iSin) = Klinred*y1red(ind_bk(:, iSin));
-                        % nonlinear contributions
-                        beta_k(:, iSin) = beta_k(:, iSin) + 2/nSample*sum(f_nonlin_tp.*sin(k*omega*tp), 2);
-                    end
-                    
-                    %%% generate residuum
-                    res1 = zeros(number_Kdofs*(nCos+nSin), 1);
-                    [~, commonIndCos, commonIndSin] = intersect(harmonicsCos, harmonicsSin);
-                    % contributions cos terms
-                    for iCos = 1:nCos
-                        k = harmonicsCos(iCos);
-                        if any(iCos == commonIndCos)
-                            sinPosition = commonIndSin(find(iCos == commonIndCos, 1, "first"));
-                            bk = y1red(ind_bk(:, sinPosition));
-                        else
-                            bk = sparse(numel(obj.K), 1);
-                        end
-                        res1(ind_ak(:, iCos)) = Mlinred*bk*omega*k - alpha_k(:, iCos);
-                    end
-                    % contributions sin terms
-                    for iSin = 1:nSin
-                        k = harmonicsSin(iSin);
-                        if any(iSin == commonIndSin)
-                            cosPosition = commonIndCos(find(iSin == commonIndSin, 1, "first"));
-                            ak = y1red(ind_ak(:, cosPosition));
-                        else
-                            ak = sparse(numel(obj.K), 1);
-                        end
-                        res1(ind_bk(:, iSin)) = Mlinred*ak*omega*k + beta_k(:, iSin);
-                    end
-                    rnorm1 = res1'*res1;
-
-                    if rnorm1<rnorm || rnorm1 < obj.NewtonTolerance
-                        res = res1;
-                        rnorm = rnorm1;
-                        y0red = y1red;
-                        if verbose
-                            disp(['NewtonIter: ' 9 num2str(iNewton) 9 'Residual: ' 9 num2str(rnorm1) 9 'Linesearch ' num2str(iLinesearch)]);
-                        end
-                        break;
-                    end
-                end
-                mytimer("HB:Linesearch", "stop");
-                if iLinesearch == obj.LinesearchMaxIter
-                    res = res1;
-                    rnorm = rnorm1;
-                    y0red = y1red;
-                    if verbose
-                        disp(['NewtonIter: ' 9 num2str(iNewton) 9 'Residual: ' 9 num2str(rnorm1) 9 'Linesearch max value ' num2str(iLinesearch)]);
-                    end
-                end
-                if rnorm1 < obj.NewtonTolerance
-                    break
-                end 
-            end
-
-            yred_tp = reshape(sum(y0red.*[cos(omega*kCos.*reshape(tp,1,1,[])), sin(omega*kSin.*reshape(tp,1,1,[]))], 2), numel(obj.K), numel(tp));
-            yredprime_tp = reshape(sum(y0red.*[-kCos.*sin(omega*kCos.*reshape(tp,1,1,[])), kSin.*cos(omega*kSin.*reshape(tp,1,1,[]))], 2), numel(obj.K), numel(tp));
-            
-            [ytp, yprimetp] = obj.reconstructSolution(tp, yred_tp, yredprime_tp);
-            obj.postprocess(tp, ytp, yprimetp);
-            mytimer("HB", "stop");
-        end
         
         function stop = standardOutput(obj, t, y, flag)
             stop = false;
@@ -670,7 +238,9 @@ classdef  EQS_System < EQS_Element
             end
         end
 
-        function y1hat = solveHarmonicBalance1(obj, y0hat, args)
+        % Implementation similar to P. Deuflhard: Newton Methods for Nonlinear Problems (2004) pp. 344-347
+        % assumption: constant and time invariant mass matrix
+        function y1hat = solveHarmonic(obj, y0hat, args)
             arguments
                 obj;
                 y0hat = [];
@@ -681,6 +251,8 @@ classdef  EQS_System < EQS_Element
                 args.NumberPostprocessPeriods = 1;
                 args.NumberPostprocessSamples = 20;
             end
+            assert(numel(unique(args.HarmonicsCos)) == numel(args.HarmonicsCos), 'Your cos harmonics are not unique!')
+            assert(numel(unique(args.HarmonicsSin)) == numel(args.HarmonicsSin), 'Your sin harmonics are not unique!')
             mytimer("HB", "start");
             nCos = numel(args.HarmonicsCos);
             nSin = numel(args.HarmonicsSin);
@@ -701,11 +273,13 @@ classdef  EQS_System < EQS_Element
             if isempty(y0hat)
                 y0hat_red = zeros(numel(obj.K)*nHarm, 1);
             else
+                assert(all(size(y0hat) == [obj.NumberDOF, nHarm]), 'The size of initial guess must be nDOF x nharm');
                 y0hat_red = reshape(y0hat(obj.K, :), [], 1);
             end
             y0hat = zeros(obj.NumberDOF*nHarm, 1);
             y0hat(K_HB) = y0hat_red;
-            y0hat(R_HB) = G_HB* y0hat_red;
+            bhat = obj.getHarmonicBalanceBoundaryTerms("HarmonicsCos", args.HarmonicsCos, "HarmonicsSin", args.HarmonicsSin, "NumberSamples", args.NumberSamples);
+            y0hat(R_HB) = G_HB* y0hat_red + bhat;
             y0hat = reshape(y0hat, obj.NumberDOF, nHarm);
             mytimer("HB:F", "start");
             F = obj.getHarmonicBalanceFunction(y0hat, "HarmonicsCos", args.HarmonicsCos, "HarmonicsSin", args.HarmonicsSin, "NumberSamples", args.NumberSamples);
@@ -737,7 +311,7 @@ classdef  EQS_System < EQS_Element
                     % reconstruct full dofs
                     y1hat = zeros(obj.NumberDOF*nHarm, 1);
                     y1hat(K_HB) = y1hat_red;
-                    y1hat(R_HB) = G_HB* y1hat_red;
+                    y1hat(R_HB) = G_HB* y1hat_red + bhat; 
                     y1hat = reshape(y1hat, obj.NumberDOF, nHarm);
 
                     mytimer("HB:F1", "start");
@@ -777,6 +351,53 @@ classdef  EQS_System < EQS_Element
 
             mytimer("HB", "stop");
         end
+
+        function bhat = getHarmonicBalanceBoundaryTerms(obj, args)
+            arguments
+                obj;
+                args.HarmonicsCos = 1;
+                args.HarmonicsSin = 1;
+                args.NumberSamples = 20;
+            end 
+            [~, H] = obj.getBCmatrices();
+            % assume homogeneous BC if the fundamental has not been set on the top system level
+            if isempty(obj.FundamentalFrequency)
+                bhat = zeros(numel(obj.R)*(numel(args.HarmonicsCos)+numel(args.HarmonicsSin)), 1);
+                return
+            end
+
+            f0 = obj.FundamentalFrequency;
+            T = 1/f0;
+            tp = linspace(0, T, args.NumberSamples+1);
+            tp = tp(1:end-1);
+
+            nCos = numel(args.HarmonicsCos);
+            nSin = numel(args.HarmonicsSin);
+
+            nDOF = numel(obj.R);
+            b_tp = zeros(nDOF, numel(tp));
+            for itp = 1:args.NumberSamples
+                t = tp(itp);
+                bt = obj.getBCvalues(t);
+                b_tp(:, itp) = bt;
+            end
+
+            alpha_k = zeros(nDOF, nCos);
+            for iCos = 1:nCos
+                k = args.HarmonicsCos(iCos);
+                alpha_k(:, iCos) = H * 2/args.NumberSamples*sum(b_tp.*cospi(2*k*f0*tp), 2);
+                if k == 0
+                   alpha_k(:, iCos) = alpha_k(:, iCos)/2;
+                end
+            end
+           
+            beta_k = zeros(nDOF, nSin);
+            for iSin = 1:nSin
+                k = args.HarmonicsSin(iSin);
+                beta_k(:, iSin) = H * 2/args.NumberSamples*sum(b_tp.*sinpi(2*k*f0*tp), 2);
+            end
+            bhat = [reshape(alpha_k, [], 1); reshape(beta_k, [], 1)];
+        end
         
 
         function res = solverFunction(obj, t, yred)
@@ -787,6 +408,11 @@ classdef  EQS_System < EQS_Element
         end
 
         function [Mnonlin, Mlin] = MassMatrix(obj, t, y)
+            arguments
+                obj 
+                t = 0;
+                y = zeros(obj.NumberDOF, 1);
+            end
             if nargout == 1
                 % Mnonlin = sparse(obj.NumberDOF, obj.NumberDOF);
                 rows = cell(numel(obj.Elements), 1);
@@ -833,6 +459,11 @@ classdef  EQS_System < EQS_Element
         end
 
         function [Knonlin, Klin] = StiffnessMatrix(obj, t, y)
+            arguments
+                obj 
+                t = 0;
+                y = zeros(obj.NumberDOF, 1);
+            end
             if nargout == 1
                 % Knonlin = sparse(obj.NumberDOF, obj.NumberDOF);
                 rows = cell(numel(obj.Elements), 1);
@@ -877,6 +508,11 @@ classdef  EQS_System < EQS_Element
         end
 
         function [Fnonlin, Flin] = ForceVector(obj, t, y)
+            arguments
+                obj 
+                t = 0;
+                y = zeros(obj.NumberDOF, 1);
+            end
             if nargout == 1
                 Fnonlin = zeros(obj.NumberDOF, 1);
                 for iEl = 1:numel(obj.Elements)
@@ -899,6 +535,11 @@ classdef  EQS_System < EQS_Element
         end
 
         function J = JacobianMatrix(obj, t, y)
+            arguments
+                obj 
+                t = 0;
+                y = zeros(obj.NumberDOF, 1);
+            end
             % J = sparse(obj.NumberDOF, obj.NumberDOF);
             rows = cell(numel(obj.Elements), 1);
             cols = cell(numel(obj.Elements), 1);
@@ -916,29 +557,11 @@ classdef  EQS_System < EQS_Element
             J = sparse(cell2mat(rows), cell2mat(cols), cell2mat(vals), obj.NumberDOF, obj.NumberDOF);
         end
 
-        % set omega for all elements for harmonic solution
-        function setOmega(obj, omega)
-            obj.omega = omega;
-            for iEl = 1:numel(obj.Elements)
-                obj.Elements(iEl).Element.setOmega(omega);
-            end
-        end
-
-        % set omega for all elements for harmonic solution
+        % set fundamental frequency for all elements for harmonic solution
         function setFundamentalFrequency(obj, f)
             obj.FundamentalFrequency = f;
             for iEl = 1:numel(obj.Elements)
                 obj.Elements(iEl).Element.setFundamentalFrequency(f);
-            end
-        end
-
-        % assemble diagonal matrix for all omega values
-        function W = OmegaMatrix(obj)
-            W = sparse(obj.NumberDOF, obj.NumberDOF);
-            for iEl = 1:numel(obj.Elements)
-                ind_iel = obj.Elements(iEl).IndicesInt;
-                W_iel = obj.Elements(iEl).Element.OmegaMatrix();
-                W(ind_iel, ind_iel) = W(ind_iel, ind_iel) + W_iel;
             end
         end
 
@@ -1130,7 +753,7 @@ classdef  EQS_System < EQS_Element
                     el.postprocessHarmonic(yhat_iel, cellargs{:});
                 elseif isa(el, "EQS_Element")
                     T = 1/el.FundamentalFrequency;
-                    ts = linspace(0, T*args.NumberPeriods, args.NumberPeriods*args.NumberPeriodSamples);
+                    ts = linspace(0, T*args.NumberPeriods, args.NumberPeriods*args.NumberPeriodSamples + 1);
                     ts(end) = [];
                     kCos = reshape(args.HarmonicsCos, 1, []);
                     kSin = reshape(args.HarmonicsSin, 1, []);
@@ -1141,7 +764,7 @@ classdef  EQS_System < EQS_Element
                 % also store values in system, in case it has the frequency set (e.g. for regions)
                 if ~isempty(obj.FundamentalFrequency)
                     T = 1/obj.FundamentalFrequency;
-                    ts = linspace(0, T*args.NumberPeriods, args.NumberPeriods*args.NumberPeriodSamples);
+                    ts = linspace(0, T*args.NumberPeriods, args.NumberPeriods*args.NumberPeriodSamples + 1);
                     ts(end) = [];
                     kCos = reshape(args.HarmonicsCos, 1, []);
                     kSin = reshape(args.HarmonicsSin, 1, []);

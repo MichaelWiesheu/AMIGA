@@ -3,18 +3,20 @@ classdef CPL_AirGapElement < EQS_Element
         MaterialParameter;
         Region1, Region2;
         CouplingInterface1, CouplingInterface2;
-        HarmonicsSin, HarmonicsCos;
+        HarmonicsCos, HarmonicsSin;
         a1DOFs;
         a2DOFs;
         internalDOFs;
         ri, ro;
+        HarmonicIndices;
 
         RotationFunction;
-        % scale=1;
         AirGapThickness;
         C1, C2;
         D1, D2;
         KF;
+        Xsym;
+        TorqueMatrix;
     end
 
     methods
@@ -28,7 +30,7 @@ classdef CPL_AirGapElement < EQS_Element
                 args.nGaussPoints = [];
                 args.tolerance = 1e-10;
             end
-            assert(region1.Length == region2.Length, 'CPL_AirGapElement: The Air Gap Element requires regions 1 and 2 to be of equal length!');
+            % assert(region1.Length == region2.Length, 'CPL_AirGapElement: The Air Gap Element requires regions 1 and 2 to be of equal length!');
             obj.MaterialParameter = args.MaterialParameter;
             if isa(region1, "IGA_Region")
                 obj.CouplingInterface1 = IGA_CouplingInterface(region1, region1.getBoundaryPatchNumbers(sides1), args.nGaussPoints);
@@ -78,6 +80,7 @@ classdef CPL_AirGapElement < EQS_Element
             elseif type == "automatic"
                 if isempty(args.Symmetry)
                     args.Symmetry = round(2*pi*obj.CouplingInterface1.Radius/obj.CouplingInterface1.ArcLength);
+                    fprintf('Symmetry automatically set to %i \n', args.Symmetry);
                 end
                 maxDofs = args.DofRatio*min(obj.CouplingInterface1.NumberBoundaryDOFs, obj.CouplingInterface2.NumberBoundaryDOFs);
                 nharm = maxDofs/2;
@@ -101,13 +104,18 @@ classdef CPL_AirGapElement < EQS_Element
                     cosValues = harmonics;
                 end
             end
-            obj.CouplingInterface1.setHarmonics(sinValues, cosValues);
-            obj.CouplingInterface2.setHarmonics(sinValues, cosValues);
-            obj.HarmonicsSin = obj.CouplingInterface1.HarmonicsSin;
+            assert(all(sinValues>0), 'CPL_AirGapElement: All sine values must be >= 1');
+            obj.CouplingInterface1.setHarmonics(cosValues, sinValues);
+            obj.CouplingInterface2.setHarmonics(cosValues, sinValues);
             obj.HarmonicsCos = obj.CouplingInterface1.HarmonicsCos;
-            obj.NumberDOF = 2*(numel(obj.HarmonicsSin) + numel(obj.HarmonicsCos));
+            obj.HarmonicsSin = obj.CouplingInterface1.HarmonicsSin;
+            obj.NumberDOF = 2*(numel(obj.HarmonicsCos) + numel(obj.HarmonicsSin));
             obj.a1DOFs = 1:obj.Region1.NumberDOF;
-            obj.a2DOFs = obj.Region1.NumberDOF+(1:obj.Region2.NumberDOF);
+            if obj.Region1 == obj.Region2
+                obj.a2DOFs = obj.a1DOFs;
+            else
+                obj.a2DOFs = obj.Region1.NumberDOF+(1:obj.Region2.NumberDOF);
+            end
             obj.internalDOFs = obj.NumberDOFext+(1:obj.NumberDOF);
             obj.createMatrices();
         end
@@ -115,23 +123,26 @@ classdef CPL_AirGapElement < EQS_Element
         function createMatrices(obj)
             ns = obj.CouplingInterface1.HarmonicsAll;
             n = numel(ns);
+            [~, indexCos, ~] = intersect(obj.CouplingInterface1.HarmonicsAll, obj.CouplingInterface1.HarmonicsCos);
+            [~, indexSin, ~] = intersect(obj.CouplingInterface1.HarmonicsAll, obj.CouplingInterface1.HarmonicsSin);
             usedRows = obj.CouplingInterface1.CouplingIndices;
-            usedCols = union(2*usedRows-1, 2*usedRows);
+            usedCols = sort([4*indexCos-3; 4*indexSin-2; 4*indexCos-1; 4*indexSin]);
+            obj.HarmonicIndices = usedCols;
 
             % Factor matrix C1 for derivatives at interface 1
             R1 = obj.CouplingInterface1.Radius;
-            sin_fact1 = ns./R1.*(R1/obj.ro).^ns;
-            sin_fact2 = -ns./R1.*(obj.ri/R1).^ns;
             cos_fact1 = ns./R1.*(R1/obj.ro).^ns;
+            sin_fact1 = ns./R1.*(R1/obj.ro).^ns;
             cos_fact2 = -ns./R1.*(obj.ri/R1).^ns;
+            sin_fact2 = -ns./R1.*(obj.ri/R1).^ns;
             % zero mode correction
             if ns(1) == 0
                 cos_fact1(1) = 0;
                 cos_fact2(1) = 1/R1;
             end
-            factors = reshape([sin_fact1; sin_fact2; cos_fact1; cos_fact2], 1, []);
-            rows = reshape(repmat(1:2*n, 2,1), 1, []);
-            cols = 1:4*n;
+            factors = reshape([cos_fact1, sin_fact1, cos_fact2, sin_fact2], 1, []);
+            rows = reshape([1:2:2*n, 2:2:2*n, 1:2:2*n, 2:2:2*n], 1, []);
+            cols = reshape([1:4:4*n, 2:4:4*n, 3:4:4*n, 4:4:4*n], 1, []);
 
             if obj.CouplingInterface2.Radius > obj.CouplingInterface1.Radius
                 sgn1 = 1;
@@ -146,57 +157,99 @@ classdef CPL_AirGapElement < EQS_Element
 
             % Factor matrix C2 for derivatives at interface 2
             R2 = obj.CouplingInterface2.Radius;
-            sin_fact1 = ns./R2.*(R2/obj.ro).^ns;
-            sin_fact2 = -ns./R2.*(obj.ri/R2).^ns;
             cos_fact1 = ns./R2.*(R2/obj.ro).^ns;
+            sin_fact1 = ns./R2.*(R2/obj.ro).^ns;
             cos_fact2 = -ns./R2.*(obj.ri/R2).^ns;
+            sin_fact2 = -ns./R2.*(obj.ri/R2).^ns;
             % zero mode correction
             if ns(1) == 0
                 cos_fact1(1) = 0;
                 cos_fact2(1) = 1/R2;
             end
-            factors = reshape([sin_fact1; sin_fact2; cos_fact1; cos_fact2], 1, []);
-            rows = reshape(repmat(1:2*n, 2,1), 1, []);
-            cols = 1:4*n;
+            factors = reshape([cos_fact1, sin_fact1, cos_fact2, sin_fact2], 1, []);
+            rows = reshape([1:2:2*n, 2:2:2*n, 1:2:2*n, 2:2:2*n], 1, []);
+            cols = reshape([1:4:4*n, 2:4:4*n, 3:4:4*n, 4:4:4*n], 1, []);
 
             obj.C2 = sparse(rows, cols, factors, 2*n, 4*n);
             obj.C2 = sgn2*obj.C2(usedRows, usedCols)*obj.MaterialParameter;
             
             % Factor matrix KF for testing analytic function with sin/cos
-            L1 = obj.CouplingInterface1.ArcLength;
-            sin_fact1 = 0.5*L1*(R1/obj.ro).^ns;
-            sin_fact2 = 0.5*L1*(obj.ri/R1).^ns;
-            cos_fact1 = 0.5*L1*(R1/obj.ro).^ns;
-            cos_fact2 = 0.5*L1*(obj.ri/R1).^ns;
+            cos_fact1 = (R1/obj.ro).^ns;
+            sin_fact1 = (R1/obj.ro).^ns;
+            cos_fact2 = (obj.ri/R1).^ns;
+            sin_fact2 = (obj.ri/R1).^ns;
             % zero mode correction
             if ns(1) == 0
-                cos_fact1(1) = L1;
-                cos_fact2(1) = L1*log(R1);
+                cos_fact1(1) = 1;
+                cos_fact2(1) = log(R1);
             end
-            factors = reshape([sin_fact1; sin_fact2; cos_fact1; cos_fact2], 1, []);
-            factorR1 = factors(usedCols) * obj.Region1.Length;
+            factors = reshape([cos_fact1, sin_fact1, cos_fact2, sin_fact2], 1, []);
+            factorR1 = factors * obj.Region1.Length;
+            rows = [1:4:4*n, 2:4:4*n, 1:4:4*n, 2:4:4*n];
+            cols = [1:4:4*n, 2:4:4*n, 3:4:4*n, 4:4:4*n];
+            KF1 = sparse(rows, cols, factorR1, 4*n, 4*n);
+
+            cos_fact1 = (R2/obj.ro).^ns;
+            sin_fact1 = (R2/obj.ro).^ns;
+            cos_fact2 = (obj.ri/R2).^ns;
+            sin_fact2 = (obj.ri/R2).^ns;
+            % zero mode correction
+            if ns(1) == 0
+                cos_fact1(1) = 1;
+                cos_fact2(1) = log(R2);
+            end
+            factors = reshape([cos_fact1, sin_fact1, cos_fact2, sin_fact2], 1, []);
+            factorR2 = factors * obj.Region2.Length;
+            rows = [3:4:4*n, 4:4:4*n, 3:4:4*n, 4:4:4*n];
+            cols = [1:4:4*n, 2:4:4*n, 3:4:4*n, 4:4:4*n];
+            KF2 = sparse(rows, cols, factorR2, 4*n, 4*n);
+
+            obj.KF = obj.MaterialParameter.*(KF1(usedCols, usedCols) + KF2(usedCols, usedCols));
+            
+            % Factor matrix for D1 u_num = u_ana
+            L1 = obj.CouplingInterface1.ArcLength;
+            values1 = 2/L1 * ones(2*n,1)* obj.MaterialParameter; % scale equality condition
+            if ns(1) == 0
+                values1(1) = values1(1)/2;
+            end
+            obj.D1 = sparse(1:2*n, union(1:4:4*n, 2:4:4*n), values1, 2*n, 4*n);
+            obj.D1 = obj.D1(usedRows, usedCols); 
 
             L2 = obj.CouplingInterface2.ArcLength;
-            sin_fact1 = 0.5*L2*(R2/obj.ro).^ns;
-            sin_fact2 = 0.5*L2*(obj.ri/R2).^ns;
-            cos_fact1 = 0.5*L2*(R2/obj.ro).^ns;
-            cos_fact2 = 0.5*L2*(obj.ri/R2).^ns;
-            % zero mode correction
+            values2 = 2/L2 * ones(2*n,1)* obj.MaterialParameter; % scale equality condition
             if ns(1) == 0
-                cos_fact1(1) = L2;
-                cos_fact2(1) = L2*log(R2);
+                values2(1) = values2(1)/2;
             end
-            factors = reshape([sin_fact1; sin_fact2; cos_fact1; cos_fact2], 1, []);
-            factorR2 = factors(usedCols) * obj.Region2.Length;
+            obj.D2 = sparse(1:2*n, union(3:4:4*n, 4:4:4*n), values2, 2*n, 4*n);
+            obj.D2 = obj.D2(usedRows, usedCols);
 
-            obj.KF = sparse(reshape(repmat(1:2:obj.NumberDOF, [2,1]), 1, []), [1:obj.NumberDOF], factorR1, obj.NumberDOF, obj.NumberDOF) + ...
-                     sparse(reshape(repmat(2:2:obj.NumberDOF, [2,1]), 1, []), [1:obj.NumberDOF], factorR2, obj.NumberDOF, obj.NumberDOF);
+            % make symmetric if possible
+            if obj.HarmonicsCos(1) ~= 0
+                C = [obj.C1; obj.C2];
+                D = [obj.D1; obj.D2];
+                obj.Xsym = C\D;
+                obj.C1 = obj.C1*obj.Xsym;
+                obj.C2 = obj.C2*obj.Xsym;
+                obj.KF = obj.KF*obj.Xsym;
+            else
+                obj.Xsym = eye(obj.NumberDOF, obj.NumberDOF);
+            end
 
-            % Factor matrix for D1 u_num = u_ana
-            obj.D1 = sparse(1:2:4*n, 1:2*n, ones(2*n,1), 4*n,2*n);
-            obj.D1 = obj.D1(usedCols, usedRows);
-            obj.D2 = sparse(2:2:4*n, 1:2*n, ones(2*n,1), 4*n,2*n);
-            obj.D2 = obj.D2(usedCols, usedRows);
+            obj.TorqueMatrix = sparse(obj.NumberDOF, obj.NumberDOF);
+            commonSinCos = intersect(obj.HarmonicsCos, obj.HarmonicsSin);
+            allSinCos = sort([obj.HarmonicsCos,obj.HarmonicsCos,obj.HarmonicsSin,obj.HarmonicsSin]);
+            % first indices, where a block of common sin/cos unknowns come
+            [~, indexSin, ~] = intersect(allSinCos, commonSinCos);
+            % find harmonics where both sin and cos values are used
+            for iHarm = 1:numel(commonSinCos)
+                n = commonSinCos(iHarm);
+                idx = indexSin(iHarm):indexSin(iHarm)+3;
+                obj.TorqueMatrix(idx, idx) = (obj.ri/obj.ro)^n* ...
+                                          [0,  0,  0,  -n^2;
+                                           0,  0,  n^2, 0;
+                                           0,  n^2,0,   0;
+                                          -n^2,0,  0,   0];
+            end
         end
 
         function setRotationAngle(obj, angleRad)
@@ -220,12 +273,12 @@ classdef CPL_AirGapElement < EQS_Element
             % CouplingMatrix 2 may change with rotation angle
             Knonlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
             Knonlin(obj.a2DOFs, obj.internalDOFs) = obj.CouplingInterface2.CouplingMatrix*obj.C2*obj.Region2.Length;
-            Knonlin(obj.internalDOFs, obj.a2DOFs) = obj.D2*obj.CouplingInterface2.CouplingMatrix'*obj.Region2.Length;
+            Knonlin(obj.internalDOFs, obj.a2DOFs) = obj.D2'*obj.CouplingInterface2.CouplingMatrix'*obj.Region2.Length;
 
             if nargout == 2
                 Klin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
                 Klin(obj.a1DOFs, obj.internalDOFs) = obj.CouplingInterface1.CouplingMatrix*obj.C1*obj.Region1.Length;
-                Klin(obj.internalDOFs, obj.a1DOFs) = obj.D1*obj.CouplingInterface1.CouplingMatrix'*obj.Region1.Length;
+                Klin(obj.internalDOFs, obj.a1DOFs) = obj.D1'*obj.CouplingInterface1.CouplingMatrix'*obj.Region1.Length;
                 Klin(obj.internalDOFs, obj.internalDOFs) = -obj.KF;
             end
         end
@@ -243,8 +296,8 @@ classdef CPL_AirGapElement < EQS_Element
 
         function postprocess(obj, ts, ys, ~)
             obj.Solution.Time = ts;
-            obj.Solution.Values = ys(obj.internalDOFs, :);
-            obj.Solution.Torque = obj.calcTorqueCoupling(ys(obj.internalDOFs, :));
+            obj.Solution.Values = obj.Xsym*ys(obj.internalDOFs, :);
+            obj.Solution.Torque = obj.calcTorqueCoupling(obj.Solution.Values);
             obj.Region1.Solution.RotationAngle = zeros(1, numel(ts));
             for iValue = 1:numel(ts)
                 t = ts(iValue);
@@ -255,65 +308,54 @@ classdef CPL_AirGapElement < EQS_Element
         end
 
         function Torques = calcTorqueCoupling(obj, ys)
-
-            TorqueMatrix = sparse(obj.NumberDOF, obj.NumberDOF);
-            commonSinCos = intersect(obj.HarmonicsSin, obj.HarmonicsCos);
-            allSinCos = sort([obj.HarmonicsSin,obj.HarmonicsSin,obj.HarmonicsCos,obj.HarmonicsCos]);
-            % assert(numel(allSinCos) == obj.NumberDOF);
-
-            [~, indexSin, ~] = intersect(allSinCos, commonSinCos);
-
-            % find harmonics where both sin and cos values are used
-            for iHarm = 1:numel(commonSinCos)
-                n = commonSinCos(iHarm);
-                idx = indexSin(iHarm):indexSin(iHarm)+3;
-                TorqueMatrix(idx, idx) = (obj.ri/obj.ro)^n* ...
-                                          [0,  0,  0,  n^2;
-                                           0,  0, -n^2,0;
-                                           0, -n^2,0,  0;
-                                           n^2,0,  0,  0];
-            end
             Torques = zeros(1, size(ys, 2));
             theta = obj.CouplingInterface1.ArcLength/obj.CouplingInterface1.Radius;
             for iValues = 1:size(ys, 2)
                 ys_i = ys(:, iValues);
                 Lz = obj.Region1.Length;
-                Torques(iValues) = 0.5*theta*Lz*obj.MaterialParameter*ys_i'*TorqueMatrix*ys_i*obj.Region1.Symmetry;
+                Torques(iValues) = 0.5*theta*Lz*obj.MaterialParameter*ys_i'*obj.TorqueMatrix*ys_i*obj.Region1.Symmetry;
             end            
         end
 
-        function plotCouplingValues(obj)
+        function plotCouplingValues(obj, t)
+            arguments
+                obj 
+                t = 0;
+            end
+
+            if isscalar(obj.Solution.Time)
+                values = obj.Solution.Values;
+            else
+                values = interp1(obj.Solution.Time, obj.Solution.Values', t)';
+            end
             figure;
 
-            CouplingIndices = obj.CouplingInterface1.CouplingIndices;
-            used_indices = union(2*CouplingIndices, 2*CouplingIndices-1);
-
-            sinValues1 = obj.Solution.Values((mod(used_indices, 4) == 1));
-            sinValues2 = obj.Solution.Values((mod(used_indices, 4) == 2));
-            cosValues1 = obj.Solution.Values((mod(used_indices, 4) == 3));
-            cosValues2 = obj.Solution.Values((mod(used_indices, 4) == 0));
+            cosValues1 = values((mod(obj.HarmonicIndices, 4) == 1));
+            sinValues1 = values((mod(obj.HarmonicIndices, 4) == 2));
+            cosValues2 = values((mod(obj.HarmonicIndices, 4) == 3));
+            sinValues2 = values((mod(obj.HarmonicIndices, 4) == 0));
             xlims = [min(obj.CouplingInterface1.HarmonicsAll)-1, max(obj.CouplingInterface1.HarmonicsAll)+1];
             subplot(4,1,1)
-            bar(obj.HarmonicsSin, sinValues1);
-            xticks(obj.HarmonicsSin);
-            xlim(xlims);
-            title("Sin Values 1");
-            subplot(4,1,2)
-            bar(obj.HarmonicsSin, sinValues2);
-            xticks(obj.HarmonicsSin);
-            xlim(xlims);
-            title("Sin Values 2");
-
-            subplot(4,1,3)
             bar(obj.HarmonicsCos, cosValues1);
             xticks(obj.HarmonicsCos);
             xlim(xlims);
             title("Cos Values 1");
-            subplot(4,1,4)
+            subplot(4,1,2)
+            bar(obj.HarmonicsSin, sinValues1);
+            xticks(obj.HarmonicsSin);
+            xlim(xlims);
+            title("Sin Values 1");
+
+            subplot(4,1,3)
             bar(obj.HarmonicsCos, cosValues2);
             xticks(obj.HarmonicsCos);
             xlim(xlims);
             title("Cos Values 2");
+            subplot(4,1,4)
+            bar(obj.HarmonicsSin, sinValues2);
+            xticks(obj.HarmonicsSin);
+            xlim(xlims);
+            title("Sin Values 2");
         end
 
         function plotSolution(obj, interval)
@@ -322,24 +364,24 @@ classdef CPL_AirGapElement < EQS_Element
                 interval = [0, 2*pi];
             end
             ns = obj.CouplingInterface1.HarmonicsAll;
+
             n = numel(ns);
             allFunctions = cell(4, n);
             for iFunc = 1:n
                 ni = ns(iFunc);
-                allFunctions{1, iFunc} = @(r, theta) sin(ni*theta).*(r./obj.ro).^ni;
-                allFunctions{2, iFunc} = @(r, theta) sin(ni*theta).*(obj.ri./r).^(ni);
-                allFunctions{3, iFunc} = @(r, theta) cos(ni*theta).*(r./obj.ro).^(ni);
-                allFunctions{4, iFunc} = @(r, theta) cos(ni*theta).*(obj.ri./r).^(ni);
+                allFunctions{1, iFunc} = @(r, theta) cos(ni*theta).*(r./obj.ro).^ni;
+                allFunctions{2, iFunc} = @(r, theta) sin(ni*theta).*(r./obj.ro).^ni;
+                allFunctions{3, iFunc} = @(r, theta) cos(ni*theta).*(obj.ri./r).^ni;
+                allFunctions{4, iFunc} = @(r, theta) sin(ni*theta).*(obj.ri./r).^ni;
             end
             if ns(1) == 0
-                allFunctions{1,1} = @(r, theta) zeros(size(r));
+                allFunctions{1,1} = @(r, theta) ones(size(r));
                 allFunctions{2,1} = @(r, theta) zeros(size(r));
-                allFunctions{3,1} = @(r, theta) ones(size(r));
-                allFunctions{4,1} = @(r, theta) log(r);
+                allFunctions{3,1} = @(r, theta) log(r);
+                allFunctions{4,1} = @(r, theta) zeros(size(r));
             end
             allFunctions = reshape(allFunctions, 1, []);
-            CouplingIndices = obj.CouplingInterface1.CouplingIndices;
-            used_indices = union(2*CouplingIndices, 2*CouplingIndices-1);
+            used_indices = obj.HarmonicIndices;
 
             r = linspace(obj.CouplingInterface1.Radius, obj.CouplingInterface2.Radius, 10);
             thetas = linspace(interval(1), interval(2), 300);

@@ -1,6 +1,5 @@
 function dCdP = getdCdP(geometryFunction, allParameters, testParameters, spaceGeo, Steps)
-    paramNames = fieldnames(testParameters);
-    nParameters = numel(fieldnames(testParameters));
+    nParameters = numel(testParameters);
     if ~exist("Steps", "var")
         Steps = ones(nParameters, 1)*1e-6;
     end
@@ -11,7 +10,7 @@ function dCdP = getdCdP(geometryFunction, allParameters, testParameters, spaceGe
     for iParam = 1:nParameters
         Step = Steps(iParam);
         testParametersPerturbed = testParameters;
-        testParametersPerturbed.(paramNames{iParam}) = testParametersPerturbed.(paramNames{iParam})+Step;
+        testParametersPerturbed(iParam).Value = testParametersPerturbed(iParam).Value + Step;
         C1 = getC(geometryFunction, allParameters, testParametersPerturbed, spaceGeo);
 
         dCdP(:, :, iParam) = (C1 - C0)/(Step);

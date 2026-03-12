@@ -6,15 +6,15 @@ addpath(genpath("../../../"));
 %% Rotor
 [srfRotor, regionsRotor, boundariesRotor, paramsRotor, magRotor] = GEO_IPMrotor_V_1(preview=false);
 % Discretization
-Rotor = IGA_RegionMagnetic([4, 4], [2,2], 0.035);
+Rotor = IGA_RegionMagnetic([3, 3], [2,2], 0.035, "Symmetry", 4);
 Rotor.importSurface(srfRotor, regionsRotor, boundariesRotor);
 Rotor.calculatePlotPoints([5, 5]);
 % Materials
 Rotor.resetMaterials();
-MAT_Magnetic(Rotor, 1, "FEMMname", "M-27 Steel");
+RotorCore = MAT_Magnetic(Rotor, 1, "FEMMname", "M-27 Steel");
 MAT_Air(Rotor, 2);
-MAT_Magnet(Rotor, 3, magRotor(1), "Remanence", 1);
-MAT_Magnet(Rotor, 4, magRotor(2), "Remanence", 1);
+MAT_Magnetic(Rotor, 3, "MagnetizationDirection", magRotor(1), "Remanence", 1, "RelativePermeability", 1.05, "PlotColor", TUDa_getColor("3d"));
+MAT_Magnetic(Rotor, 4, "MagnetizationDirection", magRotor(2), "Remanence", 1, "RelativePermeability", 1.05, "PlotColor", TUDa_getColor("3d"));
 % Boundary Conditions
 Rotor.resetBoundaryConditions()
 IGA_BCdirichlet(Rotor, 1);
@@ -23,7 +23,7 @@ IGA_BCantiPeriodic(Rotor, 3, 4);
 %%
 [srfStator, regionsStator, boundariesStator, paramsStator] = GEO_DISstator_2(preview=false, LumpWindings=false);
 % Discretization
-Stator = IGA_RegionMagnetic([3, 3], [2,2], 0.035);
+Stator = IGA_RegionMagnetic([2, 2], [2,2], 0.035, "Symmetry", 4);
 Stator.importSurface(srfStator, regionsStator, boundariesStator);
 Stator.calculatePlotPoints([5,5]);
 % Materials
@@ -92,17 +92,22 @@ Motor.plotMagneticPotentialLines(0, "nLevels", 30)
 y0 = zeros(Motor.NumberDOF, 1);
 angles = 0:0.5:30;
 Torques = zeros(size(angles));
+Torques1 = zeros(size(angles));
+Torques2 = zeros(size(angles));
 for iAngle = 1:numel(angles)
     angle = angles(iAngle);
     Motor.setRotationAngle(angle, "deg");
     y0 = Motor.solveStatic(deg2rad(angle), y0);
     Torques(iAngle) = Coupling.Solution.Torque;
+    Torques1(iAngle) = Coupling.CouplingInterface1.calcTorqueMaxwellStress();
+    Torques2(iAngle) = Coupling.CouplingInterface2.calcTorqueMaxwellStress();
 end
 %% Postprocessing
 figure(32)
 hold on
-poles = 4;
-plot(angles, poles*Torques, "Color", TUDa_getColor("8d"), LineWidth=2);
+plot(angles, Torques, "Color", TUDa_getColor("8d"), LineWidth=2);
+plot(angles, Torques1, "Color", TUDa_getColor("4d"), LineWidth=1);
+plot(angles, Torques2, "Color", TUDa_getColor("6d"), LineWidth=1);
 grid on
 xlabel("Rotation angle (deg)")
 ylabel("Torque (Nm)")
@@ -114,9 +119,9 @@ lw=2;
 JMAG_torque05 = cell2mat(table2cell(readtable("referenceJMAG.txt")));
 plot(JMAG_torque05(:, 1), JMAG_torque05(:, 2), LineWidth=lw, Color="black");
 
-legend(["Matlab", "JMAG"]);
+legend(["Matlab Coupling", "Matlab Maxwell Rotor", "Matlab Maxwell Stator", "JMAG"]);
 
 %% Automated Testing
 % Mean relative differences < 1%
 Jmag2Matlab = interp1(JMAG_torque05(:, 1), JMAG_torque05(:, 2), angles);
-assert(mean(abs((Jmag2Matlab-poles*Torques(1,:)))./Jmag2Matlab) < 1e-2)
+assert(mean(abs((Jmag2Matlab-Torques(1,:)))./Jmag2Matlab) < 1e-2)

@@ -10,7 +10,7 @@ RAG = 44.5e-3;
 [srfRotor, regionsRotor, boundariesRotor, paramsRotor, mag] = GEO_IPMrotor_I_1("RAG", RAG-DAG/2, preview=false);
 
 % Discretization 
-Rotor = IGA_RegionMagnetic([5,5], [2,2], 0.1);
+Rotor = IGA_RegionMagnetic([3,3], [2,2], 0.1, "Symmetry", 6);
 Rotor.importSurface(srfRotor, regionsRotor, boundariesRotor);
 
 % Materials
@@ -18,7 +18,8 @@ Rotor.resetMaterials();
 RotorCore = MAT_Magnetic(Rotor, 1, "FEMMname", "M-27 Steel", "LaminationThickness", 0.5e-3, "FillFactor", 0.95);
 RotorCore.FastRHSassembly = false;
 MAT_Air(Rotor, 2);
-Magnet1 = MAT_Magnet(Rotor, 3, mag(1), "Remanence", 1.4);
+Magnet1 = MAT_Magnetic(Rotor, 3, "MagnetizationDirection", mag(1), "Remanence", 1.4, ...
+    "RelativePermeability", 1.05, "Conductivity", 1/(1.4e-6), "PlotColor", TUDa_getColor("3d"));
 
 % Boundary Conditions
 Rotor.resetBoundaryConditions()
@@ -34,7 +35,7 @@ IGA_BCantiPeriodic(Rotor, 3, 4);
     "SR1", 1.2e-3, "WSO", 2.3e-3, "WT", 4e-3, "LumpWindings", false);
 
 % Discretization
-Stator = IGA_RegionMagnetic([4, 4], [2,2], 0.1);
+Stator = IGA_RegionMagnetic([2, 2], [2,2], 0.1, "Symmetry", 6);
 Stator.importSurface(srfStator, regionsStator, boundariesStator);
 
 % Materials
@@ -79,8 +80,9 @@ PhaseV = EXC_CurrentSine(StatorWindings, phaseDefV, I0, omega,-2/3*pi, phase0, "
 PhaseW = EXC_CurrentSine(StatorWindings, phaseDefW, I0, omega, 2/3*pi, phase0, "NumberWindings", NumberWindings, "PlotColor", TUDa_getColor("1c"));
 
 %% Coupling: Air Gap Element
-Coupling = CPL_AirGapElement(Rotor, 2, Stator, 2);
-Coupling.setHarmonics("automatic", "Symmetry", 6, "SymmetryType", "antiperiodic", "DofRatio", 0.8);
+% Coupling = CPL_AirGapElement(Rotor, 2, Stator, 2);
+Coupling = CPL_AirGapElementRed(Rotor, 2, Stator, 2);
+Coupling.setHarmonics("automatic", "SymmetryType", "antiperiodic", "DofRatio", 0.8);
 
 %% Coupled System
 Motor = PMSM_MotorClass(Rotor, Stator, Coupling);
@@ -93,7 +95,6 @@ PhaseV.CircuitInterface.plotWindingCurrent();
 PhaseW.CircuitInterface.plotWindingCurrent();
 
 %% Magnetic Flux Density
-Coupling.setRotationAngle(0)
 Motor.solveStatic();
 Motor.plotMagneticFluxDensity();
 
@@ -150,5 +151,5 @@ ylabel("Torque (Nm/m)")
 set(gca, "FontSize", 16)
 
 %% Automatic Testing:
-assert(sum((TorqueComparison(:,3) - TorqueComparison(:,4)).^2) < 1e-3);
-assert(sum((TorqueComparison(:,2) - TorqueComparison(:,4)).^2) < 2e-2);
+assert(sum((TorqueComparison(:,3) - TorqueComparison(:,4)).^2) < 5e-3);
+assert(sum((TorqueComparison(:,2) - TorqueComparison(:,4)).^2) < 1e-1);

@@ -84,7 +84,7 @@ IGA_BCdirichlet(Region2, [3, 4], value=u_anaS);
 
 %%
 Coupling = CPL_AirGapElement(Region1, [2,4], Region2, [1,2], "MaterialParameter", nu, "nGaussPoints", [50,50]);
-% Coupling = IGA_AirGapElementRed(Region1, [2,4], Region2, [1,2], "MaterialParameter", nu, "nGaussPoints", [50,50]);
+% Coupling = CPL_AirGapElementRed(Region1, [2,4], Region2, [1,2], "MaterialParameter", nu, "nGaussPoints", [50,50]);
 
 Coupling.setHarmonics("manual", "SinValues", 1:Ncouple, "CosValues", 0:Ncouple);
 
@@ -95,7 +95,7 @@ Sim.NewtonMaxIter = 1;
 Sim.addElement(Region1);
 Sim.addElement(Region2);
 Sim.addElement(Coupling);
-Sim.solveStatic([], [], false);
+Sim.solveStatic();
 
 % Error postprocessing
 [errh1_R, errl2_R, errh1s_R] = sp_h1_error(Region1.Spaces, Region1.Meshes, Region1.Solution.Values, u_anaR, gradf_R);
@@ -116,21 +116,21 @@ hold on
 [Y,X] = pol2cart(Y,X);
 hold on
 Z = u_anaR(X, Y);
-surf(X, Y, Z, "FaceColor", "red")
+surf(X, Y, Z, "FaceColor", "green")
 
 hold on
 [X,Y] = meshgrid(linspace(RR, rS, 50), deg2rad(linspace(0,180,100)));
 [Y,X] = pol2cart(Y,X);
 hold on
 Z = u_anaA(X, Y);
-surf(X, Y, Z, "FaceColor", "red")
+surf(X, Y, Z, "FaceColor", "green")
 
 hold on
 [X,Y] = meshgrid(linspace(rS, RS, 50), deg2rad(linspace(0,180,100)));
 [Y,X] = pol2cart(Y,X);
 hold on
 Z = u_anaS(X, Y);
-surf(X, Y, Z, "FaceColor", "red")
+surf(X, Y, Z, "FaceColor", "green")
 
 legend(["Region1 numeric", "Region2 numeric", "AGE", "Region1 analytic", "AGE analytic", "Region2 analytic"])
 

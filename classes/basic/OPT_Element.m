@@ -19,7 +19,16 @@ classdef OPT_Element < handle
             obj.resetOptimizationParameters();
         end
 
-         function addOptimizationParameter(obj, name, initVal, minVal, maxVal)
+         function addOptimizationParameter(obj, name, initVal, minVal, maxVal, args)
+             arguments
+                 obj 
+                 name 
+                 initVal 
+                 minVal 
+                 maxVal 
+                 args.NameMap = name;
+                 args.Index = 1;
+             end
             pos = numel(obj.OptimizationParameters) + 1;
             if pos > 1
                 assert(~any(name == vertcat(obj.OptimizationParameters.Name)), "This parameter has already been added to the element!");
@@ -29,6 +38,8 @@ classdef OPT_Element < handle
             obj.OptimizationParameters(pos).Init = initVal;
             obj.OptimizationParameters(pos).Min = minVal;
             obj.OptimizationParameters(pos).Max = maxVal;
+            obj.OptimizationParameters(pos).NameMap = args.NameMap;
+            obj.OptimizationParameters(pos).Index = args.Index;
             obj.NumberOptimizationParameters = obj.NumberOptimizationParameters + 1;
         end
 

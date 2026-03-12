@@ -37,7 +37,7 @@ classdef CPL_HarmonicMortaring < EQS_Element
                 warning('CPL_HarmonicMortaring: Radii of coupling circles are different! \t Radius 1: %.10g \t Radius 2: %.10g \t Difference: %.10g \n', obj.CouplingInterface1.Radius, obj.CouplingInterface2.Radius, abs(obj.CouplingInterface1.Radius - obj.CouplingInterface2.Radius));
             end
             % check which region is outside and inside by comparing the first region
-            if vecnorm(region1.getRegionCenter(1, true)) < vecnorm(region2.getRegionCenter(1, true))
+            if vecnorm(region1.getRegionCenter(1, true)) <= vecnorm(region2.getRegionCenter(1, true))
                 obj.Sgn1 = 1;
                 obj.Sgn2 = -1;
             else
@@ -51,7 +51,7 @@ classdef CPL_HarmonicMortaring < EQS_Element
             if region1 ~= region2
                 obj.addExternalElement(region2)
             else
-                warning('CPL_HarmonicMortaring: You are coupling the same element to itself! This will results in wrong plots for rotated geometries!');
+                warning('CPL_HarmonicMortaring: You are coupling the same element to itself! This will results in wrong plots for rotated geometries and possibly a wrong sign in the torque!');
             end
         end
 
@@ -72,6 +72,7 @@ classdef CPL_HarmonicMortaring < EQS_Element
             elseif type == "automatic"
                 if isempty(args.Symmetry)
                     args.Symmetry = round(2*pi*obj.CouplingInterface1.Radius/obj.CouplingInterface1.ArcLength);
+                    fprintf('Symmetry automatically set to %i \n', args.Symmetry);
                 end
                 maxDofs = args.DofRatio*min(obj.CouplingInterface1.NumberBoundaryDOFs, obj.CouplingInterface2.NumberBoundaryDOFs);
                 nharm = maxDofs/2;
@@ -95,11 +96,16 @@ classdef CPL_HarmonicMortaring < EQS_Element
                     cosValues = harmonics;
                 end
             end
-            obj.CouplingInterface1.setHarmonics(sinValues, cosValues);
-            obj.CouplingInterface2.setHarmonics(sinValues, cosValues);
-            obj.NumberDOF = numel(obj.CouplingInterface1.HarmonicsSin) + numel(obj.CouplingInterface1.HarmonicsCos);
+            assert(all(sinValues>0), 'CPL_HarmonicMortaring: All sine values must be >= 1');
+            obj.CouplingInterface1.setHarmonics(cosValues, sinValues);
+            obj.CouplingInterface2.setHarmonics(cosValues, sinValues);
+            obj.NumberDOF = numel(obj.CouplingInterface1.HarmonicsCos) + numel(obj.CouplingInterface1.HarmonicsSin);
             obj.a1DOFs = 1:obj.Region1.NumberDOF;
-            obj.a2DOFs = obj.Region1.NumberDOF+(1:obj.Region2.NumberDOF);
+            if obj.Region1 == obj.Region2
+                obj.a2DOFs = obj.a1DOFs;
+            else
+                obj.a2DOFs = obj.Region1.NumberDOF+(1:obj.Region2.NumberDOF);
+            end
             obj.couplingDOFs = obj.NumberDOFext+(1:obj.NumberDOF);
         end
 

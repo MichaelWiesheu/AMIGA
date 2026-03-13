@@ -18,7 +18,9 @@ args = namedargs2cell(testParams);
 
 mat = test_MAT_M27();
 
-dCdP = getdCdP(@GEO_Test, allParams, testParams, space_geo_mp);
+params_dCdP = test_params2struct(testParams);
+dCdP = getdCdP(@GEO_Test, allParams, params_dCdP, space_geo_mp);
+
 
 rng(42);
 u = rand(space.ndof, 1)*1e-2;
@@ -74,7 +76,16 @@ u = rand(space.ndof, 1)*1e-2;
 v = rand(space.ndof, 1)*1e-2;
 K = v'*int_del_delu_gradu_u_nu_gradv(space, space, mesh, u, mat);
 
-dCdP = getdCdP(@GEO_Test, allParams, testParams, space_geo_mp);
+params_dCdP(1).NameMap = "a";
+params_dCdP(1).Index = 1;
+params_dCdP(1).Value = 0.6;
+params_dCdP(2).NameMap = "b";
+params_dCdP(2).Index = 1;
+params_dCdP(2).Value = 0.7;
+params_dCdP(3).NameMap = "r";
+params_dCdP(3).Index = 1;
+params_dCdP(3).Value = 2;
+dCdP = getdCdP(@GEO_Test, allParams, params_dCdP, space_geo_mp);
 
 %%
 dK_dP_ana = int_D_DY_DP_gradu_u_nu_gradv_v(space, space, space_geo, mesh, u, v, dCdP, mat);

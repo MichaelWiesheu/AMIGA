@@ -21,7 +21,8 @@ mat = test_MAT_Magnet(1.5, @(x,y) ones(size(x)));
 
 K = int_gradv_Br_bot(space, mesh, mat);
 
-dCdP = getdCdP(@GEO_Test, allParams, testParams, space_geo_mp);
+params_dCdP = test_params2struct(testParams);
+dCdP = getdCdP(@GEO_Test, allParams, params_dCdP, space_geo_mp);
 
 %%
 dK_dP_ana = int_D_DP_gradv_Br_bot(space, space_geo, mesh, dCdP, mat);

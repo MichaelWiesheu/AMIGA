@@ -23,7 +23,8 @@ m_r_omega2 = @(x, y) rho*omega^2 .* cat(1, reshape (x, [1, size(x)]), reshape (y
 
 f = int_f_v(space, mesh, m_r_omega2);
 
-dCdP = getdCdP(@GEO_Test, allParams, testParams, space_geo_mp);
+params_dCdP = test_params2struct(testParams);
+dCdP = getdCdP(@GEO_Test, allParams, params_dCdP, space_geo_mp);
 
 %%
 dA_dP_ana = int_D_DP_omega2_r(space, space_geo, mesh, omega, rho, dCdP);

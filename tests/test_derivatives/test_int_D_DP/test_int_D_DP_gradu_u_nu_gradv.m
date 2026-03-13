@@ -21,7 +21,8 @@ mat = test_MAT_M27();
 u = rand(space.ndof, 1)*1e-2;
 K = int_gradu_u_nu_gradv(space, space, mesh, u, mat);
 
-dCdP = getdCdP(@GEO_Test, allParams, testParams, space_geo_mp);
+params_dCdP = test_params2struct(testParams);
+dCdP = getdCdP(@GEO_Test, allParams, params_dCdP, space_geo_mp);
 
 %%
 dK_dP_ana = int_D_DP_gradu_u_nu_gradv(space, space, space_geo, mesh, u, dCdP, mat);

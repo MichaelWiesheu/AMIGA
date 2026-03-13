@@ -22,7 +22,8 @@ E  =  1e6; nu = 0.3;
 C = E/((1+nu)*(1-2*nu))* [1-nu, nu, 0; nu, 1-nu, 0; 0, 0, (1-2*nu)/2];
 Ku = int_ev_C_eu(space, space, mesh, C)*u;
 
-dCdP = getdCdP(@GEO_Test, allParams, testParams, space_geo_mp);
+params_dCdP = test_params2struct(testParams);
+dCdP = getdCdP(@GEO_Test, allParams, params_dCdP, space_geo_mp);
 
 %%
 dK_dP_ana = int_D_DP_ev_C_eu_u(space, space, space_geo, mesh, C, u, dCdP);

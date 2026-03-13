@@ -19,7 +19,8 @@ ControlPoints = test_modify_surface(srf, space_geo_mp, space_geo.ndof);
 
 A = int_Omega(mesh);
 
-dCdP = getdCdP(@GEO_Test, allParams, testParams, space_geo_mp);
+params_dCdP = test_params2struct(testParams);
+dCdP = getdCdP(@GEO_Test, allParams, params_dCdP, space_geo_mp);
 
 %%
 dA_dP_ana = int_D_DP_Omega(space_geo, mesh, dCdP);

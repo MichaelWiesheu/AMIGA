@@ -18,8 +18,6 @@ args = namedargs2cell(testParams);
 
 mat = test_MAT_M27();
 
-dCdP = getdCdP(@GEO_Test, allParams, testParams, space_geo_mp);
-
 rng(42);
 u = rand(space.ndof, 1)*1e-2;
 v = rand(space.ndof, 1)*1e-2;

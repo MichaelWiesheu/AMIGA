@@ -22,7 +22,8 @@ rng(42);
 z = rand(space.ndof, 1);
 K = z'*int_gradv_Br_bot(space, mesh, mat);
 
-dCdP = getdCdP(@GEO_Test, allParams, testParams, space_geo_mp);
+params_dCdP = test_params2struct(testParams);
+dCdP = getdCdP(@GEO_Test, allParams, params_dCdP, space_geo_mp);
 
 %%
 dK_dP_ana = int_D_DP_gradv_v_Br_bot(space, space_geo, mesh, z, dCdP, mat);

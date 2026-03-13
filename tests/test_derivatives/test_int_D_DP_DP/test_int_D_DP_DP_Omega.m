@@ -17,8 +17,9 @@ args = namedargs2cell(testParams);
 [space, mesh, space_geo, space_geo_mp] = test_generate_spaces(srf);
 ControlPoints = test_modify_surface(srf, space_geo_mp, space_geo.ndof);
 
-dCdP = getdCdP(@GEO_Test, allParams, testParams, space_geo_mp);
-d2CdP2 = getd2CdP2(@GEO_Test, allParams, testParams, space_geo_mp);
+params_dCdP = test_params2struct(testParams);
+dCdP = getdCdP(@GEO_Test, allParams, params_dCdP, space_geo_mp);
+d2CdP2 = getd2CdP2(@GEO_Test, allParams, params_dCdP, space_geo_mp);
 
 dAdP = int_D_DP_Omega(space_geo, mesh, dCdP);
 
@@ -38,7 +39,8 @@ for iParam = 1:nParams
     srf1 = GEO_Test("preview", false, args{:});
     
     [space1, mesh1, space_geo1, space_geo_mp1] = test_generate_spaces(srf1);
-    dCdP1 = getdCdP(@GEO_Test, allParams, testParams1, space_geo_mp1);
+    params_dCdP1 = test_params2struct(testParams1);
+    dCdP1 = getdCdP(@GEO_Test, allParams, params_dCdP1, space_geo_mp1);
 
     dAdP1 = int_D_DP_Omega(space_geo1, mesh1, dCdP1); 
     

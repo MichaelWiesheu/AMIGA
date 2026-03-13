@@ -17,8 +17,9 @@ args = namedargs2cell(testParams);
 [space, mesh, space_geo, space_geo_mp] = test_generate_spaces(srf, "Subdivisions", [5,5]);
 ControlPoints = test_modify_surface(srf, space_geo_mp, space_geo.ndof);
 
-dCdP = getdCdP(@GEO_Test, allParams, testParams, space_geo_mp);
-d2CdP2 = getd2CdP2(@GEO_Test, allParams, testParams, space_geo_mp);
+params_dCdP = test_params2struct(testParams);
+dCdP = getdCdP(@GEO_Test, allParams, params_dCdP, space_geo_mp);
+d2CdP2 = getd2CdP2(@GEO_Test, allParams, params_dCdP, space_geo_mp);
 
 rng(42);
 u = rand(space.ndof, 1)*1e-1;
@@ -45,7 +46,8 @@ for iParam = 1:nParams
     srf1 = GEO_Test("preview", false, args{:});
     
     [space1, mesh1, space_geo1, space_geo_mp1] = test_generate_spaces(srf1, "Subdivisions", [5,5]);
-    dCdP1 = getdCdP(@GEO_Test, allParams, testParams1, space_geo_mp1);
+    params_dCdP1 = test_params2struct(testParams1);
+    dCdP1 = getdCdP(@GEO_Test, allParams, params_dCdP1, space_geo_mp1);
 
     dKdP1 = int_D_DP_gradu_u_nu_gradv_v(space1, space1, space_geo1, mesh1, u, v, dCdP1, mat);
     

@@ -19,7 +19,7 @@ Test-Circuits:
   script:
     - module load matlab
     - cd "./tests/test_circuit"
-    - matlab -nodesktop -wait -r test_circuits.m
+    - matlab -nodesktop -wait -r test_circuits
   tags:
     - linux
     
@@ -28,7 +28,7 @@ Test-HarmonicMortaring:
   script:
     - module load matlab
     - cd "./tests/test_HarmonicMortaring"
-    - matlab -nodesktop -wait -r test_HM.m
+    - matlab -nodesktop -wait -r test_HM
   tags:
     - linux
     
@@ -37,7 +37,7 @@ Test-AirGapElement:
   script:
     - module load matlab
     - cd "./tests/test_AirGapElement"
-    - matlab -nodesktop -wait -r test_AirGap.m
+    - matlab -nodesktop -wait -r test_AirGap
   tags:
     - linux
     

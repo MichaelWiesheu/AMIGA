@@ -1,3 +1,10 @@
+clear all; close all; clc
+restoredefaultpath
+
+addpath(genpath("../../"));
+
+%%
+
 T = 3;
 N = 300;
 ts = linspace(0, T, N);

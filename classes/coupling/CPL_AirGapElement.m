@@ -80,7 +80,7 @@ classdef CPL_AirGapElement < EQS_Element
             elseif type == "automatic"
                 if isempty(args.Symmetry)
                     args.Symmetry = round(2*pi*obj.CouplingInterface1.Radius/obj.CouplingInterface1.ArcLength);
-                    fprintf('Symmetry automatically set to %i \n', args.Symmetry);
+                    fprintf('Symmetry automatically set to %i. \n', args.Symmetry);
                 end
                 maxDofs = args.DofRatio*min(obj.CouplingInterface1.NumberBoundaryDOFs, obj.CouplingInterface2.NumberBoundaryDOFs);
                 nharm = maxDofs/2;

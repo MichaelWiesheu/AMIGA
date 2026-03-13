@@ -26,7 +26,7 @@ classdef MONA_StrandedConductor < EQS_Element & MNA_CircuitInterface
             if obj.Conductivity ~= 0
                 material.setConductivity(0);
                 obj.Conductivity = 0;
-                warning('MONA_StrandedConductor: The conductivity of the connected material is set to 0');
+                warning('MONA_StrandedConductor: The conductivity of the connected material is set to 0.');
             end
             obj.NumberDOF = 1;
             obj.addExternalElement(material.Region, material.Space.gnum);
@@ -99,23 +99,23 @@ classdef MONA_StrandedConductor < EQS_Element & MNA_CircuitInterface
         function calculateResistance(obj, resistance, wireDiameter, fillFactor, sigma)
             if ~isempty(resistance)
                 obj.Rcoil = resistance;
-                fprintf('MONA_StrandedConductor: Manually set phase resistance to %.4g\n', obj.Rcoil);
+                fprintf('MONA_StrandedConductor: Manually set phase resistance to %.4g. \n', obj.Rcoil);
             elseif ~isempty(wireDiameter) && ~isempty(sigma)
                 wireCrossSection = wireDiameter^2*pi/4;
                 nPhases = numel(obj.Phases);
                 obj.Rcoil = obj.ParentRegion.Length*nPhases*obj.NumberWindings/(sigma*wireCrossSection);
                 fprintf(['MONA_StrandedConductor: Automatically calculated phase resistance with wire ' ...
-                    'diameter %.4g, and conductivity %.4g to be %.4g\n'], wireDiameter, sigma, obj.Rcoil);
+                    'diameter %.4g, and conductivity %.4g to be %.4g. \n'], wireDiameter, sigma, obj.Rcoil);
             elseif ~isempty(fillFactor) && ~isempty(sigma)
                 phaseArea = obj.Phases(1).Area;
                 wireCrossSection = phaseArea*fillFactor/obj.NumberWindings;
                 nPhases = numel(obj.Phases);
                 obj.Rcoil = obj.ParentRegion.Length*nPhases*obj.NumberWindings/(sigma*wireCrossSection);
                 fprintf(['MONA_StrandedConductor: Automatically calculated phase resistance with fill ' ...
-                    'factor %.4g, wire diameter %.4g, and conductivity %.4g to be %.4g\n'], fillFactor, sqrt(wireCrossSection*4/pi), sigma, obj.Rcoil);
+                    'factor %.4g, wire diameter %.4g, and conductivity %.4g to be %.4g. \n'], fillFactor, sqrt(wireCrossSection*4/pi), sigma, obj.Rcoil);
             else
                 obj.Rcoil = 0;
-                fprintf('MONA_StrandedConductor: No further resistance specified. Automatically set phase resistance to %.4g\n', obj.Rcoil);
+                fprintf('MONA_StrandedConductor: No further resistance specified. Automatically set phase resistance to %.4g. \n', obj.Rcoil);
             end
         end
 

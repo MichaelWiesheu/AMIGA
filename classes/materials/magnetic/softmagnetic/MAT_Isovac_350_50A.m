@@ -6,7 +6,7 @@ classdef MAT_Isovac_350_50A < MAT_Magnetic
                 region 
                 number 
                 args.LaminationThickness = 0.5e-3;
-                args.FillFactor = 0.95;
+                args.FillFactor = 0.96;
             end
             obj@MAT_Magnetic(region, number, "LaminationThickness", args.LaminationThickness, "FillFactor", args.FillFactor);
             obj.setRelativePermeability(6000);

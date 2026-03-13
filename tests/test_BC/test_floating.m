@@ -16,7 +16,7 @@ magSim.importSurface(srf);
 magSim.resetMaterials()
 Iron1 = MAT_Magnetic(magSim, 1, "RelativePermeability", 4000);
 Iron2 = MAT_Magnetic(magSim, 3, "RelativePermeability", 4000);
-Magnet1 = MAT_Magnet(magSim, 2, pi/2, "Remanence", 1.4);
+Magnet1 = MAT_Magnetic(magSim, 2, "MagnetizationDirection", pi/2, "Remanence", 1.4, "PlotColor", TUDa_getColor("3a"));
 magSim.setEvaluationPoints([0.5; 1.5])
 
 %%
@@ -25,8 +25,8 @@ magSim.plotBoundaryNumbers()
 
 %%
 magSim.resetBoundaryConditions()
-bd1 = IGA_BCfloating(magSim, [1,4,6]);
-bd2 = IGA_BCdirichlet(magSim, [2,5,7], "value", 10);
+bc1 = IGA_BCfloating(magSim, [1,4,6]);
+bc2 = IGA_BCdirichlet(magSim, [2,5,7], "value", 10);
 
 %%
 solver = EQS_System();

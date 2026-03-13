@@ -6,13 +6,12 @@ addpath(genpath("../../../"));
 %% Rotor Field
 [srfRotor, regionsRotor, boundariesRotor, paramsRotor] = GEO_IMrotor_C_1(preview=false);
 % Discretization
-RotorField = IGA_RegionMagnetic([6,6], [2,2], 0.1, "Symmetry", 4);
+RotorField = IGA_RegionMagnetic([3,3], [3,3], 0.1, "Symmetry", 4);
 RotorField.importSurface(srfRotor, regionsRotor, boundariesRotor);
 % Materials
 RotorField.resetMaterials();
-RotorCore = MAT_Magnetic(RotorField, 1, "FEMMname", "M-27 Steel", "LaminationThickness", 0.5e-3, "FillFactor", 0.95);
+RotorCore = MAT_Isovac_800_50A(RotorField, 1);
 RotorCore.setLinear(true);
-RotorCore.setRelativePermeability(2000);
 MAT_Air(RotorField, 2);
 RotorBars = MAT_Aluminum(RotorField, 3:9);
 RotorBars.setConductivity(30e6);
@@ -22,9 +21,10 @@ IGA_BCdirichlet(RotorField, 1);
 IGA_BCantiPeriodic(RotorField, 3, 4);
 
 %% Rotor Circuit
-Rring = 1.0e-6;
-Radd = 3.0e-6;
-Lring = 2.2e-8;
+% estimated end ring values
+Rring = 0.8e-6;
+Radd = 5e-6;
+Lring = 3e-8; 
 
 RotorCircuit = MNA();
 RotorCircuit.addNodes(1:35);
@@ -60,13 +60,12 @@ end
 %% Stator Field
 [srfStator, regionsStator, boundariesStator, paramsStator] = GEO_DISstator_1(preview=false);
 % Discretization
-StatorField = IGA_RegionMagnetic([5, 5], [2,2], 0.1, "Symmetry", 4);
+StatorField = IGA_RegionMagnetic([2, 2], [3, 3], 0.1, "Symmetry", 4);
 StatorField.importSurface(srfStator, regionsStator, boundariesStator);
 % Materials
-StatorField.resetMaterials();
-StatorCore = MAT_Magnetic(StatorField, 1, "FEMMname", "M-27 Steel", "LaminationThickness", 0.5e-3, "FillFactor", 0.95);
+StatorField.resetMaterials(); 
+StatorCore = MAT_Isovac_800_50A(StatorField, 1);
 StatorCore.setLinear(true);
-StatorCore.setRelativePermeability(2000);
 MAT_Air(StatorField, 2);
 StatorWindings = MAT_Copper(StatorField, 3:20);
 StatorWindings.setConductivity(0);
@@ -84,10 +83,10 @@ omega = 2*pi*50;
 
 StatorCircuit = MNA();
 StatorCircuit.addNodes(0:10);
-threephase = @(Veff, phi) Veff*exp(1i*phi);
-VoltageSourceU = MNA_VoltageSource(@(t)threephase(Vmax, 0));
-VoltageSourceV = MNA_VoltageSource(@(t)threephase(Vmax, -2/3*pi));
-VoltageSourceW = MNA_VoltageSource(@(t)threephase(Vmax, 2/3*pi));
+
+VoltageSourceU = MNA_VoltageSource(sineWave(Vmax, omega, 0));
+VoltageSourceV = MNA_VoltageSource(sineWave(Vmax, omega, -2/3*pi));
+VoltageSourceW = MNA_VoltageSource(sineWave(Vmax, omega, 2/3*pi));
 
 StatorCircuit.addElement(VoltageSourceU, [0, 1]);
 StatorCircuit.addElement(VoltageSourceV, [0, 4]);
@@ -138,7 +137,7 @@ Stator.addElement(PhaseW);
 
 %% Rotor-Stator Coupling
 Coupling = CPL_HarmonicMortaring(RotorField, 2, StatorField, 2);
-Coupling.setHarmonics("automatic", "SymmetryType", "antiperiodic", "DofRatio", 0.4);
+Coupling.setHarmonics("automatic", "SymmetryType", "antiperiodic", "DofRatio", 0.8);
 
 %% Full Simulation
 MotorSim = EQS_System();
@@ -161,24 +160,25 @@ end
 % exportgraphics(gcf, "IM.png")
 
 %% Speed-Torque curve
-freq = 50;                     % frequency
-pp = 2;                        % pole pairs
+f_stator = 50;                     % frequency
+pp = 2;                            % pole pairs
 poles = pp*2;
-omega_st = 2*pi*freq;          % stator excitation frequency
-omega_syn = omega_st/pp;       % rotor synchronous speed
+omega_st = 2*pi*f_stator;          % stator excitation frequency
+omega_syn = omega_st/pp;           % rotor synchronous speed
 
-Stator.setOmega(omega_st);
-Coupling.setOmega(omega_st);
+Stator.setFundamentalFrequency(f_stator);
+Coupling.setFundamentalFrequency(f_stator);
 
 Slips = linspace(-1, 1, 100);
+Slips = linspace(-1, 1, 2);
 Torques = zeros(size(Slips));
 
 progressbar('Slip Sweep: ')
 for iSlip = 1:numel(Slips)
     progressbar(iSlip/numel(Slips));
     s = Slips(iSlip);               % slip
-    omega_rt = omega_st*s;          % rotor magnet field frequency
-    Rotor.setOmega(omega_rt);
+    f_rotor = f_stator*s;           % rotor magnetic field frequency
+    Rotor.setFundamentalFrequency(f_rotor);
     mytimer("Slip", "start");
     MotorSim.solveHarmonic("Verbose", false);
     mytimer("Slip", "stop");
@@ -206,20 +206,19 @@ load("Locked_rotor_data.mat")
 
 %% Locked Rotor (LR): Voltage/Frequency Sweep
 nFreq = 5;                              % fixed by measurements
-nVoltages = 20;                         % simulation sweep for voltages
+nVoltages = 5;                         % simulation sweep for voltages
 TorquesLR = zeros(nFreq, nVoltages);
 VoltagesLR = zeros(nFreq, nVoltages);
 
 progressbar('Locked Rotor: Voltage/Frequency Sweep')
-MotorSim.NewtonTolerance = 1e-6;
+
 iSim = 0;
 for iFrequency = 1:nFreq
     frequencies = LRs(iFrequency).f;
     f = frequencies(1);
     omega = 2*pi*f;
-
     % locked rotor: same frequency for all elements
-    MotorSim.setOmega(omega);
+    MotorSim.setFundamentalFrequency(f);
 
     vMeasured = LRs(iFrequency).Vs;
     voltages = linspace(min(vMeasured)*0.9, max(vMeasured)*1.1, nVoltages);
@@ -228,9 +227,9 @@ for iFrequency = 1:nFreq
     for iVoltage = 1:numel(voltages)
         Vmax = voltages(iVoltage) *sqrt(2) / poles;
         % update voltage sources
-        VoltageSourceU.Voltage = @(t)threephase(Vmax, 0);
-        VoltageSourceV.Voltage = @(t)threephase(Vmax, -2/3*pi);
-        VoltageSourceW.Voltage = @(t)threephase(Vmax, 2/3*pi);
+        VoltageSourceU.Voltage = sineWave(Vmax, omega, 0);
+        VoltageSourceV.Voltage = sineWave(Vmax, omega, -2/3*pi);
+        VoltageSourceW.Voltage = sineWave(Vmax, omega, 2/3*pi);
 
         mytimer("Voltage", "start");
         MotorSim.solveHarmonic("Verbose", false);
@@ -269,5 +268,5 @@ for iFrequency = 1:nFreq
     vSimulated = VoltagesLR(iFrequency,:);
     tSimulated = TorquesLR(iFrequency, :);
     error = mean(abs(interp1(vSimulated, tSimulated, vMeasured) - tMeasured)./tMeasured);
-    assert(error< 0.1);
+    assert(error< 0.06);
 end

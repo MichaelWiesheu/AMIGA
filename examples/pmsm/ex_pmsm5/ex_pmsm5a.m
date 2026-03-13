@@ -34,8 +34,8 @@ IGA_BCantiPeriodic(Rotor, 3, 4);
 
 %% Stator
 % Geometry call
-% HPNstator();
-Stator_2026();
+HPNstator();
+% Stator_2026();
 % Discretization
 Stator = FEM_RegionMagnetic(0.12);
 Stator.importGMSH_m(msh, 1e-3);  
@@ -119,43 +119,35 @@ Rotor.plotScalar("MagneticVectorPotential", t)
 Stator.plotScalar("MagneticVectorPotential", t)
 
 %%
-PhaseU.plotSolution()
-PhaseV.plotSolution()
-PhaseW.plotSolution()
-
-%% Core losses (not including magnet)
-AzRt = Rotor.Solution.Values;
-AzSt = Stator.Solution.Values;
-
-rpms = linspace(0, 10000, 100);
-omegasMech = 2*pi*rpms/60;
-
-% time in which the solution of the system is obtained
-dTs = sum(gradient(angles))./omegasMech; 
-[Pcrt, Phrt] = int_steinmetz(RotorCore.Space, RotorCore.Mesh, dTs, AzRt(RotorCore.Space.gnum, :), "length", Rotor.Length, "ke", 7.4e-5, "kh", 0.02, "alpha", 1.26, "beta", 1.78);
-[Pcst, Phst] = int_steinmetz(StatorCore.Space, StatorCore.Mesh, dTs, AzSt(StatorCore.Space.gnum, :), "length", Stator.Length, "ke", 7.4e-5, "kh", 0.02, "alpha", 1.26, "beta", 1.78);
-
-%%
-figure
-hold on
-grid on
-plot(rpms, Pcrt);
-plot(rpms, Phrt);
-plot(rpms, Pcst);
-plot(rpms, Phst);
-legend(["Rotor classical losses", "Rotor hysteresis losses", "Stator classical losses", "Stator hysteresis losses"]);
-xlabel("RPM")
-ylabel("loss (W)")
-
-%%
-% Motor.solveHarmonicBalance(pi/2, [], [0,1,2], [1,2], 50);
+% PhaseU.plotSolution()
+% PhaseV.plotSolution()
+% PhaseW.plotSolution()
+% 
+% %% Core losses (not including magnet)
+% AzRt = Rotor.Solution.Values;
+% AzSt = Stator.Solution.Values;
+% 
+% rpms = linspace(0, 10000, 100);
+% omegasMech = 2*pi*rpms/60;
+% 
+% % time in which the solution of the system is obtained
+% dTs = sum(gradient(angles))./omegasMech; 
+% [Pcrt, Phrt] = int_steinmetz(RotorCore.Space, RotorCore.Mesh, dTs, AzRt(RotorCore.Space.gnum, :), "length", Rotor.Length, "ke", 7.4e-5, "kh", 0.02, "alpha", 1.26, "beta", 1.78);
+% [Pcst, Phst] = int_steinmetz(StatorCore.Space, StatorCore.Mesh, dTs, AzSt(StatorCore.Space.gnum, :), "length", Stator.Length, "ke", 7.4e-5, "kh", 0.02, "alpha", 1.26, "beta", 1.78);
 % 
 % %%
-% PhaseU.plotSolution();
-% PhaseV.plotSolution();
-% PhaseW.plotSolution();
-% 
-% %%
+% figure
+% hold on
+% grid on
+% plot(rpms, Pcrt);
+% plot(rpms, Phrt);
+% plot(rpms, Pcst);
+% plot(rpms, Phst);
+% legend(["Rotor classical losses", "Rotor hysteresis losses", "Stator classical losses", "Stator hysteresis losses"]);
+% xlabel("RPM")
+% ylabel("loss (W)")
+
+%%
 % Motor.plotMagneticFluxDensity(0.1)
 
 

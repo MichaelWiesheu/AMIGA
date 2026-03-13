@@ -35,7 +35,7 @@ Region.solveStatic();
 B_IGA = Region.Solution.EvaluationBmag';
 B_FEMM = [0.519564, 0.178879, 1.297];
 
-assert(all(abs(Beval - B_FEMM) < 0.03));
+assert(all(abs(B_IGA - B_FEMM) < 0.03));
 
 %%
 Region.plotMagneticFluxDensity();

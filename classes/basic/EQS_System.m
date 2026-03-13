@@ -265,9 +265,9 @@ classdef  EQS_System < EQS_Element
             K_HB = reshape(reshape(obj.K, [], 1) + (0:nHarm-1)*obj.NumberDOF, [] ,1);
             R_HB = reshape(reshape(obj.R, [], 1) + (0:nHarm-1)*obj.NumberDOF, [] ,1);
             [rowsG, colsG, valsG] = find(G);
-            allRowsG = reshape(rowsG + (0:nHarm-1)*nR, [] ,1);
-            allColsG = reshape(colsG + (0:nHarm-1)*nK, [] ,1);
-            allValsG = repmat(valsG, nHarm, 1);
+            allRowsG = reshape(reshape(rowsG, [], 1) + (0:nHarm-1)*nR, [] ,1);
+            allColsG = reshape(reshape(colsG, [], 1) + (0:nHarm-1)*nK, [] ,1);
+            allValsG = repmat(reshape(valsG, [], 1), nHarm, 1);
             G_HB = sparse(allRowsG, allColsG, allValsG, nR*nHarm, nK*nHarm);
             % consistent
             if isempty(y0hat)

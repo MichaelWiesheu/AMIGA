@@ -1,28 +1,28 @@
 try 
     run("test_fourier1.m")
-catch
-    disp('An error has been found in test_fourier1')
+catch e
+    fprintf('Error when executing file %s. \n Identifier: %s \n Message: %s. \n', 'test_fourier1.m', e.identifier, e.message);
     exit(1)
 end
 
 try 
     run("test_fourier2.m")
-catch
-    disp('An error has been found in test_fourier2')
+catch e
+    fprintf('Error when executing file %s. \n Identifier: %s \n Message: %s. \n', 'test_fourier2.m', e.identifier, e.message);
     exit(1)
 end
 
 try 
     run("test_magnet_nonlin1.m")
-catch
-    disp('An error has been found in test_magnet_nonlin1')
+catch e
+    fprintf('Error when executing file %s. \n Identifier: %s \n Message: %s. \n', 'test_magnet_nonlin1.m', e.identifier, e.message);
     exit(1)
 end
 
 try 
     run("test_magnet_nonlin2.m")
-catch
-    disp('An error has been found in test_magnet_nonlin2')
+catch e
+    fprintf('Error when executing file %s. \n Identifier: %s \n Message: %s. \n', 'test_magnet_nonlin2.m', e.identifier, e.message);
     exit(1)
 end
 

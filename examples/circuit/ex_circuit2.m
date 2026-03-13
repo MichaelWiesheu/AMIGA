@@ -27,9 +27,8 @@ L_transient_time = L1.Solution.Time;
 L_transient_current = L1.Solution.Current;
 
 %% Harmonic Case
-V1.Voltage = @(t) -1i;
-Circuit.setOmega(2*pi*f);
-Circuit.solveHarmonic();
+Circuit.setFundamentalFrequency(f);
+Circuit.solveHarmonic("HarmonicsCos", [0,1,2], "HarmonicsSin", [1,2], "NumberPostprocessPeriods", 4);
 L_harmonic_time = L1.Solution.Time;
 L_harmonic_current = L1.Solution.Current;
 

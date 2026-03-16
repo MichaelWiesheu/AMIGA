@@ -50,7 +50,7 @@ function [srf, regions, boundaries, params] = GEO_Transformer2(params)
     regions.Phase3up = [10];
     regions.Phase3down = [12];
 
-    regions.Windings = [2,4,6,8,10,12];
+    % regions.Windings = [2,4,6,8,10,12];
 
     boundaries.Dirichlet.patches = [1,13,14,26,27,39,40,40:52,52];
     boundaries.Dirichlet.sides = [1,2,1,2,1,2,1,repmat(4,1,13),2];

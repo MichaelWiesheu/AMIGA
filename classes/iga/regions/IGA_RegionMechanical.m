@@ -381,6 +381,7 @@ classdef IGA_RegionMechanical < IGA_Region
             end
             obj.PlotTool.updateLines(args.FigureName, args.ValueName, "Boundaries", "LineWidth", args.LineWidthBoundaries, "EdgeColor", args.ColorBoundaries);
         end
-    
+
+        % TBD plotMesh update!
     end
 end

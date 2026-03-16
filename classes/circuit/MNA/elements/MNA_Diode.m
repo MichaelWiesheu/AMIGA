@@ -48,6 +48,7 @@ classdef MNA_Diode < EQS_Element
             v = [1, -1]*ys(1:2,:);
             obj.Solution.Voltage = v;
             obj.Solution.Current = obj.Is*(exp((v)/obj.Vth) -1) + (v)/obj.Rpar;
+            obj.Solution.PowerLoss = -obj.Solution.Voltage.*obj.Solution.Current;
         end
 
         function plotSolution(obj)

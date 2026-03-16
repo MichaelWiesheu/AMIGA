@@ -214,6 +214,7 @@ classdef IGA_RegionMagnetic < IGA_Region
                 t (1,1) double = 0;
                 plotRemanence (1,1) logical = true;
                 args.FocusFigure (1,1) logical = true;
+                args.EdgeColor = "none";
                 args.FigureName = "Geometry";
                 args.ValueName = "Geometry";
                 args.StoreName = "Geometry";
@@ -293,9 +294,11 @@ classdef IGA_RegionMagnetic < IGA_Region
             obj.Solution.Values = ys;
             obj.Solution.ValuesDer = ysprime;
             % point evaluations
-            if ~isempty(obj.EvaluationShapeValues)
-                obj.Solution.EvaluationBmag = squeeze(sum((sum(double(obj.EvaluationShapeValues{2}).*permute(ys, [4,3,1,2]), 3)).^2, 2).^0.5);
-                obj.Solution.EvaluationAz = obj.EvaluationShapeValues{1}*ys;
+            if ~isempty(obj.EvaluationSpace)
+                obj.Solution.EvaluationAz = postprocess_magnetic(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "Az");
+                obj.Solution.EvaluationBx = postprocess_magnetic(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "Bx");
+                obj.Solution.EvaluationBy = postprocess_magnetic(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "By");
+                obj.Solution.EvaluationBmag = postprocess_magnetic(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "Bmag");
             end
         end
 

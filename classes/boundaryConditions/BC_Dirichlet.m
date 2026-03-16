@@ -26,15 +26,15 @@ classdef BC_Dirichlet < BC
 
         function [b, db] = getBCvalues(obj, t)
             if isa(obj.Value, "function_handle")
-                b = ones(numel(obj.RemoveDOFs),1)*obj.Value(t);
+                b = ones(numel(obj.RemoveDOFs), 1) * obj.Value(t);
             else
-                b = ones(numel(obj.RemoveDOFs),1)*obj.Value;
+                b = ones(numel(obj.RemoveDOFs), 1) * obj.Value;
             end
 
             if isa(obj.ValueDerivative, "function_handle")
-                db = ones(numel(obj.RemoveDOFs),1)*obj.ValueDerivative(t);
+                db = ones(numel(obj.RemoveDOFs), 1) * obj.ValueDerivative(t);
             else
-                db = ones(numel(obj.RemoveDOFs),1)*obj.ValueDerivative;
+                db = ones(numel(obj.RemoveDOFs), 1) * obj.ValueDerivative;
             end
         end
     end

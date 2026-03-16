@@ -17,7 +17,7 @@ srf1(2) = nrbruled(nrbcirc(r1, [0,0], pi, 2*pi), nrbcirc(r2, [0,0], pi, 2*pi));
 
 %%
 l = 0.5;
-Region1 = IGA_RegionMagnetic([15, 15], [2,2], l);
+Region1 = IGA_RegionMagnetic([25, 25], [7, 7], l);
 Region1.importSurface(srf1);
 Region1.calculatePlotPoints([15, 15]);
 

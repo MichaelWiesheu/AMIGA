@@ -22,19 +22,18 @@ classdef IGA_Region < EQS_System
         SpacesGeo, SpacesGeoEval;           % space of mapping functions for the geometry
         Meshes, MeshesEval;                 % mesh stores partition of domain and quadrature rule
 
+        EvaluationMesh; EvaluationSpace;            % mesh and space for evaluations at certain points
+
         NumberRegions, NumberBoundaries;
         Regions = struct('Name', {}, 'Patches', {}, 'Material', {});
         Boundaries = struct('Name', {}, 'Patches', {}, 'Sides', {});
-        
-        EvaluationPointsParam, EvaluationPatches;       % parametric points and values for postprocessing evaluation
-        EvaluationShapeValues;        % shape values
-        PlotValuesNeedUpdate = true;
 
         % plotting
         PlotResolution = [5, 5];
         RotationAngle = 0;      % current rotation angle of geometry
         PlotAngle = 0;          % angle when geometry was last plotted, if ~=RotationAngle, update plot points
         PlotTool;
+        PlotValuesNeedUpdate = true;
     end
 
     methods (Abstract)
@@ -88,13 +87,16 @@ classdef IGA_Region < EQS_System
             regionNames = fieldnames(regions);
             obj.NumberRegions = numel(regionNames);
             % add region information
+            regionsCheck = [];
             for iRegion = 1:numel(regionNames)
                 obj.Regions(iRegion).Name = regionNames{iRegion};
                 obj.Regions(iRegion).Patches = regions.(regionNames{iRegion});
                 for patch = obj.Regions(iRegion).Patches 
                     obj.Geometry(patch).Region = iRegion;
                 end
+                regionsCheck = [regionsCheck, regions.(regionNames{iRegion})];
             end
+            assert(numel(regionsCheck) == obj.NumberPatches, 'IGA_Region: The specified regions are not uniquely defined!');
             % check material interfaces
             for iInt = 1:numel(obj.PatchInterfaces)
                 if obj.Geometry(obj.PatchInterfaces(iInt).patch1).Region ~= obj.Geometry(obj.PatchInterfaces(iInt).patch2).Region
@@ -184,13 +186,14 @@ classdef IGA_Region < EQS_System
                 regions (1,:) double;
             end
             if ~ismember(regions, 1:obj.NumberRegions)
-                error("IGA_Region:NotValidRegion: Region number %i is not with %i number of regions", regions, obj.NumberRegions);
+                error('IGA_Region:NotValidRegion: Region number %i is not with %i number of regions', regions, obj.NumberRegions);
             end
-            % if ~isempty(obj.Regions(regions).Material)
-            %     warning("IGA_Region:DuplicateMaterial: Material for region %i was overwritten", regions);
-            %     "TBD really overwrite material, remove element or overwrite element"
-            %     % resetMaterials(region)
-            % end
+            for reg = regions
+                if ~isempty(obj.Regions(reg).Material)
+                    error('IGA_Region:DuplicateMaterial: Region number %i has already set a material', reg);
+                end
+            end
+            
             for reg = regions
                 obj.Regions(reg).Material = material;
             end
@@ -476,9 +479,16 @@ classdef IGA_Region < EQS_System
                 xParam (2,:) double
                 patchNumbers (1,:) double
             end
-            obj.EvaluationPointsParam = xParam;
-            obj.EvaluationPatches = patchNumbers;
-            obj.EvaluationShapeValues = shp_eval_mp(obj.Spaces, obj.Geometry, xParam, patchNumbers, {'value', 'gradient'});
+            nPoints = size(xParam, 2);
+            MeshesPoints = cell(nPoints, 1);
+            SpacesPoints = cell(nPoints, 1);
+            for iPoint = 1:nPoints
+                patchNr = patchNumbers(iPoint);
+                point = {xParam(1,iPoint), xParam(2, iPoint)};
+                [MeshesPoints{iPoint}, SpacesPoints{iPoint}] = sp_eval_pnts(obj.Spaces.sp_patch{patchNr}, obj.Geometry(patchNr), point); 
+            end
+            obj.EvaluationMesh = MESH_2D(MeshesPoints, "Length", obj.Length);
+            obj.EvaluationSpace = SPACE_2D(SpacesPoints, obj.Spaces.gnum(patchNumbers), obj.Spaces.ncomp);
         end
         
         function [G, H] = getBCmatrices(obj)
@@ -493,22 +503,23 @@ classdef IGA_Region < EQS_System
             [b, db] = getBCvalues@EQS_Element(obj, t);
         end
 
-        function W = OmegaMatrix(obj)
-            W = obj.omega * speye(obj.NumberDOF);
-        end
-
         %%%%%%%%%%%%%%%% plots
         function plotGeometry(obj, t, args)
             arguments
                 obj
                 t (1,1) double = 0;
                 args.FocusFigure (1,1) logical = true;
+                args.EdgeColor = "none";
                 args.FigureName = "Geometry";
                 args.ValueName = "Geometry";
                 args.StoreName = "Geometry";
             end
             
             obj.plotRegions(t, "FigureName", args.FigureName, "ValueName", args.ValueName, "StoreName", args.StoreName, "FocusFigure", args.FocusFigure);
+            if (isstring(args.EdgeColor) && args.EdgeColor ~= "none") || (isfield(obj.PlotTool.LinesPlot, args.FigureName) && isfield(obj.PlotTool.LinesPlot.(args.FigureName), args.ValueName) && isfield(obj.PlotTool.LinesPlot.(args.FigureName).(args.ValueName) , "Mesh"))
+                obj.plotMesh(t, "FigureName", args.FigureName, "ValueName", args.ValueName, "Color", args.EdgeColor);
+            end
+            
             obj.plotBoundary(t, "FigureName", args.FigureName, "ValueName", args.ValueName, "FocusFigure", args.FocusFigure);
             daspect([1,1,1]);
             % axis equal
@@ -617,8 +628,8 @@ classdef IGA_Region < EQS_System
                 obj 
                 t (1,1) double = 0;
                 args.FigureName = "Geometry";
-                args.ValueName = "Mesh";
-                args.LineWidth = 1.5;
+                args.ValueName = "Geometry";
+                args.LineWidth = 0.5;
                 args.Color = [0.5, 0.5, 0.5];
                 args.Resolution = 10;
                 args.Patches = 1:obj.NumberPatches;
@@ -634,7 +645,6 @@ classdef IGA_Region < EQS_System
                     xy = msh.map({knot_vals, knt})' * [cos(obj.PlotAngle), sin(obj.PlotAngle); -sin(obj.PlotAngle), cos(obj.PlotAngle)];
                     linesValsX = [linesValsX; [xy(1:end-1, 1), xy(2:end, 1)]];
                     linesValsY = [linesValsY; [xy(1:end-1, 2), xy(2:end, 2)]];
-                    % line(xy(1,:), xy(2,:), 'Color', [1,1,1]*0.5);
                 end
                 % Y lines
                 for knt = unique(obj.Spaces.sp_patch{patchNr}.knots{1})
@@ -642,16 +652,10 @@ classdef IGA_Region < EQS_System
                     xy = msh.map({knt, knot_vals})' * [cos(obj.PlotAngle), sin(obj.PlotAngle); -sin(obj.PlotAngle), cos(obj.PlotAngle)];
                     linesValsX = [linesValsX; [xy(1:end-1, 1), xy(2:end, 1)]];
                     linesValsY = [linesValsY; [xy(1:end-1, 2), xy(2:end, 2)]];
-                    % line(xy(1,:), xy(2,:), 'Color', [1,1,1]*0.5);
                 end
             end
-
-            % plot boundaries
             obj.PlotTool.initializeLines(args.FigureName, args.ValueName, "Mesh", size(linesValsX), args.FocusFigure);
-            
-            obj.PlotTool.setLines(args.FigureName, args.ValueName, "Mesh", 1, ...
-                "XData", linesValsX, "YData", linesValsY);
-            
+            obj.PlotTool.setLines(args.FigureName, args.ValueName, "Mesh", 1, "XData", linesValsX, "YData", linesValsY);
             obj.PlotTool.updateLines(args.FigureName, args.ValueName, "Mesh", "LineWidth", args.LineWidth, "EdgeColor", args.Color);
         end
         
@@ -874,7 +878,7 @@ classdef IGA_Region < EQS_System
                         break;
                     end
                     if iBnd == numel(obj.PatchBoundaries)
-                        warning('IGA_Region:boundaryNumbers', 'Some boundary numbers were not found! \t Patch: %i \t Side: %i \n', patchNumbers(iPatch) , patchSides(iPatch));
+                        warning('IGA_Region:getBoundaryNumbers', 'Some boundary numbers were not found! \t Patch: %i \t Side: %i \n', patchNumbers(iPatch) , patchSides(iPatch));
                     end
                 end
             end
@@ -919,16 +923,16 @@ classdef IGA_Region < EQS_System
             arguments
                 obj = IGA_Region;
                 args.PlotNumbers (1,1) logical = false;
-                args.Color = "black";
+                args.Color = [0.5, 0.5, 0.5];
                 args.FontSize = 16;
             end
-            xPhysical = zeros(size(obj.EvaluationPointsParam));
-            for iPoint = 1:size(obj.EvaluationPointsParam, 2)
-                xPhysical(:,iPoint) = obj.Meshes.msh_patch{obj.EvaluationPatches(iPoint)}.map(obj.EvaluationPointsParam(:, iPoint));
-            end
-            scatter(xPhysical(1,:), xPhysical(2,:), args.Color, "filled");
-            if args.PlotNumbers
-                text(xPhysical(1,:), xPhysical(2,:), " " +string(1:size(xPhysical,2)), "HorizontalAlignment", "left", "VerticalAlignment", "middle", "FontSize", args.FontSize);
+            if ~isempty(obj.EvaluationMesh)
+                x = reshape(obj.EvaluationMesh.geo_map(1, :, :), 1, []);
+                y = reshape(obj.EvaluationMesh.geo_map(2, :, :), 1, []);
+                scatter(x, y, "filled", "MarkerFaceColor", args.Color);
+                if args.PlotNumbers
+                    text(x, y, " " + string(1:numel(x)), "HorizontalAlignment", "center", "VerticalAlignment", "middle", "FontSize", args.FontSize);
+                end
             end
         end
 

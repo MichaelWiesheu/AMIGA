@@ -1,4 +1,3 @@
-% Right now only for spatially constant values!
 
 classdef FEM_BCdirichlet < FEM_BC & BC_Dirichlet
     properties (Access = public)
@@ -10,8 +9,8 @@ classdef FEM_BCdirichlet < FEM_BC & BC_Dirichlet
             arguments
                 parentElement FEM_Region;
                 boundaryNumbers 
-                args.Value = 0;     %  spatially constant or time dependent value
-                args.DerValue = 0;    % spatially constant or time derivative of value
+                args.Value (1,1) double = 0;       % only constant values so far
+                args.DerValue (1,1) double = 0;    % only constant values so far
             end
             dDOFs = parentElement.getBoundaryDOFs(boundaryNumbers);
             

@@ -13,6 +13,8 @@ Region.importSurface(srf);
 
 Iron = MAT_Magnetic(Region, 1, "RelativePermeability", 10);
 Magnet = MAT_Magnetic(Region, 2, "MagnetizationDirection", 0, "FEMMname", "Cast Alnico 5 (LNG37)", "PlotColor", TUDa_getColor("3d"));
+Iron.setConductivity(0);
+Magnet.setConductivity(0);
 
 IGA_BCdirichlet(Region, [2,5]);
 IGA_BCfloating(Region, [3,6]);

@@ -55,10 +55,6 @@ classdef FEM_Region < EQS_System
         function [b, db] = getBCvalues(obj, t)
             [b, db] = getBCvalues@EQS_Element(obj, t);
         end
-
-        function W = OmegaMatrix(obj)
-            W = obj.omega * speye(obj.NumberDOF);
-        end
             
         function generateMeshes(obj, degreeQuadrature, length)
             for iRegion = 1:obj.NumberRegions
@@ -244,9 +240,14 @@ classdef FEM_Region < EQS_System
                 regions (1,:) double;
             end
             if ~ismember(regions, 1:obj.NumberRegions)
-                error("FEM_Region:NotValidRegion: Region number %i is not with %i number of regions", regions, obj.NumberRegions);
+                error('FEM_Region:NotValidRegion: Region number %i is not with %i number of regions', regions, obj.NumberRegions);
             end
-            % TBD warning if material already set
+            for reg = regions
+                if ~isempty(obj.Regions(reg).Material)
+                    error('IGA_Region:DuplicateMaterial: Region number %i has already set a material', reg);
+                end
+            end
+            
             for reg = regions
                 obj.Regions(reg).Material = material;
             end

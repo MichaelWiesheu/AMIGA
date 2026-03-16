@@ -8,7 +8,7 @@ measurementData = load('proces_performance.mat');
 % Geometry
 [srfRotor, regionsRotor, boundariesRotor, paramsRotor] = GEO_IMrotor_C_1("preview", false);
 % Discretization
-Rotor = IGA_RegionThermal([3, 3], [2,2], 0.1);
+Rotor = IGA_RegionThermal([3, 3], [2,2], 0.1, "Symmetry", 4);
 Rotor.importSurface(srfRotor, regionsRotor, boundariesRotor);
 % Materials
 Rotor.resetMaterials();
@@ -32,7 +32,7 @@ Rotor.setEvaluationPointsParam([0; 0.5], 2);
 % Geometry
 [srfStator, regionsStator, boundariesStator, paramsStator] = GEO_DISstator_1("preview", false);
 % Discretization
-Stator = IGA_RegionThermal([3, 3], [2,2], 0.1);
+Stator = IGA_RegionThermal([3, 3], [2,2], 0.1, "Symmetry", 4);
 Stator.importSurface(srfStator, regionsStator, boundariesStator);
 % Materials
 Stator.resetMaterials();
@@ -53,8 +53,7 @@ IGA_BCperiodic(Stator, 3, 4);
 
 % Excitations
 PowerSpline = pchip(measurementData.timeN(2:end), measurementData.PN(2:end));
-Volume = StatorWindings.getVolume()*4;
-PowerDensity = @(t) ppval(PowerSpline, t)/Volume;
+PowerDensity = @(t) ppval(PowerSpline, t) / StatorWindings.getVolume();
 ExcPower = EXC(StatorWindings);
 ExcPower.setValue(PowerDensity);
 
@@ -124,4 +123,7 @@ ylabel('T in °C')
 %% power over time
 figure
 plot(measurementData.timeN, measurementData.PN)
+title("Power Input")
+xlabel('t in s')
+ylabel('Power in W')
 

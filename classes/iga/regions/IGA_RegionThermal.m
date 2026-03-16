@@ -44,8 +44,8 @@ classdef IGA_RegionThermal < IGA_Region
             obj.Solution.Time = ts;
             obj.Solution.Temperature = ys;
             obj.Solution.TemperaturePrime = ysder;
-            if ~isempty(obj.EvaluationShapeValues)
-                obj.Solution.EvaluationT = reshape(sum(full(obj.EvaluationShapeValues{1}).*permute(ys, [3,1,2]), 2), [], numel(ts));
+            if ~isempty(obj.EvaluationSpace)
+                obj.Solution.EvaluationT = postprocess_thermal(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "T");
             end
         end
 

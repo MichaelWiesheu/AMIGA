@@ -40,6 +40,7 @@ classdef MNA_Inductor < EQS_Element
             obj.Solution.Voltage = [1, -1]*ys(1:2, :);
             obj.Solution.Current = ys(3, :);
             obj.Solution.Power = obj.Solution.Voltage.*obj.Solution.Current;
+            obj.Solution.Energy = 0.5*obj.Inductance.*obj.Solution.Current.^2;
             obj.Solution.Flux = obj.Inductance*obj.Solution.Current;
         end
 

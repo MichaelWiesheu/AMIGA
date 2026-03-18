@@ -17,7 +17,7 @@ end
 
 Region = IGA_RegionMagnetic([30,30], [4,4], 1);
 Region.importSurface(srf);
-Region.calculatePlotPoints([20,20]);
+Region.calculatePlotPoints([11,11]);
 
 Iron = MAT_Magnetic(Region, 1:4, "RelativePermeability", 10);
 Magnet = MAT_Magnetic(Region, 5, "MagnetizationDirection", 0, "FEMMname", "Cast Alnico 5 (LNG37)", "PlotColor", TUDa_getColor("3d"));
@@ -44,3 +44,13 @@ Region.plotMagneticFluxDensity();
 Region.plotScalar("Demagnetization", "FlattenPlot", true);
 colorbar();
 clim([0,1]);
+
+
+%%
+EnergyMagnet = int_energy(Magnet.Space, Magnet.Mesh, Magnet.Solution.Values, Magnet);
+EnergyIron = int_energy(Iron.Space, Iron.Mesh, Iron.Solution.Values, Iron);
+
+assert(abs(EnergyMagnet - 25937.5) < 10);
+assert(abs(EnergyIron - 11109.1) < 2);
+
+% TBD Coenergy

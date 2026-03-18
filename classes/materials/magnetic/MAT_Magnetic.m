@@ -12,8 +12,9 @@ classdef MAT_Magnetic < MAT
     properties(Hidden)
         Mu0 = 4*pi*1e-7;                    % [H/m]
         FastRHSassembly = true;             % [true/false]      Determine if Knonlin is explicicely built (false) or as Knonlin*a at the RHS (true)
-        HBspline, HBsplineDer;              %                   Preevaluated HB-Spline and derivaitves
-        HBsplineDer2, HBsplineInt;          %                   Preevaluated HB-Spline and derivaitves
+        HBspline, HBsplineDer;              %                   Preevaluated HB-Spline and derivatives
+        HBsplineDer2, HBsplineInt;          %                   Preevaluated HB-Spline and derivatives
+        BHspline, BHsplineInt;              %                   Preevaluated BH-Spline and derivatives
         DemagBspline, DemagBsplineDer;      %                   Permanent magnet properties
         CurrentPostprocessing;              %                   Current density for plotting
     end
@@ -341,6 +342,8 @@ classdef MAT_Magnetic < MAT
             obj.HBsplineDer = fnder(obj.HBspline);
             obj.HBsplineDer2 = fnder(obj.HBsplineDer);
             obj.HBsplineInt = fnint(obj.HBspline);
+            obj.BHspline = pchip(obj.Hvalues,BvaluesEffective);
+            obj.BHsplineInt = fnint(obj.BHspline);
         end
 
         function fitDemagnetizationCurve(obj)
@@ -360,23 +363,30 @@ classdef MAT_Magnetic < MAT
             obj.DemagBsplineDer = fnder(obj.DemagBspline);
         end
 
-        function E = getEnergyDensity(obj, Bx, By, ~, ~)
+        function E = getEnergyDensity(obj, Bx, By, x, y)
+            alpha = obj.MagnetizationDirection(x, y);
             B = (Bx.^2 + By.^2).^0.5;
+            Bpar = Bx.*cos(alpha) + By.*sin(alpha);
+            % Bbot = -Bx.*sin(alpha) + By.*cos(alpha);
             if obj.IsLinear
-                E = 1./(2*obj.getPermeability(B)).*B.^2;
+                nu = obj.getReluctivity(B); 
+                E = 0.5.*nu.*(B.^2-obj.Remanence.^2) - obj.Coercivity.*(Bpar - obj.Remanence);
             else
-                E = ppval(obj.HBsplineInt, B);
+                E = ppval(obj.HBsplineInt, B) - ppval(obj.HBsplineInt, obj.Remanence) - obj.Coercivity.*(Bpar - obj.Remanence);
             end
-            % TBD INCLUDE MAGNETIZATION
         end
 
-        function C = getCoenergyDensity(obj, Bx, By, ~, ~)
+        function C = getCoenergyDensity(obj, Bx, By, x, y)
+            alpha = obj.MagnetizationDirection(x, y);
+            B = (Bx.^2 + By.^2).^0.5;
+            Bpar = Bx.*cos(alpha) + By.*sin(alpha);
+            % Bbot = -Bx.*sin(alpha) + By.*cos(alpha);
             if obj.IsLinear
-                C = 1./(2*obj.getPermeability(B)).*B.^2;
+                nu = obj.getReluctivity(B); 
+                C = 0.5.*nu.*(B.^2-obj.Remanence.^2) - obj.Coercivity.*(Bpar - obj.Remanence);
             else
-                C = B.^2./obj.getPermeability(B) - obj.getEnergyDensity(Bx, By);
+                C = ppval(obj.HBsplineInt, B) - ppval(obj.HBsplineInt, obj.Remanence) - obj.Coercivity.*(Bpar - obj.Remanence);
             end
-            % TBD INCLUDE MAGNETIZATION
         end
 
         function D = getDemagnetization(obj, Bx, By, x, y)

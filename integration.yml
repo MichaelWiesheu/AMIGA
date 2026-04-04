@@ -190,6 +190,6 @@ AMIGA-Optimization-Mechanical:
   script:
     - module load matlab
     - cd "./tests"
-    - matlab -nodesktop -wait -r test_optimization_mechanical
+    - matlab -nodesktop -wait -r test_optimization_mech
   tags:
     - linux

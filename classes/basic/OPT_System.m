@@ -231,14 +231,14 @@ classdef  OPT_System < EQS_System & OPT_Element
             end
             mytimer("FirstOrder", "start");
             mytimer("FirstOrder-Build", "start");
-            try
+            % try
                 obj.optimizationUpdate(x);
-            catch e
-                r = NaN(obj.NumberOptimizationResponses, 1); 
-                gradr = NaN(obj.NumberOptimizationResponses, obj.NumberOptimizationParameters); 
-                fprintf(1, 'Error in response function:\n%s',e.identifier);
-                return
-            end
+            % catch e
+            %     r = NaN(obj.NumberOptimizationResponses, 1); 
+            %     gradr = NaN(obj.NumberOptimizationResponses, obj.NumberOptimizationParameters); 
+            %     fprintf(1, 'Error in response function:\n%s',e.identifier);
+            %     return
+            % end
             mytimer("FirstOrder-Build", "stop");
             if isempty(obj.lasty)
                 y0 = zeros(obj.NumberDOF, 1);

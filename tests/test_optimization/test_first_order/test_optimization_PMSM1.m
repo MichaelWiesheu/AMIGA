@@ -7,15 +7,14 @@ addpath(genpath("../../../"));
 mytimer("all", "start");
 % Geometry
 [srfRotor, regionsRotor, boundariesRotor, paramsRotor, mag] = GEO_IPMrotor_I_1(preview=false, RAG=44.5e-3);
-% srfRotor = 'plots/2025-01-22-09-49/RotorOpt3.txt';
 % Discretization
 Rotor = IGA_RegionMagnetic_OPT([3, 3], [2,2], 0.1);
 Rotor.importSurface(srfRotor, regionsRotor, boundariesRotor);
 % Materials
 Rotor.resetMaterials();
-RotorCore = MAT_M27_OPT(Rotor, 1); %MAT_Magnetic_OPT(Rotor, 1, "FEMMname", "M-27", PlotColor=[0.9,0.9,0.9]);
-RotorAir = MAT_Air_2nd(Rotor, 2);
-RotorMagnet = MAT_Magnet_OPT(Rotor, 3, mag, "Remanence", 1.4);
+RotorCore = MAT_Magnetic_OPT(Rotor, 1, "FEMMname", "M-27 Steel", "PlotColor", [0.9,0.9,0.9], "CostPerKG", 2, "Density", 7800);
+RotorAir = MAT_Magnetic_OPT(Rotor, 2, "FEMMname", "Air", "PlotColor", TUDa_getColor("2a"));
+RotorMagnet = MAT_Magnetic_OPT(Rotor, 3, "MagnetizationDirection", mag, "Remanence", 1.4, "CostPerKG", 50, "Density", 7650);
 % Boundary Conditions
 Rotor.resetBoundaryConditions()
 RotorBCdirichlet = IGA_BCdirichlet(Rotor, 1);
@@ -32,9 +31,9 @@ RotorBCap = IGA_BCantiPeriodic(Rotor, 3, 4);
 Stator = IGA_RegionMagnetic_OPT([3, 3], [2,2], 0.1);
 Stator.importSurface(srfStator, regionsStator, boundariesStator);
 % Materials
-StatorCore = MAT_M27_OPT(Stator, 1);
-StatorAir = MAT_Air_2nd(Stator, 2);
-StatorWindings = MAT_Copper_2nd(Stator, 3:14);
+StatorCore = MAT_Magnetic_OPT(Stator, 1, "FEMMname", "M-27 Steel", "PlotColor", [0.9,0.9,0.9], "CostPerKG", 2, "Density", 7800);
+StatorAir = MAT_Magnetic_OPT(Stator, 2, "FEMMname", "Air", "PlotColor", TUDa_getColor("2a"));
+StatorWindings = MAT_Magnetic_OPT(Stator, 3:14, "FEMMname", "Copper", "PlotColor", TUDa_getColor("8a"));
 % Boundary Conditions
 Stator.resetBoundaryConditions()
 IGA_BCdirichlet(Stator,1);
@@ -70,11 +69,6 @@ PhaseW = EXC_CurrentSine_OPT(StatorWindings, phaseDefW, I0, pp,  2/3*pi, phase0,
 %% Coupling
 Coupling = CPL_HarmonicMortaring_OPT(Rotor, 2, Stator, 2);
 Coupling.setHarmonics("automatic", "SymmetryType", "antiperiodic", "DofRatio", 0.3)
-% nharm = 15;
-% mult = 6;
-% CosValues = 3:mult:mult*nharm/2;
-% SinValues = 3:mult:mult*nharm/2;
-% Coupling.setHarmonics("manual", "SinValues", SinValues, "CosValues", CosValues);
 
 %%
 Rotor.resetOptimizationResponses();
@@ -156,6 +150,7 @@ toc
 x0opt = vertcat(Motor.OptimizationParameters.Init);
 options.MaxIterations = 3;
 x0opt = Motor.optimize(x0opt, options);
+
 % Motor.solveStatic();
 % Motor.plotMagneticPotentialLines();
 % Motor.plotMagneticFluxDensity();

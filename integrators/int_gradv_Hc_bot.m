@@ -1,5 +1,5 @@
 
-function varargout = int_gradv_H_bot(spv, msh, material)
+function varargout = int_gradv_Hc_bot(spv, msh, material)
 
     gradv = spv.shape_function_gradients;
 
@@ -27,6 +27,6 @@ function varargout = int_gradv_H_bot(spv, msh, material)
         varargout{2} = cols;
         varargout{3} = values;
     else
-        error('int_gradv_H_bot: wrong number of output arguments')
+        error('int_gradv_Hc_bot: wrong number of output arguments')
     end
 end

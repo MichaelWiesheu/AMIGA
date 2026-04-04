@@ -26,8 +26,8 @@ classdef MAT_Magnetic < MAT
                 regionNumbers;
                 args.CostPerKG = 0;
                 args.Density = 0;
-                args.IsLinear (1,1) logical = true;
                 args.FillFactor = 1;
+                args.IsLinear (1,1) logical = true;
                 args.PlotAlpha = 1;
                 args.PlotColor = [0.7,0.7,0.7];
                 % magnetic attributes
@@ -230,7 +230,7 @@ classdef MAT_Magnetic < MAT
 
             Flin = zeros(obj.Space.ndof, 1);
             if obj.Coercivity ~=0 && nargout == 2
-                Flin = obj.Mesh.length*int_gradv_H_bot(obj.Space, obj.Mesh, obj);
+                Flin = obj.Mesh.length*int_gradv_Hc_bot(obj.Space, obj.Mesh, obj);
             end
             
             for iExc = 1:numel(obj.Excitations)

@@ -48,6 +48,13 @@ catch e
 end
 
 try
+    run('test_int_D_DP/test_int_D_DP_gradv_Hc_bot.m')
+catch e
+    fprintf('Error when executing file %s. \n Identifier: %s \n Message: %s. \n', 'test_int_D_DP_gradv_Hc_bot.m', e.identifier, e.message);
+    exit(1)
+end
+
+try
     run('test_int_D_DP/test_int_D_DP_gradv_v_Br_bot.m')
 catch e
     fprintf('Error when executing file %s. \n Identifier: %s \n Message: %s. \n', 'test_int_D_DP_gradv_v_Br_bot.m', e.identifier, e.message);

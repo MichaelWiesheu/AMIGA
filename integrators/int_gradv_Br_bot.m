@@ -4,8 +4,8 @@ function varargout = int_gradv_Br_bot(spv, msh, material)
     gradv = spv.shape_function_gradients;
 
     nu = material.getReluctivity();
-    Br = material.Br;
-    alpha = material.Angle(msh.geo_map(1,:,:), msh.geo_map(2,:,:));
+    Br = material.Remanence;
+    alpha = material.MagnetizationDirection(msh.geo_map(1,:,:), msh.geo_map(2,:,:));
     nbot = [-sin(alpha); cos(alpha)];
     nbot = permute(nbot, [1,2,4,3]);
 

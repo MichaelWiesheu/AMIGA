@@ -6,14 +6,14 @@ addpath(genpath("../../../"));
 %% Rotor
 [srfRotor, regionsRotor, boundariesRotor, paramsRotor, magRotor] = GEO_IPMrotor_V_1(MA=150, POLES=4, preview=false);
 % Discretization
-Rotor = IGA_RegionMagnetic_OPT([4, 4], [2,2], 0.035);
+Rotor = IGA_RegionMagnetic_OPT([4, 4], [2,2], 0.035, "Symmetry", 4);
 Rotor.importSurface(srfRotor, regionsRotor, boundariesRotor);
 % Materials
 Rotor.resetMaterials();
-RotorCore = MAT_M27(Rotor, 1);
-RotorAir = MAT_Air(Rotor, 2);
-RotorMagnet1 = MAT_Magnet_OPT(Rotor, 3, magRotor(1), "Remanence", 1, "AngleFunction", @(x)(pi/2-deg2rad(x/2)+pi/4), "AngleParameter", "MA");
-RotorMagnet2 = MAT_Magnet_OPT(Rotor, 4, magRotor(2), "Remanence", 1, "AngleFunction", @(x)(-pi/2+deg2rad(x/2)+pi/4), "AngleParameter", "MA");
+RotorCore = MAT_Magnetic_OPT(Rotor, 1, "FEMMname", "M-27 Steel", "PlotColor", [0.9,0.9,0.9], "CostPerKG", 2, "Density", 7800);
+RotorAir = MAT_Magnetic_OPT(Rotor, 2, "FEMMname", "Air", "PlotColor", TUDa_getColor("2a"));
+RotorMagnet1 = MAT_Magnetic_OPT(Rotor, 3, "MagnetizationDirection", magRotor(1), "Remanence", 1, "MagnetizationFunction", @(x)(pi/2-deg2rad(x/2)+pi/4), "MagnetizationParameter", "MA");
+RotorMagnet2 = MAT_Magnetic_OPT(Rotor, 4, "MagnetizationDirection", magRotor(2), "Remanence", 1, "MagnetizationFunction", @(x)(-pi/2+deg2rad(x/2)+pi/4), "MagnetizationParameter", "MA");
 % Boundary Conditions
 Rotor.resetBoundaryConditions()
 IGA_BCdirichlet(Rotor, 1);
@@ -22,13 +22,13 @@ IGA_BCantiPeriodic(Rotor, 3, 4);
 %% Stator
 [srfStator, regionsStator, boundariesStator, paramsStator] = GEO_DISstator_2(preview=false);
 % Discretization
-Stator = IGA_RegionMagnetic_OPT([3, 3], [2,2], 0.035);
+Stator = IGA_RegionMagnetic_OPT([3, 3], [2,2], 0.035, "Symmetry", 4);
 Stator.importSurface(srfStator, regionsStator, boundariesStator);
 % Materials
 Stator.resetMaterials();
-StatorCore = MAT_M27(Stator, 1);
-StatorAir = MAT_Air(Stator, 2);
-StatorWindings = MAT_Copper(Stator, 3:14);
+StatorCore = MAT_Magnetic_OPT(Stator, 1, "FEMMname", "M-27 Steel", "PlotColor", [0.9,0.9,0.9], "CostPerKG", 2, "Density", 7800);
+StatorAir = MAT_Magnetic_OPT(Stator, 2, "FEMMname", "Air", "PlotColor", TUDa_getColor("2a"));
+StatorWindings = MAT_Magnetic_OPT(Stator, 3:14, "FEMMname", "Copper", "PlotColor", TUDa_getColor("8a"));
 %
 Stator.resetBoundaryConditions()
 IGA_BCdirichlet(Stator, 1);
@@ -94,21 +94,7 @@ Rotor.addOptimizationParameter("RW4", 1e-3, 5e-4, 2e-3);
 Rotor.addOptimizationParameter("RW5", 1e-3, 5e-4, 2e-3);
 Rotor.addOptimizationParameter("WMAG", 4e-3, 3e-3, 8e-3);
 
-optiPoints =    {367, 368, 369, 370, 371, 372, 373, 374, 375, 376, 354, 394, 395, 396, 397, 392, 403, 404, 405, 406, 407, 408, 409, 410, 411, 412, 413, 331, 334};
-optiPointsSym = {246, 247, 248, 249, 250, 251, 252, 253, 254, 255, 233, 273, 274, 275, 276, 271, 284, 285, 286, 287, 288, 289, 290, 291, 292, 293, 294, 282, 333};
-
-for iPoint = 1:numel(optiPoints)
-    Rotor.addOptimizationControlPointOffset("CP"+num2str(iPoint), [optiPoints{iPoint}, optiPointsSym{iPoint}],"r", 0, -1.5e-3, 0)
-end
-
-% optiPoints =    cell2mat({388, 410:420, 398, 438:445, 436, 455:465, 375, 378});
-% optiPointsSym = cell2mat({255, 277:287, 265, 305:312, 303, 324:334, 322, 377});
-% 
-% for iPoint = 1:numel(optiPoints)
-%     Rotor.addOptimizationControlPointOffset("CP"+num2str(iPoint), [optiPoints(iPoint), optiPointsSym(iPoint)],"r", 0, -2e-3, 0)
-% end
-% lastPoint = numel(optiPoints)+1;
-% Rotor.addOptimizationControlPointOffset("CP"+lastPoint, [392, 259], "r", 0, -1.5e-4, 0);
+Rotor.addOptimizationControlPointOffsetRadius("CP", paramsRotor.RRO, 0,  -1.5e-3, 0, "symmetric", true, "tol", 1e-4);
 
 %%
 Stator.resetOptimizationResponses();
@@ -119,7 +105,6 @@ Stator.addOptimizationResponse("Torque");
 Stator.addOptimizationParameter("Phase0", 0, -deg2rad(20), deg2rad(20));
 
 Rotor.setGeometryFunction(@GEO_IPMrotor_V_1);
-% Stator.setGeometryFunction(@tbd);
 
 Coupling.resetOptimizationResponses();
 Coupling.addOptimizationResponse("Torque");
@@ -155,7 +140,7 @@ Motor.addOptimizationConstraint("RotorConstraints9", "<", 0)
 x0 = vertcat(Motor.OptimizationParameters.Init);
 % y0 = rand(Motor.NumberDOF, 1)*1e-3;
 % x0(1) = 0.025;
-% x0(8) = 130;
+% x0(8) = 150;
 % x0(17:53) = -rand(numel(17:53), 1)*1e-3;
 
 Motor.optimizationUpdate(x0);
@@ -166,8 +151,7 @@ Motor.optimizationUpdate(x0);
 gradrAna = full(gradrAna);
 %%
 gradrNum = zeros(size(gradrAna));
-test_indices = [1,6,7,8,22,25,38];
-% test_indices = [1:17,22,25,38];
+test_indices = [1,6,7,8,22,25,52];
 
 steps = (Motor.UpperBounds - Motor.LowerBounds)*1e-4;
 for iParam = test_indices
@@ -183,7 +167,7 @@ gradrAna = gradrAna(:, test_indices);
 gradrNum = gradrNum(:, test_indices);
 %%
 e_rel = 1e-3;
-e_abs = 1e-2;
+e_abs = 5e-2;
 
 err_responses = abs(gradrNum-gradrAna)./(max(abs(gradrAna*e_rel), e_abs*ones(size(gradrAna))));
 

@@ -86,12 +86,12 @@ classdef MAT_OPT < MAT & OPT_Element
             indMass = findStructName(obj.OptimizationResponses, "Mass");
             if ~isempty(indMass) && ~isempty(obj.Region.dCdP)
                 dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum,:,:);
-                drdx(indMass, :) = obj.Region.Symmetry*obj.getDensity()*obj.Mesh.length*int_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
+                drdx(indMass, :) = obj.Region.Symmetry*obj.getDensity()*obj.getFillFactor()*obj.Mesh.length*int_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
             end
             indCost = findStructName(obj.OptimizationResponses, "Cost");
             if ~isempty(indCost) && ~isempty(obj.Region.dCdP)
                 dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum,:,:);
-                drdx(indCost, :) = obj.Region.Symmetry*obj.getCostperKG()*obj.getDensity()*obj.Mesh.length*int_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
+                drdx(indCost, :) = obj.Region.Symmetry*obj.getCostperKG()*obj.getDensity()*obj.getFillFactor()*obj.Mesh.length*int_D_DP_Omega(obj.SpaceGeo, obj.Mesh, dCdP)';
             end
 
             for iEXC = 1:numel(obj.Excitations)

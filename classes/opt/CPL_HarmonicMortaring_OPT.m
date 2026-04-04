@@ -33,7 +33,8 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
                 ControlPoints1 = obj.CouplingInterface1.getCouplingControlPoints();
                 if any(ControlPoints1 ~= obj.ControlPointsSide1, "all")
                     mytimer("Coupling-Update1", "start");
-                    obj.CouplingInterface1.generateSpacesAndMeshes();
+                    nNodes = size(obj.CouplingInterface1.BoundarySpace.shape_functions, 1);
+                    obj.CouplingInterface1.generateSpacesAndMeshes([nNodes, nNodes]);
                     obj.CouplingInterface1.generateCouplingMatrices();
                     obj.ControlPointsSide1 = ControlPoints1;
                     mytimer("Coupling-Update1", "stop");
@@ -43,7 +44,8 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
                 ControlPoints2 = obj.CouplingInterface2.getCouplingControlPoints();
                 if any(ControlPoints2 ~= obj.ControlPointsSide2, "all")
                     mytimer("Coupling-Update2", "start");
-                    obj.CouplingInterface2.generateSpacesAndMeshes();
+                    nNodes = size(obj.CouplingInterface2.BoundarySpace.shape_functions, 1);
+                    obj.CouplingInterface2.generateSpacesAndMeshes([nNodes, nNodes]);
                     obj.CouplingInterface2.generateCouplingMatrices();
                     obj.ControlPointsSide2 = ControlPoints2;
                     mytimer("Coupling-Update2", "stop");

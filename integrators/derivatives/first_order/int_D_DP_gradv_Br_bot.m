@@ -6,10 +6,10 @@ function varargout = int_D_DP_gradv_Br_bot(spv, spgP, msh, dCdP, material)
         dCdPel(:, :, :, iel) = dCdP(spgP.connectivity(:, iel), 1:msh.ndim, :);
     end
     nu = material.getReluctivity();
-    alpha = material.Angle(msh.geo_map(1,:,:), msh.geo_map(2,:,:));
+    alpha = material.MagnetizationDirection(msh.geo_map(1,:,:), msh.geo_map(2,:,:));
     nbot = [-sin(alpha); cos(alpha)];
     nbot = permute(nbot, [1,2,4,5,6,3]);
-    Br_bot = material.Br * nbot;
+    Br_bot = material.Remanence * nbot;
     
     gradG = permute(spgP.shape_function_gradients, [1,2,5,6,3,4]);
     gradv = permute(spv.shape_function_gradients, [1,2,3,5,6,4]);
@@ -38,6 +38,6 @@ function varargout = int_D_DP_gradv_Br_bot(spv, spgP, msh, dCdP, material)
         varargout{2} = cols;
         varargout{3} = dbdP;
     else
-        error ('op_D_DP_gradv_Br_bot: wrong number of output arguments')
+        error ('int_D_DP_gradv_Br_bot: wrong number of output arguments')
     end
 end

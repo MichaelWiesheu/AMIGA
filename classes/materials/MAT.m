@@ -100,11 +100,11 @@ classdef MAT < EQS_Element
         end
 
         function mass = getMass(obj)
-            mass = obj.Density*obj.getVolume()*obj.FillFactor;
+            mass = obj.getDensity()*obj.getVolume()*obj.getFillFactor();
         end
 
         function cost = getCost(obj)
-            cost = obj.CostPerKG*obj.getMass();
+            cost = obj.getCostperKG()*obj.getMass();
         end
 
         function inertia = getInertia(obj)

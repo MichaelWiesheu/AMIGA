@@ -34,7 +34,7 @@ classdef MAT_Mechanical_OPT < MAT_Mechanical & MAT_OPT
                     C = obj.getC();
                     dedx = dedx - obj.Mesh.length*int_D_DP_ev_C_eu_u(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, C, y, dCdP);
                 else
-                    error("MAT_Mechanical_OPT: Nonlinear material non yet implemented!");
+                    error("MAT_Mechanical_OPT: Nonlinear material non implemented!");
                 end
             end
         end

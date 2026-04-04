@@ -1,4 +1,4 @@
-classdef MNA_Resistor < EQS_Element
+classdef MNA_Resistor < MNA_Element
     properties
         Resistance;
         Conductance;

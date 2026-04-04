@@ -5,7 +5,8 @@ addpath(genpath("../../../"));
 
 %% Discretization
 Rotor = FEM_RegionMagnetic(0.035, "Symmetry", 4);
-Rotor_V1();   % call msh file
+% Rotor_mesh1();   % call msh file
+Rotor_mesh2();
 Rotor.importGMSH_m(msh, 1e-3);
 % Materials
 params.MA = 150;
@@ -15,9 +16,10 @@ MA2 = MA1 -pi + deg2rad(params.MA);
 
 Rotor.resetMaterials();
 RotorCore = MAT_Magnetic(Rotor, 1, "FEMMname", "M-27 Steel");
-Magnet1 = MAT_Magnetic(Rotor, 2, "MagnetizationDirection", MA1, "Remanence", 1, "RelativePermeability", 1.05, "PlotColor", TUDa_getColor("3d"));
-Magnet2 = MAT_Magnetic(Rotor, 3, "MagnetizationDirection", MA2, "Remanence", 1, "RelativePermeability", 1.05, "PlotColor", TUDa_getColor("3d"));
-RotorAir = MAT_Air(Rotor, 4);
+RotorAir = MAT_Air(Rotor, 2);
+Magnet1 = MAT_Magnetic(Rotor, 3, "MagnetizationDirection", MA1, "Remanence", 1, "RelativePermeability", 1.05, "PlotColor", TUDa_getColor("3d"));
+Magnet2 = MAT_Magnetic(Rotor, 4, "MagnetizationDirection", MA2, "Remanence", 1, "RelativePermeability", 1.05, "PlotColor", TUDa_getColor("3d"));
+
 % Boundary Conditions
 Rotor.resetBoundaryConditions()
 FEM_BCdirichlet(Rotor, 1);
@@ -25,7 +27,8 @@ FEM_BCantiPeriodic(Rotor, 3, 4);
 
 %%
 Stator = FEM_RegionMagnetic(0.035, "Symmetry", 4);
-Stator_D2();   % call msh file
+% Stator_mesh1();
+Stator_mesh2();   % call msh file
 Stator.importGMSH_m(msh, 1e-3);
 % Materials
 Stator.resetMaterials();
@@ -62,7 +65,6 @@ StatorWindings.resetExcitations();
 PhaseU = EXC_Current(StatorWindings, phaseDefU, @(theta) I0*sin(pp*theta + phase0), "NumberWindings", NumberWindings, "PlotColor", TUDa_getColor("9c"));
 PhaseV = EXC_Current(StatorWindings, phaseDefV, @(theta) I0*sin(pp*theta - 2/3*pi + phase0), "NumberWindings", NumberWindings, "PlotColor", TUDa_getColor("4c"));
 PhaseW = EXC_Current(StatorWindings, phaseDefW, @(theta) I0*sin(pp*theta + 2/3*pi + phase0), "NumberWindings", NumberWindings, "PlotColor", TUDa_getColor("1c"));
-
 
 %% Coupling
 Coupling = CPL_HarmonicMortaring(Rotor, 2, Stator, 2, "tolerance", 1e-8);

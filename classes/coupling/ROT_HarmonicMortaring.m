@@ -110,6 +110,9 @@ classdef ROT_HarmonicMortaring < CPL_HarmonicMortaring
             obj.Region1.Solution.RotationAngle = obj.Solution.Theta;
             obj.Solution.Omega = ys(obj.omegaDOF, :);
             obj.Solution.Torque = zeros(size(ts));
+            obj.Solution.Energy = 0.5*obj.Inertia.*obj.Solution.Omega.^2;
+            obj.Solution.PowerLoss = -obj.FrictionCoefficient.*obj.Solution.Omega.^2;
+            % TBD POWER Input -> external load
 
             for iVal = 1:size(ys, 2)
                 a1i = a1(:, iVal);

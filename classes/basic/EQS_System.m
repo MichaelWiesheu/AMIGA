@@ -148,10 +148,12 @@ classdef  EQS_System < EQS_Element
             end
             obj.tSpan = tSpan;
             obj.TimeSolution = solver(@(t, y) obj.solverFunction(t, y), tSpan, y0, standardOptions);
-            % TBD self written solvers
+            % TBD consistent derivative information for self written solvers
             if strcmp(obj.TimeSolution.solver, 'odeIE') || strcmp(obj.TimeSolution.solver, 'odeTRA') || strcmp(obj.TimeSolution.solver, 'odeMID')
                 yred = obj.TimeSolution.y;
-                yredprime = gradient(obj.TimeSolution.y)./gradient(obj.TimeSolution.x);
+                dT = diff(obj.TimeSolution.x);
+                yredprime = [zeros(size(obj.TimeSolution.y, 1), 1), diff(obj.TimeSolution.y, 1, 2)./dT];
+                % yredprime = gradient(obj.TimeSolution.y)./gradient(obj.TimeSolution.x);
             else
                 [yred, yredprime] = deval(obj.TimeSolution, obj.TimeSolution.x);
             end

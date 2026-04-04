@@ -1,4 +1,4 @@
-classdef MNA_VoltageSource < EQS_Element
+classdef MNA_VoltageSource < MNA_Element
     properties
         Voltage;
     end
@@ -45,7 +45,7 @@ classdef MNA_VoltageSource < EQS_Element
 
         function postprocess(obj, ts, ys, ~)
             obj.Solution.Time = ts;
-            obj.Solution.Voltage = [1, -1]*ys(1:2,:);
+            obj.Solution.Voltage = obj.A'*ys(1:2,:);
             obj.Solution.Current = ys(3,:);
             obj.Solution.Power = -obj.Solution.Voltage.*obj.Solution.Current;
         end

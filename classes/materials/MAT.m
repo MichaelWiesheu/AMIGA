@@ -17,7 +17,7 @@ classdef MAT < EQS_Element
         function obj = MAT(region, regionNumbers, args)
             arguments
                 region;
-                regionNumbers;
+                regionNumbers (1, :) double;
                 args.CostPerKG = 0;
                 args.Density = 0;
                 args.FillFactor = 1;

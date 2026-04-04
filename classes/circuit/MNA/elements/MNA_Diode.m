@@ -1,19 +1,19 @@
-classdef MNA_Diode < EQS_Element
+classdef MNA_Diode < MNA_Element
     properties
         Is, Vth, Rpar;
     end
 
     methods
-        function obj = MNA_Diode(Is, Vth, Rpar)
+        function obj = MNA_Diode(args)
             arguments
-                Is =  1e-14;
-                Vth = 2.5e-2;
-                Rpar = 1e12;
+                args.Is =  1e-14;
+                args.Vth = 2.5e-2;
+                args.Rpar = 1e12;
             end
             obj.NumberDOF = 0;
-            obj.Is = Is;
-            obj.Vth = Vth;
-            obj.Rpar = Rpar;
+            obj.Is = args.Is;
+            obj.Vth = args.Vth;
+            obj.Rpar = args.Rpar;
         end
 
         %%%%%%%% element equations

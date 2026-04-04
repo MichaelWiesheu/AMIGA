@@ -29,7 +29,6 @@ Region.setEvaluationPointsParam([0.5, 0, 1; 0.5, 0.5, 1], [5, 5, 5]);
 Region.plotEvaluationPoints("PlotNumbers", true);
 
 %%
-Region.NewtonTolerance = 1e-8;
 Region.solveStatic();
 
 B_IGA = Region.Solution.EvaluationBmag';
@@ -45,11 +44,10 @@ Region.plotScalar("Demagnetization", "FlattenPlot", true);
 colorbar();
 clim([0,1]);
 
-
-%%
-EnergyMagnet = int_energy(Magnet.Space, Magnet.Mesh, Magnet.Solution.Values, Magnet);
-EnergyIron = int_energy(Iron.Space, Iron.Mesh, Iron.Solution.Values, Iron);
-
+%% Comparison with FEMM values
+EnergyMagnet = int_energy_mag(Magnet.Space, Magnet.Mesh, Magnet.Solution.Values, Magnet);
+EnergyIron = int_energy_mag(Iron.Space, Iron.Mesh, Iron.Solution.Values, Iron);
+ 
 assert(abs(EnergyMagnet - 25937.5) < 10);
 assert(abs(EnergyIron - 11109.1) < 2);
 

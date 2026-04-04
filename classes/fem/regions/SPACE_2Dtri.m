@@ -33,9 +33,9 @@ classdef SPACE_2Dtri
             obj.degree = args.degree;
             obj.ncomp = 1;
 
-            obj.bsx_func = @(xi, eta) cat(2, xi, eta, 1 - xi - eta);
-            obj.bsx_func_der = @(xi, eta) cat(1, cat(3, ones(size(xi)), zeros(size(xi)), -ones(size(xi))),...
-                cat(3, zeros(size(xi)), ones(size(xi)), -ones(size(xi))));
+            obj.bsx_func = @(xi, eta) cat(2, 1 - xi - eta, xi, eta);
+            obj.bsx_func_der = @(xi, eta) cat(1, cat(3, -ones(size(xi)), ones(size(xi)), zeros(size(xi))),...
+                cat(3, -ones(size(xi)), zeros(size(xi)), ones(size(xi))));
             xi = permute(mesh2D.quad_nodes(1,:,:), [2,1,3]);
             eta = permute(mesh2D.quad_nodes(2,:,:), [2,1,3]);
             obj.shape_functions = obj.bsx_func(xi, eta);

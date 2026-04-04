@@ -1,4 +1,4 @@
-classdef MNA_Inductor < EQS_Element
+classdef MNA_Inductor < MNA_Element
     properties
         Inductance;
     end

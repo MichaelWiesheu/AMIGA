@@ -14,7 +14,7 @@ classdef  MONA < EQS_System
         function addElement(obj, element, nodes)
             arguments
                 obj 
-                element {mustBeA(element, 'MONA_Element')};
+                element MONA_Element;
                 nodes 
             end
             idxNodes = obj.addNodes(nodes);

@@ -45,7 +45,7 @@ classdef MONA_VoltageSource < MONA_Element
 
         function postprocess(obj, ts, ys, ysprime)
             obj.Solution.Time = ts;
-            obj.Solution.Voltage = obj.Voltage(ts);
+            obj.Solution.Voltage = obj.A'*ysprime(1:2,:);
             obj.Solution.Current = ysprime(3,:);
             obj.Solution.Power = -obj.Solution.Voltage.*obj.Solution.Current;
         end

@@ -1,4 +1,4 @@
-classdef MNA_Capacitor < EQS_Element
+classdef MNA_Capacitor < MNA_Element
     properties
         Capacitance;
     end

@@ -3,7 +3,7 @@
 % |  |  |
 % |  |  |
 % n2 n4 n6 ...
-classdef MNA_InductorMutual < EQS_Element
+classdef MNA_InductorMutual < MNA_Element
     properties
         L;
         AL;

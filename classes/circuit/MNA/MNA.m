@@ -12,6 +12,11 @@ classdef  MNA < EQS_System
 
         % Extend addElement function of EQS_System for the nodes
         function addElement(obj, element, nodes)
+            arguments
+                obj 
+                element MNA_Element;
+                nodes 
+            end
             idxNodes = obj.addNodes(nodes);
             element.addExternalElement(obj.Nodes, idxNodes)
 

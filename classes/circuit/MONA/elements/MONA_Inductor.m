@@ -36,6 +36,7 @@ classdef MONA_Inductor < MONA_Element
             obj.Solution.Voltage = obj.A'*ysprime;
             obj.Solution.Current = obj.Inductance^-1 *obj.A'*ys;
             obj.Solution.Power = obj.Solution.Voltage.*obj.Solution.Current;
+            obj.Solution.Energy = 0.5*obj.Inductance.*obj.Solution.Current.^2;
             obj.Solution.Flux = obj.A'*ys;
         end
 

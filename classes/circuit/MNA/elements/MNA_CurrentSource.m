@@ -1,4 +1,4 @@
-classdef MNA_CurrentSource < EQS_Element
+classdef MNA_CurrentSource < MNA_Element
     properties
         Current;
     end
@@ -28,7 +28,7 @@ classdef MNA_CurrentSource < EQS_Element
         end
 
         function [Fnonlin, Flin] = ForceVector(obj, t, y)
-            Fnonlin = [1; -1]*obj.Current(t);
+            Fnonlin = obj.A*obj.Current(t);
             Flin = sparse(2,1);
         end
 
@@ -38,7 +38,7 @@ classdef MNA_CurrentSource < EQS_Element
 
         function postprocess(obj, ts, ys, ~)
             obj.Solution.Time = ts;
-            obj.Solution.Voltage = [1, -1]*ys(1:2,:);
+            obj.Solution.Voltage = obj.A'*ys(1:2,:);
             obj.Solution.Current = obj.Current(ts);
             obj.Solution.Power = -obj.Solution.Voltage.*obj.Solution.Current;
         end

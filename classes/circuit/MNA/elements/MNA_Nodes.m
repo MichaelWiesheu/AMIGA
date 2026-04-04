@@ -1,4 +1,4 @@
-classdef MNA_Nodes < EQS_Element
+classdef MNA_Nodes < MNA_Element
     properties
         NodeNumbers = [];
     end

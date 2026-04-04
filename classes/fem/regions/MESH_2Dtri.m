@@ -64,15 +64,16 @@ classdef MESH_2Dtri
             by = nodes(elements(:, 2), 2);
             cx = nodes(elements(:, 3), 1);
             cy = nodes(elements(:, 3), 2);
-            vals = permute(cat(3, [ax-cx, bx-cx], [ay-cy, by-cy]), [3,2,1]);
-            rhs = permute([cx, cy], [2,1]);
+            
+            vals = permute(cat(3, [bx-ax, cx-ax], [by-ay, cy-ay]), [3,2,1]);
+            rhs = permute([ax, ay], [2,1]);
             % PTS: 2xnpts (x nel)
             obj.map = @(PTS) permute(sum(vals.*permute(PTS, [4,1,3,2]), 2), [1,4,3,2]) + permute(rhs, [1,3,2]);
             obj.map_jac = @(PTS) repmat(permute(vals, [1,2,4,3]), [1, 1, size(PTS, 2)]);
-            obj.map_det = @(PTS) repmat(permute(abs((ax-cx).*(by-cy) - (ay-cy).*(bx-cx)), [2,1]), [size(PTS, 2), 1]);
+            obj.map_det = @(PTS) repmat(permute(abs((bx-ax).*(cy-ay) - (by-ay).*(cx-ax)), [2,1]), [size(PTS, 2), 1]);
             
-            lhs = permute(cat(3, [by-cy, cy-ay], [cx-bx, ax-cx]) ./ ((ax-cx).*(by-cy) - (ay-cy).*(bx-cx)), [2,3,1]);
-            obj.map_inv = @(PTS) permute(sum(lhs.*permute((PTS - permute(cat(3, cx,cy), [3,2,1])), [4,1,3,2]), 2), [1,4,3,2]);
+            lhs = permute(cat(3, [cy-ay, ay-by], [ax-cx, bx-ax]) ./ ((bx-ax).*(cy-ay) - (by-ay).*(cx-ax)), [2,3,1]);
+            obj.map_inv = @(PTS) permute(sum(lhs.*permute((PTS - permute(cat(3, ax,ay), [3,2,1])), [4,1,3,2]), 2), [1,4,3,2]);
 
             obj.quad_param = [qn{1}; qn{2}];
             obj.geo_map = obj.map(obj.quad_param);

@@ -12,7 +12,7 @@ R2 = MONA_Resistor(2);
 L1 = MONA_Inductor(10e-3);
 
 %% Circuit Connection
-Circuit = MNA();
+Circuit = MONA();
 Circuit.addNodes(1:3);
 Circuit.addElement(V1, [3,1]);
 Circuit.addElement(R1, [3,2]);

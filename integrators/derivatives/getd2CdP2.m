@@ -1,5 +1,5 @@
 function d2CdP2 = getd2CdP2(geometryFunction, allParameters, testParameters, spaceGeo, Steps)
-    nParameters = numel(fieldnames(testParameters));
+    nParameters = numel(testParameters);
     if ~exist("Steps", "var")
         Steps = ones(nParameters, 1)*1e-6;
     end

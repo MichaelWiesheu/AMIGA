@@ -57,7 +57,11 @@ classdef IGA_Region_OPT_2nd < IGA_Region_OPT & OPT_System_2nd
             for iParam = 1:numel(obj.OptimizationParameters)
                 if any(obj.OptimizationParameters(iParam).Name == geoNames)
                     usedParams = usedParams+1;
-                    checkParams.(obj.OptimizationParameters(iParam).Name) = x(iParam);
+                    % checkParams.(obj.OptimizationParameters(iParam).Name) = x(iParam);
+                    checkParams(usedParams).Name = obj.OptimizationParameters(iParam).Name;
+                    checkParams(usedParams).NameMap = obj.OptimizationParameters(iParam).NameMap;
+                    checkParams(usedParams).Index = obj.OptimizationParameters(iParam).Index;
+                    checkParams(usedParams).Value = x(iParam);
                     % make numerical step size relative to parameter ranges
                     steps(usedParams) = (obj.OptimizationParameters(iParam).Max - obj.OptimizationParameters(iParam).Min)*1e-5;
                     indUsedParams = [indUsedParams, iParam];

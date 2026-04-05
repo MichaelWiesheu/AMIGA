@@ -8,11 +8,11 @@ classdef MAT_OPT_2nd < MAT_OPT & OPT_Element_2nd
             arguments
                 region;
                 regionNumbers;
-                args.Density = 0;
-                args.PlotAlpha = 1;
-                args.PlotColor = [0.7, 0.7, 0.7];
             end
-            obj@MAT_OPT(region, regionNumbers, "Density", args.Density, "PlotAlpha", args.PlotAlpha, "PlotColor", args.PlotColor);
+            arguments (Repeating)
+                args;
+            end
+            obj@MAT_OPT(region, regionNumbers, args{:});
         end
 
         function Lxx = function_Lxx(obj, t, x, y, z)
@@ -28,11 +28,11 @@ classdef MAT_OPT_2nd < MAT_OPT & OPT_Element_2nd
             end
             indMass = findStructName(obj.OptimizationResponses, "Mass");
             if ~isempty(indMass) && ~isempty(obj.Region.dCdP)
-                Lxx(:, :, indMass) = obj.Region.Symmetry*obj.Mesh.length*obj.getDensity()*int_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum, :, :), obj.Region.d2CdP2(obj.SpaceGeo.gnum, :, :, :));
+                Lxx(:, :, indMass) = obj.Region.Symmetry*obj.Mesh.length*obj.getDensity()*obj.FillFactor*int_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum, :, :), obj.Region.d2CdP2(obj.SpaceGeo.gnum, :, :, :));
             end
             indCost = findStructName(obj.OptimizationResponses, "Cost");
             if ~isempty(indCost) && ~isempty(obj.Region.dCdP)
-                Lxx(:, :, indCost) = obj.Region.Symmetry*obj.Mesh.length*obj.getDensity()*obj.getCostperKG()*int_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum, :, :), obj.Region.d2CdP2(obj.SpaceGeo.gnum, :, :, :));
+                Lxx(:, :, indCost) = obj.Region.Symmetry*obj.Mesh.length*obj.getDensity()*obj.FillFactor*obj.getCostperKG()*int_D_DP_DP_Omega(obj.SpaceGeo, obj.Mesh, obj.Region.dCdP(obj.SpaceGeo.gnum, :, :), obj.Region.d2CdP2(obj.SpaceGeo.gnum, :, :, :));
             end
 
             for iExc = 1:numel(obj.Excitations)

@@ -91,7 +91,10 @@ function [srf, regions, boundaries, params, magnetization] = GEO_IPMrotor_V_1(pa
     a1 = motorAngle/9; 
     a2 = 2*motorAngle/9;  
     a3 = 3*motorAngle/9; 
-    a4 = beta-0.5*atan(params.RS/(params.RRO*2));
+    a4 = 4*motorAngle/9; 
+    % a4 = beta-0.5*atan(params.RS/(params.RRO*2));
+    % fix, only if not possible otherwise (for small RS), to not change NURBS weights
+    % a4 = min(beta-0.5*atan(params.RS/(params.RRO*2)), beta-0.5*atan(0.9e-3/(params.RRO*2))); 
 
     % circs defining the refinement of the motor
     circ1 = nrbcirc(params.RRO, [0, 0], -beta, -beta+a1);

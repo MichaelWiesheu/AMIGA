@@ -6,8 +6,8 @@ function varargout = int_D_DP_d_alpha_gradv_Br_bot(spv, spgP, msh, dCdP, materia
         dCdPel(:, :, :, iel) = dCdP(spgP.connectivity(:, iel), 1:msh.ndim, :);
     end
     nu = material.getReluctivity();
-    alpha = material.Angle(0,0);
-    Br_bot = material.Br * [-cos(alpha); -sin(alpha)];
+    alpha = material.MagnetizationDirection(0,0);
+    Br_bot = material.Remanence * [-cos(alpha); -sin(alpha)];
     
     gradG = permute(spgP.shape_function_gradients, [1,2,5,6,3,4]);
     gradv = permute(spv.shape_function_gradients, [1,2,3,5,6,4]);

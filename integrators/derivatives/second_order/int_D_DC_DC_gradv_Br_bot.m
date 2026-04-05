@@ -1,8 +1,8 @@
 function varargout = int_D_DC_DC_gradv_Br_bot(spv, spg, msh, material)
 
     nu = material.getReluctivity();
-    alpha = material.Angle(0,0); % only constant angle supported
-    Br_bot = nu*material.Br * [-sin(alpha); cos(alpha)];
+    alpha = material.MagnetizationDirection(0,0); % only constant angle supported
+    Br_bot = nu*material.Remanence * [-sin(alpha); cos(alpha)];
 
     %  1  2 3 4 5 6 7 8 9
     % sum d e q i j k l el

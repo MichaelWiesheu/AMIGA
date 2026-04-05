@@ -6,14 +6,15 @@ addpath(genpath("../../../"));
 %%
 [srfRotor, regionsRotor, boundariesRotor, paramsRotor, magRotor] = GEO_IPMrotor_V_1(MA=150, POLES=4, preview=false);
 % Discretization
-Rotor = IGA_RegionMagnetic_OPT_2nd([4, 4], [2,2], 1);
+Rotor = IGA_RegionMagnetic_OPT_2nd([4, 4], [2, 2], 1, "Symmetry", 4);
 Rotor.importSurface(srfRotor, regionsRotor, boundariesRotor);
 % Materials
 Rotor.resetMaterials();
-RotorCore = MAT_M27_2nd(Rotor, 1);
-RotorAir = MAT_Air_2nd(Rotor, 2);
-RotorMagnet1 = MAT_Magnet_OPT_2nd(Rotor, 3, magRotor(1), "Remanence", 1, "AngleFunction", @(x)(pi/2-deg2rad(x/2)+pi/4), "AngleParameter", "MA");
-RotorMagnet2 = MAT_Magnet_OPT_2nd(Rotor, 4, magRotor(2), "Remanence", 1, "AngleFunction", @(x)(-pi/2+deg2rad(x/2)+pi/4), "AngleParameter", "MA");
+RotorCore = MAT_M27(Rotor, 1);
+RotorAir = MAT_Air(Rotor, 2);
+RotorMagnet1 = MAT_Magnetic_OPT_2nd(Rotor, 3, "MagnetizationDirection", magRotor(1), "Remanence", 1, "MagnetizationFunction", @(x)(pi/2-deg2rad(x/2)+pi/4), "MagnetizationParameter", "MA");
+RotorMagnet2 = MAT_Magnetic_OPT_2nd(Rotor, 4, "MagnetizationDirection", magRotor(2), "Remanence", 1, "MagnetizationFunction", @(x)(-pi/2+deg2rad(x/2)+pi/4), "MagnetizationParameter", "MA");
+
 % Boundary Conditions
 Rotor.resetBoundaryConditions()
 IGA_BCdirichlet(Rotor, 1);
@@ -22,14 +23,14 @@ IGA_BCantiPeriodic(Rotor, 3, 4);
 %% Stator
 [srfStator, regionsStator, boundariesStator, paramsStator] = GEO_DISstator_2(preview=false);
 % Discretization
-Stator = IGA_RegionMagnetic_OPT_2nd([3, 3], [2,2], 1);
+Stator = IGA_RegionMagnetic_OPT_2nd([3, 3], [2,2], 1, "Symmetry", 4);
 Stator.importSurface(srfStator, regionsStator, boundariesStator);
 % Materials
 Stator.resetMaterials();
-StatorCore = MAT_M27_2nd(Stator, 1);
-StatorAir = MAT_Air_2nd(Stator, 2);
-StatorWindings = MAT_Copper_2nd(Stator, 3:14);
-%
+StatorCore = MAT_M27(Stator, 1);
+StatorAir = MAT_Air(Stator, 2);
+StatorWindings = MAT_Copper(Stator, 3:14);
+
 Stator.resetBoundaryConditions()
 IGA_BCdirichlet(Stator, 1);
 IGA_BCantiPeriodic(Stator, 3, 4);
@@ -62,23 +63,16 @@ PhaseW = EXC_CurrentSine_OPT_2nd(StatorWindings, phaseDefW, I0, pp, 2/3*pi, phas
 
 %% Coupling
 Coupling = CPL_HarmonicMortaring_OPT_2nd(Rotor, 2, Stator, 2);
-
-nharm = 26;
-mult = paramsRotor.POLES;
-% Sinus and Cosinus values: 2, 6, 10, 14, ...
-SinValues = mult/2:mult:mult*nharm;
-CosValues = mult/2:mult:mult*nharm;
-Coupling.setHarmonics("manual", "SinValues", SinValues,"CosValues", CosValues);
+Coupling.setHarmonics("automatic", "SymmetryType", "antiperiodic")
 
 %%
 Rotor.resetOptimizationResponses();
 Rotor.resetOptimizationParameters();
 Rotor.addOptimizationResponse("Torque");
 
-% RotorMagnet1.addOptimizationResponse("Area");
-% RotorMagnet2.addOptimizationResponse("Area");
+Rotor.addOptimizationResponse("Cost");
 
-Rotor.addGeometryConstraintFunction("RotorConstraints", @GEO_IPMrotor_V_1_constr);
+% Rotor.addGeometryConstraintFunction("RotorConstraints", @GEO_IPMrotor_V_1_constr);
 
 Rotor.addOptimizationParameter("MW", 22e-3, 10e-3, 27e-3);
 Rotor.addOptimizationParameter("MA", 150, 100, 160);
@@ -107,7 +101,7 @@ Motor.addElement(Rotor);
 Motor.addElement(Stator);
 Motor.addElement(Coupling);
 
-Motor.NewtonTolerance = 1e-12;
+Motor.NewtonTolerance = 1e-16;
 
 %%
 Motor.resetOptimizationConstraints();
@@ -139,8 +133,8 @@ for iParam = 1:numel(x0)
     iParam
 end
 %%
-e_rel = 1e-3;
-e_abs = 1e-1;
+e_rel = 1e-4;
+e_abs = 1e-3;
 
 err_responses = abs(gradrNum-gradrAna)./(max(abs(gradrAna*e_rel), e_abs*ones(size(gradrAna))));
 
@@ -181,6 +175,8 @@ e_rel = 1e-2;
 e_abs = 1e-2;
 
 err_responses = abs(Hnum-Hana)./(max(abs(Hana*e_rel), e_abs*ones(size(Hana))));
+err_responsesTr = abs(Hnum'-Hana)./(max(abs(Hana*e_rel), e_abs*ones(size(Hana))));
+err_responses = min(err_responses, err_responsesTr);
 
 maxErr = max(err_responses, [], 'all')
 

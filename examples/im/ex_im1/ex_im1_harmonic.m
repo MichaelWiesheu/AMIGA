@@ -170,7 +170,6 @@ Stator.setFundamentalFrequency(f_stator);
 Coupling.setFundamentalFrequency(f_stator);
 
 Slips = linspace(-1, 1, 100);
-Slips = linspace(-1, 1, 2);
 Torques = zeros(size(Slips));
 
 progressbar('Slip Sweep: ')

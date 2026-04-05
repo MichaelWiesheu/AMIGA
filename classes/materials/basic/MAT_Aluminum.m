@@ -7,7 +7,7 @@ classdef MAT_Aluminum < MAT_Magnetic_OPT_2nd
             obj.setConductivity(35e6);
             obj.setDensity(2700);
             obj.setPlotColor("#BCC6CC");
-            obj.setCostPerKG(3);
+            obj.setCostperKG(3);
         end
     end
 end

@@ -14,7 +14,9 @@ classdef MAT_OPT < MAT & OPT_Element
             end
             obj@MAT(region, regionNumbers, "Density", args.Density, "PlotAlpha", args.PlotAlpha, "PlotColor", args.PlotColor);
             elementNumbers = obj.Region.getRegionNumbers(obj.RegionNumbers);
-            obj.SpaceGeo = SPACE_2D(obj.Region.SpacesGeoEval(elementNumbers), obj.Region.SpacesGeo.gnum(elementNumbers), obj.Region.SpacesGeo.ncomp);
+            if isa(region, "IGA_Region")
+                obj.SpaceGeo = SPACE_2D(obj.Region.SpacesGeoEval(elementNumbers), obj.Region.SpacesGeo.gnum(elementNumbers), obj.Region.SpacesGeo.ncomp);
+            end
         end
 
         function optimizationUpdate(obj, x)

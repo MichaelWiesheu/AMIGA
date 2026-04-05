@@ -7,7 +7,7 @@ classdef MAT_Magnetic_OPT < MAT_Magnetic & MAT_OPT
     methods (Access = public)
         function obj = MAT_Magnetic_OPT(region, regionNumbers, args)
             arguments
-                region {mustBeA(region, {'IGA_RegionMagnetic_OPT'})};
+                region;
                 regionNumbers;
                 args.MagnetizationFunction = []; 
                 args.MagnetizationParameter = []; 

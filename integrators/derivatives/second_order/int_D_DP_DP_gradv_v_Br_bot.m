@@ -40,8 +40,8 @@ function dbdPdP = int_D_DP_DP_gradv_v_Br_bot(spv, spg, msh, v, dCdP, d2CdP2, mat
     TrDkdDle(:,1,2,:,:,:,:,:,:) = TrDkdDle21;
 
     nu = mat.getReluctivity();
-    alpha = mat.Angle(0,0); % assume constant magnetization
-    Br_bot = nu*mat.Br * [-sin(alpha); cos(alpha)];
+    alpha = mat.MagnetizationDirection(0,0); % assume constant magnetization
+    Br_bot = nu*mat.Remanence * [-sin(alpha); cos(alpha)];
 
     b11 = sum(DleDkdgradNivi.*Br_bot, 1);
     b12 = sum(DkdDlegradNivi.*Br_bot, 1);

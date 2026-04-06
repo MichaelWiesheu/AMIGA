@@ -70,9 +70,9 @@ function solODE = odeIE_sys(func, tspan, y0red, opts)
         Fred = Flinred + Fnonlin(K) + G'*Fnonlin(R);
         [b, db] = opts.System.getBCvalues(t1);
         Fbc = (Klin(K, R) + Knonlin(K, R) + G'*Klin(R, R) + G'*Knonlin(R, R))*H*b ...
-              - G'*Mlin(R, R)*H*db;
+              + G'*Mlin(R, R)*H*db;
         % calculate residual (ydot = 0 because we start with previous step)
-        res = -Kred*y1red - Fred - Fbc;
+        res = Kred*y1red + Fred + Fbc;
         rnorm = res'*res;
         
         % Newton loop
@@ -81,7 +81,7 @@ function solODE = odeIE_sys(func, tspan, y0red, opts)
             y1 = opts.System.reconstructSolution(t1, y1red);
             J = opts.System.JacobianMatrix(t1, y1);
             Jred = J(K, K) + J(K, R)*G + G'*J(R, K) + G'*J(R, R)*G;
-            Jac = Mred/dT - Kred - Jred;
+            Jac = Mred/dT + Kred + Jred;
 
             w = -Jac\res;    %search direction
 
@@ -97,10 +97,10 @@ function solODE = odeIE_sys(func, tspan, y0red, opts)
                     Knonlin1(K, K) + Knonlin1(K, R)*G + G'*Knonlin1(R, K) + G'*Knonlin1(R, R)*G;
                 Fred1 = Flinred + Fnonlin1(K) + G'*Fnonlin1(R);
                 Fbc1 = (Klin(K, R) + Knonlin1(K, R) + G'*Klin(R, R) + G'*Knonlin1(R, R))*H*b ...
-                        - G'*Mlin(R, R)*H*db;
+                        + G'*Mlin(R, R)*H*db;
 
                 % check residual Implicit Euler
-                res1 = (Mred/dT - Kred1)*y1redLS - Fred1 - Fbc1 - Mred/dT*y0red;
+                res1 = (Mred/dT + Kred1)*y1redLS + Fred1 + Fbc1 - Mred/dT*y0red;
                 rnorm1 = res1'*res1;
                 if rnorm1 < rnorm || rnorm1 < FunctionTolerance
                     Kred = Kred1;

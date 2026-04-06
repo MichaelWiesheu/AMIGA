@@ -1,7 +1,35 @@
+% MNA_Resistor: creates a MNA_Element representing a resistor
+%
+%   Resistor = MNA_Resistor(R, args);
+%
+% INPUT:
+%
+%   R:    resistance (Ohm)
+%   args: alternatively, specify CrossSection (m^2), Conductivity (S/m) and Length (m)
+%
+% OUTPUT:
+%
+%   obj:    MNA_Resistor
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
 classdef MNA_Resistor < MNA_Element
     properties
-        Resistance;
-        Conductance;
+        Resistance;     % constant (Ohm)
+        Conductance;    % constant (Siemens)
     end
 
     methods
@@ -29,7 +57,7 @@ classdef MNA_Resistor < MNA_Element
         end
 
         %%%%%%%% element equations
-        % 0 = i = AR*G*AR'*phi
+        % AR*G*AR'*phi = AR*iR
         function [Mnonlin, Mlin] = MassMatrix(obj, t, y)
             Mnonlin = sparse(2, 2);
             Mlin = sparse(2, 2);
@@ -43,18 +71,18 @@ classdef MNA_Resistor < MNA_Element
         end
 
         function [Fnonlin, Flin] = ForceVector(obj, t, y)
-            Fnonlin = sparse(2,1);
-            Flin = sparse(2,1);
+            Fnonlin = sparse(2, 1);
+            Flin = sparse(2, 1);
         end
         
         function J = JacobianMatrix(obj, t, y)
-            J = sparse(2,2);
+            J = sparse(2, 2);
         end
 
         %%%%%%%% postprocessing
         function postprocess(obj, ts, ys, ~)
             obj.Solution.Time = ts;
-            obj.Solution.Voltage = [1, -1]*ys;
+            obj.Solution.Voltage = obj.A'*ys;
             obj.Solution.Current = obj.Conductance*obj.Solution.Voltage;
             obj.Solution.PowerLoss = -obj.Solution.Voltage.*obj.Solution.Current;
         end
@@ -63,19 +91,19 @@ classdef MNA_Resistor < MNA_Element
             figure()
             sgt = sgtitle(obj.Name);
             sgt.Interpreter = "none";
-            subplot(3,1,1)
+            subplot(3, 1, 1)
             plot(obj.Solution.Time, obj.Solution.Voltage, "Color", TUDa_getColor("1b"), LineWidth=1.5);
             ylabel("Voltage (V)")
             xlabel("Time (s)")
             title("Voltage")
             grid on
-            subplot(3,1,2)
+            subplot(3, 1, 2)
             plot(obj.Solution.Time, obj.Solution.Current, "Color", TUDa_getColor("1b"), LineWidth=1.5);
             ylabel("Current (A)")
             xlabel("Time (s)")
             title("Current")
             grid on
-            subplot(3,1,3)
+            subplot(3, 1, 3)
             plot(obj.Solution.Time, obj.Solution.PowerLoss, "Color", TUDa_getColor("1b"), LineWidth=1.5);
             ylabel("PowerLoss (W)")
             xlabel("Time (s)")

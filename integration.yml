@@ -31,6 +31,15 @@ Test-HarmonicMortaring:
     - matlab -nodesktop -wait -r test_HM
   tags:
     - linux
+
+Test-HarmonicBalance:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests/test_HarmonicBalance"
+    - matlab -nodesktop -wait -r test_HB
+  tags:
+    - linux
     
 Test-AirGapElement:
   stage: test

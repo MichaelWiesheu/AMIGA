@@ -1,3 +1,26 @@
+% MNA: specific Equation System for Modified Nodal Analysis
+%
+%   MNA = MNA();
+%
+% OUTPUT:
+%
+%   obj:    MNA
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
 classdef  MNA < EQS_System
     properties
         Nodes
@@ -10,8 +33,8 @@ classdef  MNA < EQS_System
             obj.Elements = struct('Element', {obj.Nodes}, 'Indices', {[]}, 'IndicesExt', {[]}, 'IndicesInt', {[]});
         end
 
-        % Extend addElement function of EQS_System for the nodes
         function addElement(obj, element, nodes)
+            % extends the addElement function from EQS_System and adds not yet existing nodes and names the elements
             arguments
                 obj 
                 element MNA_Element;

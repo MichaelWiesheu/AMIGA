@@ -1,17 +1,45 @@
-% Flux charge implementation for a general (linear) inductor with n inputs
+% MNA_InductorMutual_FC: creates a MNA_Element representing a mutual
+% inductor -- flux charge implementation
+%
+%   Inductor = MNA_InductorMutual_FC(inductanceMatrix);
+%
+% When added to an equation system, the node numbering is as follows:
+%
 % n1 n3 n5 ...
 % |  |  |
 % |  |  |
 % |  |  |
 % n2 n4 n6 ...
+%
+% INPUT:
+%
+%   L:   inductance matrix (Henry)
+%
+% OUTPUT:
+%
+%   obj:    MNA_InductorMutual_FC
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 classdef MNA_InductorMutual_FC < MNA_Element
     properties
-        L;
-        AL;
-        NumberPorts;
-        phiDOFs;    % Dofs for the voltage potentials
-        PhiDOFs;    % Dofs for the magnetic fluxes
-        iDOFs;      % Dofs for the currents
+        L;              % inductance matrix
+        NumberPorts;    % number of input ports
+        phiDOFs;        % DOFs for external voltage potentials
+        PhiDOFs;        % DOFs for magnetic fluxes
+        iDOFs;          % DOFs for currents
     end
     methods
         function obj = MNA_InductorMutual_FC(L)
@@ -21,19 +49,19 @@ classdef MNA_InductorMutual_FC < MNA_Element
             obj.PhiDOFs = obj.phiDOFs(end) + (1:obj.NumberPorts);
             obj.iDOFs = obj.PhiDOFs(end) + (1:obj.NumberPorts);
             obj.L = L;
-            obj.AL = sparse([1:2:obj.NumberDOF, 2:2:obj.NumberDOF], [1:obj.NumberPorts, 1:obj.NumberPorts], ...
+            obj.A = sparse([1:2:obj.NumberDOF, 2:2:obj.NumberDOF], [1:obj.NumberPorts, 1:obj.NumberPorts], ...
                     [ones(1, obj.NumberPorts), -ones(1, obj.NumberPorts)], obj.NumberDOF, obj.NumberPorts);
         end
 
         %%%%%%%% element equations
-        % 0 = AL*iL
-        % d/dt Phi = AL'*phi = uL
-        % 0 = Phi - Li;
+        % AL*iL = 0
+        % -d/dt Phi + AL'*phi = 0
+        % Phi - Li = 0;
         function [Mnonlin, Mlin] = MassMatrix(obj, t, y)
             Mnonlin = sparse(2*obj.NumberDOF, 2*obj.NumberDOF);
             if nargout == 2
                 Mlin = sparse(2*obj.NumberDOF, 2*obj.NumberDOF);
-                Mlin(obj.PhiDOFs, obj.PhiDOFs) = eye(obj.NumberPorts);
+                Mlin(obj.PhiDOFs, obj.PhiDOFs) = -eye(obj.NumberPorts);
             end
         end
 
@@ -43,8 +71,8 @@ classdef MNA_InductorMutual_FC < MNA_Element
                 Klin = sparse(2*obj.NumberDOF, 2*obj.NumberDOF);
                 Klin(obj.iDOFs, obj.iDOFs) = -obj.L;
                 Klin(obj.iDOFs, obj.PhiDOFs) = eye(obj.NumberPorts);
-                Klin(obj.phiDOFs, obj.iDOFs) = obj.AL; 
-                Klin(obj.PhiDOFs, obj.phiDOFs) = obj.AL'; 
+                Klin(obj.phiDOFs, obj.iDOFs) = obj.A; 
+                Klin(obj.PhiDOFs, obj.phiDOFs) = obj.A'; 
             end
         end
 
@@ -59,7 +87,7 @@ classdef MNA_InductorMutual_FC < MNA_Element
 
         function postprocess(obj, ts, ys, ~)
             obj.Solution.Time = ts;
-            obj.Solution.Voltage = obj.AL'*ys(obj.phiDOFs, :);
+            obj.Solution.Voltage = obj.A'*ys(obj.phiDOFs, :);
             obj.Solution.Flux = ys(obj.PhiDOFs, :);
             obj.Solution.Current = ys(obj.iDOFs, :);
         end
@@ -68,19 +96,19 @@ classdef MNA_InductorMutual_FC < MNA_Element
             figure()
             sgt = sgtitle(obj.Name);
             sgt.Interpreter = "none";
-            subplot(3,1,1)
+            subplot(3, 1, 1)
             plot(obj.Solution.Time, obj.Solution.Voltage, LineWidth=1.5)
             ylabel("Voltage (V)")
             xlabel("Time (s)")
             title("Voltage")
             grid on
-            subplot(3,1,2)
+            subplot(3, 1, 2)
             plot(obj.Solution.Time, obj.Solution.Current, LineWidth=1.5);
             ylabel("Current (A)")
             xlabel("Time (s)")
             title("Current")
             grid on
-            subplot(3,1,3)
+            subplot(3, 1, 3)
             plot(obj.Solution.Time, obj.Solution.Flux, LineWidth=1.5);
             ylabel("Flux (Wb)")
             xlabel("Time (s)")

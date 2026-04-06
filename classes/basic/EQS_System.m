@@ -133,7 +133,7 @@ classdef  EQS_System < EQS_Element
 
             M = obj.MassMatrixReduced(tSpan(1));
 
-            standardOptions = odeset('InitialStep', 1e-3, 'RelTol', 1e-3, 'AbsTol', 1e-6, 'Jacobian', @(t_, y_) obj.JacobianMatrixReduced(t_, y_), ...
+            standardOptions = odeset('InitialStep', 1e-3, 'RelTol', 1e-3, 'AbsTol', 1e-6, 'Jacobian', @(t_, y_) -obj.JacobianMatrixReduced(t_, y_), ...
                 'Mass', M, 'MStateDependence', 'none', 'MassSingular', 'yes', 'Stats', 'on',  'OutputFcn', @(t_, y_, f_) obj.standardOutput(t_, y_, f_));
             standardOptions.("System") = obj;
 
@@ -147,7 +147,8 @@ classdef  EQS_System < EQS_Element
                 end
             end
             obj.tSpan = tSpan;
-            obj.TimeSolution = solver(@(t, y) obj.solverFunction(t, y), tSpan, y0, standardOptions);
+            % Matlab style is M*y_dot = f(y,t), so negative for compatibility to F = M*y_dot + K*y + b = 0
+            obj.TimeSolution = solver(@(t, y) -obj.solverFunction(t, y), tSpan, y0, standardOptions);
             % TBD consistent derivative information for self written solvers
             if strcmp(obj.TimeSolution.solver, 'odeIE') || strcmp(obj.TimeSolution.solver, 'odeTRA') || strcmp(obj.TimeSolution.solver, 'odeMID')
                 yred = obj.TimeSolution.y;
@@ -401,11 +402,11 @@ classdef  EQS_System < EQS_Element
             bhat = [reshape(alpha_k, [], 1); reshape(beta_k, [], 1)];
         end
         
-
+        
         function res = solverFunction(obj, t, yred)
             Kred = obj.StiffnessMatrixReduced(t, yred);
             Fred = obj.ForceVectorReduced(t, yred);
-
+            
             res = Kred*yred + Fred;
         end
 

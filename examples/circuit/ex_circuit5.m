@@ -32,6 +32,7 @@ CircuitSim.Elements(1).Element.setZeroPotentialNode(5);
 tSpan = [0, 0.1];
 opts.Step = 1e-4;
 CircuitSim.solveTransient(tSpan, [], @odeIE_sys, opts)
+% CircuitSim.solveTransient(tSpan, [], @odeIE, opts)
 
 %% Postprocessing
 Vs.plotSolution()

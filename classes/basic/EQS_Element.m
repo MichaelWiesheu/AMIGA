@@ -1,10 +1,11 @@
 classdef EQS_Element < handle
     properties
+        FundamentalFrequency;                   % ground frequency for harmonic solutions (1/s)
         Name;
-        NumberDOF;
-        NumberDOFext = 0;
-        Solution = struct('Time', {[]});
-        FundamentalFrequency;                   % for harmonic solutions
+        NumberDOF;                              % internal number of Degrees of Freedom
+        NumberDOFext = 0;                       % external number of Degrees of Freedom
+        Solution = struct('Time', {[]});        % struct storing the solution
+        
     end
     properties (Hidden)
         % Store the elements, whose internal DOFS are this external DOFS
@@ -20,8 +21,9 @@ classdef EQS_Element < handle
     end
 
     methods (Abstract)
-        % Equation system: M(t,y)y' = K(t,y)y + f(t,y)
+        % Equation system: M(t,y)y' + K(t,y)y + f(t,y)
         MassMatrix(obj, t, y)               % M: Mass matrix
+        % Stiffness matrix: test M(t,y)y' + K(t,y)y + f(t,y)
         StiffnessMatrix(obj, t, y)          % K: Stiffness matrix
         ForceVector(obj, t, y)              % f: Right-hand side, which is not in K
         JacobianMatrix(obj, t, y)           % J: Nonlinear contributions of K and RHS

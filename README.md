@@ -20,7 +20,7 @@ If you already cloned but forgot the recursive call, you can use
 git submodule init 
 git submodule update
 ```
-to manually update the submodules. If you download manually, you also need to download the dependencies manually and put them in the submodules folder. These are
+to manually update the submodules. If you download manually instead, you also need to download the dependencies manually and put them in the submodules folder. These are
 - [FEMM](https://github.com/cenit/FEMM)
 - [GeoPDEs](https://github.com/rafavzqz/geopdes)
 - [The NURBS package](https://octave.sourceforge.io/nurbs/)
@@ -36,12 +36,12 @@ TBD
 GNU General Public License v3.0 or later. See [COPYING](COPYING) to see the full text.
 
 ## Open Tasks / Next Steps
-- [ ] [Plotting for lowest order FEM: speficy rectangular grid an not each triangle has own vector]
+- [x] [Plotting for lowest order FEM: speficy rectangular grid an not each triangle has own vector]
 - [ ] [Evaluation Points for lowest order FEM]
-- [ ] [Include Optimization again + tests]
-- [ ] [Include Thermal Simulations again + tests]
-- [ ] [Include Mechanical Simulations again + tests, add nonlinear material]
-- [ ] [More IGA geometries - specifically one good synchronous reluctance machine]
+- [x] [Include Optimization again + tests]
+- [x] [Include Thermal Simulations again + tests]
+- [x] [Include Mechanical Simulations again + tests, ~~add nonlinear material~~]
+- [x] [More IGA geometries - specifically one good synchronous reluctance machine]
 - [ ] [Include MLA conductor models]
-- [ ] [Include MONA elements and conductor models]
+- [x] [Include MONA elements and conductor models]
 

@@ -417,7 +417,7 @@ classdef EQS_Element < handle
             for iCos = 1:nCos
                 rows{end+1, 1} = ind_ak(rwsKlin, iCos);
                 cols{end+1, 1} = ind_ak(clsKlin, iCos);
-                vals{end+1, 1} = -valsKlin;
+                vals{end+1, 1} = valsKlin;
                 if args.HarmonicsCos(iCos) == 0
                     % times 2 for compatibility with 2/T for higher harmonics (2*alpha0 = 0 in equation system)
                     vals{end, 1} = vals{end, 1}*2;
@@ -426,7 +426,7 @@ classdef EQS_Element < handle
             for iSin = 1:nSin
                 rows{end+1, 1} = ind_bk(rwsKlin, iSin);
                 cols{end+1, 1} = ind_bk(clsKlin, iSin);
-                vals{end+1, 1} = valsKlin;
+                vals{end+1, 1} = -valsKlin;
             end
             % Jacobian (II): contributions from nonlinearities
             for itp = 1:args.NumberSamples

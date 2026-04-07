@@ -4,14 +4,14 @@ classdef MLA_CurrentSource < EQS_Element
         B;
     end
     methods
-        function obj = MLA_CurrentSource(ic)
+        function obj = MLA_CurrentSource(is)
             obj.NumberDOF = 1;
-            if isnumeric(ic)
-                obj.Current = @(t) ic;
-            elseif isa(ic, 'function_handle')
-                obj.Current = ic;
+            if isnumeric(is)
+                obj.Current = @(t) is*ones(size(t));
+            elseif isa(is, 'function_handle')
+                obj.Current = is;
             else
-                error([class(obj) ': Wrong input type!'])
+                error('MLA_CurrentSource: The current must be a scalar or function dependent on time!')
             end
         end
 

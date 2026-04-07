@@ -1,6 +1,35 @@
+% MAT_Magnetic_OPT: equation element for magnetoquasistatic magnetic optimization
+%
+%   material = MAT_Magnetic_OPT(region, regionNumbers, args);
+%
+% INPUT:
+%
+%   region:          object holding FE spaces and meshes (IGA_Region_OPT)
+%   regionNumbers:   array holding the region numbers that the material is set to
+%   args:            additional arguments that define the material
+%
+% OUTPUT:
+%
+%   obj:    MAT_Magnetic_OPT
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
 classdef MAT_Magnetic_OPT < MAT_Magnetic & MAT_OPT
     properties 
-        MagnetizationFunction;      %  function in case of parameter dependent magnetization direction
+        MagnetizationFunction;      % function in case of parameter dependent magnetization direction
         MagnetizationParameter;     % name of that parameter
     end
 
@@ -55,13 +84,13 @@ classdef MAT_Magnetic_OPT < MAT_Magnetic & MAT_OPT
                 dCdP = obj.Region.dCdP(obj.SpaceGeo.gnum, :, :);
                 if obj.IsLinear
                     nu = obj.getReluctivity();
-                    dedx = dedx - obj.Mesh.length*nu*int_D_DP_gradu_u_gradv(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, dCdP);
+                    dedx = dedx + obj.Mesh.length*nu*int_D_DP_gradu_u_gradv(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, dCdP);
                 else
-                    dedx = dedx - obj.Mesh.length*int_D_DP_gradu_u_nu_gradv(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, dCdP, obj);
+                    dedx = dedx + obj.Mesh.length*int_D_DP_gradu_u_nu_gradv(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, dCdP, obj);
                 end
 
                 if obj.Coercivity ~= 0
-                    dedx = dedx + obj.Mesh.length*int_D_DP_gradv_Hc_bot(obj.Space, obj.SpaceGeo, obj.Mesh, dCdP, obj);
+                    dedx = dedx - obj.Mesh.length*int_D_DP_gradv_Hc_bot(obj.Space, obj.SpaceGeo, obj.Mesh, dCdP, obj);
                 end
             end
 
@@ -73,10 +102,9 @@ classdef MAT_Magnetic_OPT < MAT_Magnetic & MAT_OPT
                 % Numerical evaluation how parameter changes angle
                 Step = (obj.OptimizationParameters(indAngle).Max - obj.OptimizationParameters(indAngle).Min)*1e-4;
                 dAngledP = (obj.MagnetizationFunction(x(indAngle)+Step) - angle)/Step;
-                dedx(:, indAngle) = dedx(:, indAngle) + obj.Mesh.length*dAngledP*int_d_dalpha_gradv_Hc_bot(obj.Space, obj.Mesh, obj);
+                dedx(:, indAngle) = dedx(:, indAngle) - obj.Mesh.length*dAngledP*int_d_dalpha_gradv_Hc_bot(obj.Space, obj.Mesh, obj);
             end
 
         end
-        % TBD add second order derivatives also directly here...
     end
 end

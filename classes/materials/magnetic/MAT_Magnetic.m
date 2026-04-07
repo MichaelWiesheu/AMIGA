@@ -1,3 +1,32 @@
+% MAT_Magnetic: equation element for magnetoquasistatic magnetic simulations
+%
+%   material = MAT_Magnetic(region, regionNumbers, args);
+%
+% INPUT:
+%
+%   region:          object holding FE spaces and meshes (IGA_Region or FEM_Region)
+%   regionNumbers:   array holding the region numbers that the material is set to
+%   args:            additional arguments that define the material
+%
+% OUTPUT:
+%
+%   obj:    MAT_Magnetic
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
 classdef MAT_Magnetic < MAT
     properties
         RelativePermeability;               % [-]
@@ -6,7 +35,7 @@ classdef MAT_Magnetic < MAT
         LaminationThickness;                % [m]
         Remanence;                          % [T]               Permanent magnet properties
         Coercivity;                         % [A/m]             Permanent magnet properties
-        MagnetizationDirection;             % [rad]             Function @f(x,y) for possible magnetization
+        MagnetizationDirection;             % [rad]             Function @f(x, y) for possible magnetization
         Bvalues, Hvalues;                   %                   Nonlinear material measurement points
     end
     properties(Hidden)
@@ -27,9 +56,9 @@ classdef MAT_Magnetic < MAT
                 args.CostPerKG = 0;
                 args.Density = 0;
                 args.FillFactor = 1;
-                args.IsLinear (1,1) logical = true;
+                args.IsLinear (1, 1) logical = true;
                 args.PlotAlpha = 1;
-                args.PlotColor = [0.7,0.7,0.7];
+                args.PlotColor = [0.7, 0.7, 0.7];
                 % magnetic attributes
                 args.FEMMname = [];
                 args.RelativePermeability = 1;
@@ -73,7 +102,7 @@ classdef MAT_Magnetic < MAT
 
         function setMagnetizationDirection(obj, angle)
             if isnumeric(angle)
-                obj.MagnetizationDirection = @(x,y) ones(size(x))*angle;
+                obj.MagnetizationDirection = @(x, y) ones(size(x))*angle;
             elseif isa(angle, 'function_handle') && nargin(angle) == 2
                 obj.MagnetizationDirection = angle;
             else
@@ -104,8 +133,8 @@ classdef MAT_Magnetic < MAT
                 x = 0;
                 y = 0;
             end
-            Bx = cos(obj.MagnetizationDirection(x,y))*obj.Remanence;
-            By = sin(obj.MagnetizationDirection(x,y))*obj.Remanence;
+            Bx = cos(obj.MagnetizationDirection(x, y))*obj.Remanence;
+            By = sin(obj.MagnetizationDirection(x, y))*obj.Remanence;
         end
 
         function setCoercivity(obj, Hc)
@@ -118,8 +147,8 @@ classdef MAT_Magnetic < MAT
                 x = 0;
                 y = 0;
             end
-            Hcx = cos(obj.MagnetizationDirection(x,y))*obj.Coercivity;
-            Hcy = sin(obj.MagnetizationDirection(x,y))*obj.Coercivity;
+            Hcx = cos(obj.MagnetizationDirection(x, y))*obj.Coercivity;
+            Hcy = sin(obj.MagnetizationDirection(x, y))*obj.Coercivity;
         end
 
         function [Hx, Hy] = getMagneticFieldStrength(obj, Bx, By, x, y)
@@ -209,13 +238,13 @@ classdef MAT_Magnetic < MAT
         function [Knonlin, Klin] = StiffnessMatrix(obj, t, y)
             Knonlin = sparse(obj.Space.ndof, obj.Space.ndof);
             if ~obj.IsLinear && ~obj.FastRHSassembly
-                Knonlin = - obj.Mesh.length*int_gradu_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
+                Knonlin = obj.Mesh.length*int_gradu_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
             end
 
             if nargout == 2
                 if obj.IsLinear
                     nu = obj.getReluctivity();
-                    Klin = - obj.Mesh.length*int_gradu_gradv(obj.Space, obj.Space, obj.Mesh, nu);
+                    Klin = obj.Mesh.length*int_gradu_gradv(obj.Space, obj.Space, obj.Mesh, nu);
                 else
                     Klin = sparse(obj.Space.ndof, obj.Space.ndof);
                 end
@@ -225,12 +254,12 @@ classdef MAT_Magnetic < MAT
         function [Fnonlin, Flin] = ForceVector(obj, t, y)
             Fnonlin = zeros(obj.Space.ndof, 1);
             if obj.FastRHSassembly && ~obj.IsLinear
-                Fnonlin = - obj.Mesh.length*int_gradu_u_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
+                Fnonlin = obj.Mesh.length*int_gradu_u_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
             end
 
             Flin = zeros(obj.Space.ndof, 1);
             if obj.Coercivity ~=0 && nargout == 2
-                Flin = obj.Mesh.length*int_gradv_Hc_bot(obj.Space, obj.Mesh, obj);
+                Flin = - obj.Mesh.length*int_gradv_Hc_bot(obj.Space, obj.Mesh, obj);
             end
             
             for iExc = 1:numel(obj.Excitations)
@@ -251,9 +280,9 @@ classdef MAT_Magnetic < MAT
                 J = sparse(obj.Space.ndof, obj.Space.ndof);
             else
                 if obj.FastRHSassembly
-                    J = - obj.Mesh.length*int_d_du_gradu_u_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
+                    J = obj.Mesh.length*int_d_du_gradu_u_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
                 else
-                    J = - obj.Mesh.length*int_del_delu_gradu_u_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
+                    J = obj.Mesh.length*int_del_delu_gradu_u_nu_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
                 end
             end
         end
@@ -306,9 +335,9 @@ classdef MAT_Magnetic < MAT
             if obj.IsLinear
                 obj.Remanence = obj.Coercivity*(obj.Mu0*obj.RelativePermeability);
             else
-                obj.loadHBdata(materialStruct.BH(:,1), materialStruct.BH(:,2));
-                BHspline = pchip(obj.Hvalues, obj.Bvalues);
-                obj.Remanence = ppval(BHspline, obj.Coercivity);
+                obj.loadHBdata(materialStruct.BH(:, 1), materialStruct.BH(:, 2));
+                BHsplineTemp = pchip(obj.Hvalues, obj.Bvalues);
+                obj.Remanence = ppval(BHsplineTemp, obj.Coercivity);
             end
             if obj.Coercivity ~= 0
                 obj.fitDemagnetizationCurve();
@@ -318,9 +347,9 @@ classdef MAT_Magnetic < MAT
         function loadHBdata(obj, Bs, Hs, extendBH)
             arguments
                 obj
-                Bs (1,:) double;                    % [A/m]
-                Hs (1,:) double;                    % [T]
-                extendBH (1,1) logical = true;      % [true/false] add three more points extrapolated with mu0
+                Bs (1, :) double;                    % [A/m]
+                Hs (1, :) double;                    % [T]
+                extendBH (1, 1) logical = true;      % [true/false] add three more points extrapolated with mu0
             end
             % extend B and H manually by three linear points for smooth extrapolation of vacuum permeability
             if extendBH
@@ -337,15 +366,15 @@ classdef MAT_Magnetic < MAT
 
         function fitHBdata(obj)
             % Reverse fitting for nonlinear Iron
-            BHspline = pchip(obj.Hvalues, obj.Bvalues);
+            BHsplineMassive = pchip(obj.Hvalues, obj.Bvalues);
             % Adjusted B-values considering air-like lamination
-            BvaluesEffective = obj.FillFactor*ppval(BHspline, obj.Hvalues) + (1-obj.FillFactor)*obj.Mu0*obj.Hvalues;
+            BvaluesEffective = obj.FillFactor*ppval(BHsplineMassive, obj.Hvalues) + (1-obj.FillFactor)*obj.Mu0*obj.Hvalues;
 
             obj.HBspline = pchip(BvaluesEffective, obj.Hvalues);
             obj.HBsplineDer = fnder(obj.HBspline);
             obj.HBsplineDer2 = fnder(obj.HBsplineDer);
             obj.HBsplineInt = fnint(obj.HBspline);
-            obj.BHspline = pchip(obj.Hvalues,BvaluesEffective);
+            obj.BHspline = pchip(obj.Hvalues, BvaluesEffective);
             obj.BHsplineInt = fnint(obj.BHspline);
         end
 
@@ -443,16 +472,16 @@ classdef MAT_Magnetic < MAT
         function plotCharacteristics(obj)
             figure("Name", "Material Characteristics");
             % B-H curve
-            subplot(2,2,1)
+            subplot(2, 2, 1)
             obj.plotBH();
             % B-mu-curve
-            subplot(2,2,2)
+            subplot(2, 2, 2)
             obj.plotBMu();
             % B-nu-curve
-            subplot(2,2,3)
+            subplot(2, 2, 3)
             obj.plotBNu();
             % B-nuprime-curve
-            subplot(2,2,4)
+            subplot(2, 2, 4)
             obj.plotBNuPrime();
         end
 
@@ -468,7 +497,7 @@ classdef MAT_Magnetic < MAT
             plot(H, B, "Color", "black", LineWidth=1.5)
             if ~isempty(obj.Bvalues)
                 hold on
-                scatter(obj.Hvalues, obj.Bvalues, "filled", "MarkerEdgeColor","black", "Marker","x","LineWidth",2)
+                scatter(obj.Hvalues, obj.Bvalues, "filled", "MarkerEdgeColor", "black", "Marker", "x", "LineWidth", 2)
             end
             grid on
             xlabel("H (A/m)")
@@ -481,7 +510,7 @@ classdef MAT_Magnetic < MAT
             mur = obj.getPermeability(b)/obj.Mu0;
             plot(b, mur, "Color", "black", LineWidth=1.5)
             hold on
-            scatter(obj.Bvalues, obj.Bvalues./obj.Hvalues/obj.Mu0, "filled", "MarkerEdgeColor","black", "Marker","x","LineWidth",2)
+            scatter(obj.Bvalues, obj.Bvalues./obj.Hvalues/obj.Mu0, "filled", "MarkerEdgeColor", "black", "Marker", "x", "LineWidth", 2)
             grid on
             xlabel("B (T)")
             ylabel("Mu_r")
@@ -493,7 +522,7 @@ classdef MAT_Magnetic < MAT
             nu = obj.getReluctivity(b);
             plot(b, nu, "Color", "black", LineWidth=1.5)
             hold on
-            scatter(obj.Bvalues, obj.Hvalues./obj.Bvalues, "filled", "MarkerEdgeColor","black", "Marker","x","LineWidth",2)
+            scatter(obj.Bvalues, obj.Hvalues./obj.Bvalues, "filled", "MarkerEdgeColor", "black", "Marker", "x", "LineWidth", 2)
             grid on
             xlabel("B (T)")
             ylabel("Nu ")

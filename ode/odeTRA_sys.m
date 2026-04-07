@@ -76,7 +76,7 @@ function solODE = odeTRA_sys(func, tspan, y0red, opts)
         Fbc = (Klin(K, R) + Knonlin(K, R) + G'*Klin(R, R) + G'*Knonlin(R, R))*H*b - G'*Mlin(R, R)*H*db;
         
         % calculate residual (ydot = 0 because we start with previous step)
-        res = -Kred*y1red - Fred - Fbc - Kred0*y0red - Fred0 - Fbc0;
+        res = Kred*y1red + Fred + Fbc + Kred0*y0red + Fred0 + Fbc0;
         rnorm = res'*res;
         
         % Newton loop
@@ -85,7 +85,7 @@ function solODE = odeTRA_sys(func, tspan, y0red, opts)
             y1 = opts.System.reconstructSolution(t1, y1red);
             J = opts.System.JacobianMatrix(t1, y1);
             Jred = J(K, K) + J(K, R)*G + G'*J(R, K) + G'*J(R, R)*G;
-            Jac = 2/dT*Mred - Kred - Jred;
+            Jac = 2/dT*Mred + Kred + Jred;
 
             w = -Jac\res;    %search direction
 
@@ -103,7 +103,7 @@ function solODE = odeTRA_sys(func, tspan, y0red, opts)
                 Fbc1 = (Klin(K, R) + Knonlin1(K, R) + G'*Klin(R, R) + G'*Knonlin1(R, R))*H*b - G'*Mlin(R, R)*H*db;
 
                 % check residual Trapezoidal Rule
-                res1 = 2/dT*Mred*(y1redLS - y0red) - Kred1*y1redLS - Fred1 - Fbc1 - Kred0*y0red - Fred0 - Fbc0;
+                res1 = 2/dT*Mred*(y1redLS - y0red) + Kred1*y1redLS + Fred1 + Fbc1 + Kred0*y0red + Fred0 + Fbc0;
                 rnorm1 = res1'*res1;
                 if rnorm1 < rnorm || rnorm1 < FunctionTolerance
                     Kred = Kred1;

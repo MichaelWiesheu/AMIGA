@@ -1,3 +1,32 @@
+% MAT_OPT_2nd: optimization class extending MAT_OPT for second order derivatives of basic properties
+%
+%   material = MAT_OPT_2nd(region, regionNumbers, args);
+%
+% INPUT:
+%
+%   region:          object holding FE spaces and meshes (IGA_Region_OPT_2nd)
+%   regionNumbers:   array holding the region numbers that the material is set to
+%   args:            additional arguments that define the material
+%
+% OUTPUT:
+%
+%   obj:    MAT_OPT_2nd
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
 classdef MAT_OPT_2nd < MAT_OPT & OPT_Element_2nd
     properties (Access = public)
         
@@ -66,7 +95,7 @@ classdef MAT_OPT_2nd < MAT_OPT & OPT_Element_2nd
             if obj.NumberOptimizationResponses == 0
                 Lyy = zeros(obj.Space.ndof, obj.Space.ndof, obj.NumberOptimizationResponses);
             else
-                Lyy = sptensor([],[], [obj.Space.ndof, obj.Space.ndof, obj.NumberOptimizationResponses]);
+                Lyy = sptensor([], [], [obj.Space.ndof, obj.Space.ndof, obj.NumberOptimizationResponses]);
             end
 
             for iExc = 1:numel(obj.Excitations)

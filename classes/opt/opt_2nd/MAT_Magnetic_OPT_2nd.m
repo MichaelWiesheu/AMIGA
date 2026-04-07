@@ -26,9 +26,9 @@ classdef MAT_Magnetic_OPT_2nd < MAT_Magnetic_OPT & MAT_OPT_2nd
                
                 if obj.IsLinear
                     nu = obj.getReluctivity();
-                    dT = - obj.Mesh.length*nu*int_D_DP_DP_gradu_u_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, d2CdP2);
+                    dT = obj.Mesh.length*nu*int_D_DP_DP_gradu_u_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, d2CdP2);
                 else
-                    dT = - obj.Mesh.length*int_D_DP_DP_gradu_u_nu_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, d2CdP2, obj);
+                    dT = obj.Mesh.length*int_D_DP_DP_gradu_u_nu_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, d2CdP2, obj);
                 end
                 
                 Lxx(:, :, indTorque) = dT;
@@ -44,10 +44,10 @@ classdef MAT_Magnetic_OPT_2nd < MAT_Magnetic_OPT & MAT_OPT_2nd
                     d2AngledP2 = (obj.MagnetizationFunction(x(indAngle)+Step) - 2*angle + obj.MagnetizationFunction(x(indAngle)-Step))/(Step^2);
                     
                     % d_alpha_d_alpha
-                    cont_1 = - obj.Mesh.length*dAngledP^2*z_T'*int_gradv_Hc_bot(obj.Space, obj.Mesh, obj);
-                    cont_2 =   obj.Mesh.length*d2AngledP2.*z_T'*int_d_dalpha_gradv_Hc_bot(obj.Space, obj.Mesh, obj);
+                    cont_1 =   obj.Mesh.length*dAngledP^2*z_T'*int_gradv_Hc_bot(obj.Space, obj.Mesh, obj); %  d2_dalpha2
+                    cont_2 = - obj.Mesh.length*d2AngledP2.*z_T'*int_d_dalpha_gradv_Hc_bot(obj.Space, obj.Mesh, obj);
                     % d_alpha_dP
-                    cont_3 = obj.Mesh.length*dAngledP*z_T'*int_D_DP_d_alpha_gradv_Hc_bot(obj.Space, obj.SpaceGeo, obj.Mesh, dCdP, obj);
+                    cont_3 = - obj.Mesh.length*dAngledP*z_T'*int_D_DP_d_alpha_gradv_Hc_bot(obj.Space, obj.SpaceGeo, obj.Mesh, dCdP, obj);
 
                     Lxx(indAngle, indAngle, indTorque) = Lxx(indAngle, indAngle, indTorque) + cont_1 + cont_2;
                     % Lxx(indAngle, indAngle, indTorque) = Lxx(indAngle, indAngle, indTorque) + cont_1 + cont_2 + cont_3(indAngle);
@@ -68,10 +68,10 @@ classdef MAT_Magnetic_OPT_2nd < MAT_Magnetic_OPT & MAT_OPT_2nd
 
                 if obj.IsLinear
                     nu = obj.getReluctivity();
-                    dT = - obj.Mesh.length*nu*int_D_DP_gradu_u_gradv(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, z_T, dCdP);
+                    dT = obj.Mesh.length*nu*int_D_DP_gradu_u_gradv(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, z_T, dCdP);
                 else
-                    dT = - obj.Mesh.length*int_D_DY_DP_gradu_u_nu_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, obj) ...;
-                         - obj.Mesh.length*int_D_DP_gradu_nu_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, obj);
+                    dT = obj.Mesh.length*int_D_DY_DP_gradu_u_nu_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, obj) ...;
+                       + obj.Mesh.length*int_D_DP_gradu_nu_gradv_v(obj.Space, obj.Space, obj.SpaceGeo, obj.Mesh, y, z_T, dCdP, obj);
                 end
                 Lxy(:, :, indTorque) = sptensor(dT');
             end
@@ -84,7 +84,7 @@ classdef MAT_Magnetic_OPT_2nd < MAT_Magnetic_OPT & MAT_OPT_2nd
             if ~isempty(indTorque)
                 z_T = z(:, indTorque);
                 if ~obj.IsLinear
-                    Lyy(:, :, indTorque) = sptensor(- obj.Mesh.length*int_D_DY_DY_gradu_u_nu_gradv_v(obj.Space, obj.Space, obj.Mesh, y, z_T, obj));
+                    Lyy(:, :, indTorque) = sptensor(obj.Mesh.length*int_D_DY_DY_gradu_u_nu_gradv_v(obj.Space, obj.Space, obj.Mesh, y, z_T, obj));
                 end
             end
         end

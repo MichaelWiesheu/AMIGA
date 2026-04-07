@@ -1,10 +1,39 @@
+% MAT: generic material class for basic properties
+%
+%   material = MAT(region, regionNumbers, args);
+%
+% INPUT:
+%
+%   region:          object holding FE spaces and meshes (IGA_Region or FEM_Region)
+%   regionNumbers:   array holding the region numbers that the material is set to
+%   args:            additional arguments that define the material
+%
+% OUTPUT:
+%
+%   obj:    MAT
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
 classdef MAT < EQS_Element
     properties
-        Density;           % Material Density [kg/m^3]
-        CostPerKG;         % Material Cost ~ [Euro/kg]
-        FillFactor;        % Value in [0,1] second material has air properties
-        IsLinear;
-        PlotColor;
+        Density;            % [kg/m^3]   material density 
+        CostPerKG;          % [Euro/kg]  approximage material cost
+        FillFactor;         % [-] material fill factor (0 to 1), other material has air properties
+        IsLinear;           % [true/false] if properties are linear
+        PlotColor;          % string or array for plot
         PlotAlpha;
     end
     properties (Hidden)
@@ -25,8 +54,8 @@ classdef MAT < EQS_Element
                 args.PlotAlpha = 1;
                 args.PlotColor = [0.7,0.7,0.7];
             end
-            % check if constructor has already been called to not call twice (fix due to inheritance structure)
             if isempty(obj.Mesh) 
+                % check if constructor has already been called to not call twice (fix due to inheritance structure)
                 obj.Region = region;
                 obj.RegionNumbers = regionNumbers;
                 obj.Density = args.Density;
@@ -52,7 +81,7 @@ classdef MAT < EQS_Element
         end
         
         function setCostperKG(obj, cost)
-                    obj.CostPerKG = cost;
+            obj.CostPerKG = cost;
         end
 
         function cost = getCostperKG(obj)
@@ -124,8 +153,8 @@ classdef MAT < EQS_Element
             obj.Excitations(pos).Excitation = excitation;
         end
 
-        % function for extracting a subspace of the mesh/space
         function [submesh, subspace, indices] = extractMeshSpace(obj, regionNumbers)
+            % function for extracting a subspace of the mesh/space
             assert(all(ismember(regionNumbers, obj.RegionNumbers)), "Can only extract subspaces of regions that belong to the material!");
             subRegions = obj.Region.getRegionNumbers(regionNumbers);
             submesh = MESH_2D(obj.Region.MeshesEval(subRegions), "Length", obj.Region.Length);

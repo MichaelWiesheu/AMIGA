@@ -10,7 +10,7 @@ classdef MONA_SolidConductor < EQS_Element & MNA_CircuitInterface
     methods
         function obj = MONA_SolidConductor(material, phaseDefinition, circuit, nodes, args)
             arguments
-                material MAT
+                material MAT_Magnetic
                 phaseDefinition 
                 circuit MONA
                 nodes 

@@ -28,7 +28,7 @@ Circuit.addElement(L1, [2,1]);
 
 %% Transient Case
 y0 = zeros(Circuit.NumberDOF, 1);
-T = 1/f;
+T = 0.1;
 tSpan = [0, T*40];
 opts.Step = 1e-3;
 Circuit.solveTransient(tSpan, y0, @odeIE_sys, opts)

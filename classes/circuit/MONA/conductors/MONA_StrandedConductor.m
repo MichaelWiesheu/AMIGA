@@ -9,7 +9,7 @@ classdef MONA_StrandedConductor < EQS_Element & MNA_CircuitInterface
     methods
         function obj = MONA_StrandedConductor(material, phaseDefinition, circuit, nodes, args)
             arguments
-                material MAT
+                material MAT_Magnetic
                 phaseDefinition 
                 circuit MONA
                 nodes

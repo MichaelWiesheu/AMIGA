@@ -21,9 +21,9 @@ classdef EQS_Element < handle
     end
 
     methods (Abstract)
-        % Equation system: M(t,y)y' + K(t,y)y + f(t,y)
+        % Equation system: M(t, y)y' + K(t, y)y + f(t, y)
         MassMatrix(obj, t, y)               % M: Mass matrix
-        % Stiffness matrix: test M(t,y)y' + K(t,y)y + f(t,y)
+        % Stiffness matrix: test M(t, y)y' + K(t, y)y + f(t, y)
         StiffnessMatrix(obj, t, y)          % K: Stiffness matrix
         ForceVector(obj, t, y)              % f: Right-hand side, which is not in K
         JacobianMatrix(obj, t, y)           % J: Nonlinear contributions of K and RHS
@@ -151,7 +151,7 @@ classdef EQS_Element < handle
             if any(db~=0, "all")
                 [Mnonlin, Mlin] = obj.MassMatrix(t, y);
                 Mmat = Mnonlin + Mlin;
-                Fred = Fred - obj.G'*Mmat(obj.R,obj.R)*obj.H*db;
+                Fred = Fred - obj.G'*Mmat(obj.R, obj.R)*obj.H*db;
             end
         end
         
@@ -218,7 +218,7 @@ classdef EQS_Element < handle
             end
             % empty BC, so all indices will be kept
             if isempty(obj.BoundaryConditions)
-                dofsR = zeros(0,1);
+                dofsR = zeros(0, 1);
                 dofsK = reshape(1:obj.NumberDOF, obj.NumberDOF, 1);
                 obj.R = dofsR;
                 obj.K = dofsK;
@@ -292,7 +292,7 @@ classdef EQS_Element < handle
             ind_bk = reshape(nDOF*nCos+(1:nDOF*nSin), nDOF, nSin);
 
             % solution at evaluation points in time
-            y_tp = reshape(sum(yhat.*[cospi(2/T*kCos.*reshape(tp,1,1,[])), sinpi(2/T*kSin.*reshape(tp,1,1,[]))], 2), nDOF, numel(tp));
+            y_tp = reshape(sum(yhat.*[cospi(2/T*kCos.*reshape(tp, 1, 1, [])), sinpi(2/T*kSin.*reshape(tp, 1, 1, []))], 2), nDOF, numel(tp));
 
             % evaluation of nonlinear state equation for sample points
             mytimer("HB:f_nonlin_tp", "start")
@@ -348,7 +348,7 @@ classdef EQS_Element < handle
                 else
                     bk = zeros(nDOF, 1);
                 end
-                Fhat(ind_ak(:, iCos)) = 2*pi*f0*obj.Mlin*bk*k - alpha_k(:, iCos);
+                Fhat(ind_ak(:, iCos)) = 2*pi*f0*obj.Mlin*bk*k + alpha_k(:, iCos);
             end
             mytimer("HB:residuum:cos", "stop")
 
@@ -362,7 +362,7 @@ classdef EQS_Element < handle
                 else
                     ak = zeros(nDOF, 1);
                 end
-                Fhat(ind_bk(:, iSin)) = 2*pi*f0*obj.Mlin*ak*k + beta_k(:, iSin);
+                Fhat(ind_bk(:, iSin)) = 2*pi*f0*obj.Mlin*ak*k - beta_k(:, iSin);
             end
             mytimer("HB:residuum:sin", "stop")
         end
@@ -406,7 +406,7 @@ classdef EQS_Element < handle
             [~, commonIndCos, commonIndSin] = intersect(args.HarmonicsCos, args.HarmonicsSin);
 
             % solution at evaluation points in time
-            y_tp = reshape(sum(yhat.*[cospi(2/T*kCos.*reshape(tp,1,1,[])), sinpi(2/T*kSin.*reshape(tp,1,1,[]))], 2), nDOF, numel(tp));
+            y_tp = reshape(sum(yhat.*[cospi(2/T*kCos.*reshape(tp, 1, 1, [])), sinpi(2/T*kSin.*reshape(tp, 1, 1, []))], 2), nDOF, numel(tp));
 
             % Jacobian
             rows = cell(0, 1);
@@ -415,18 +415,18 @@ classdef EQS_Element < handle
             % Jacobian (I): contributions from linear stiffness matrix
             [rwsKlin, clsKlin, valsKlin] = find(obj.Klin);
             for iCos = 1:nCos
-                rows{end+1,1} = ind_ak(rwsKlin, iCos);
-                cols{end+1,1} = ind_ak(clsKlin, iCos);
-                vals{end+1,1} = -valsKlin;
+                rows{end+1, 1} = ind_ak(rwsKlin, iCos);
+                cols{end+1, 1} = ind_ak(clsKlin, iCos);
+                vals{end+1, 1} = -valsKlin;
                 if args.HarmonicsCos(iCos) == 0
                     % times 2 for compatibility with 2/T for higher harmonics (2*alpha0 = 0 in equation system)
-                    vals{end,1} = vals{end,1}*2;
+                    vals{end, 1} = vals{end, 1}*2;
                 end
             end
             for iSin = 1:nSin
-                rows{end+1,1} = ind_bk(rwsKlin, iSin);
-                cols{end+1,1} = ind_bk(clsKlin, iSin);
-                vals{end+1,1} = valsKlin;
+                rows{end+1, 1} = ind_bk(rwsKlin, iSin);
+                cols{end+1, 1} = ind_bk(clsKlin, iSin);
+                vals{end+1, 1} = valsKlin;
             end
             % Jacobian (II): contributions from nonlinearities
             for itp = 1:args.NumberSamples
@@ -449,22 +449,22 @@ classdef EQS_Element < handle
                         k1 = args.HarmonicsCos(iCos);
                         for iCos2 = 1:nCos
                             k2 = args.HarmonicsCos(iCos2);
-                            vals{helpInd(iCos,iCos2)} = vals{helpInd(iCos,iCos2)} - 2/args.NumberSamples*valsJ*cospi(2*f0*k1*t)*cospi(2*f0*k2*t);
+                            vals{helpInd(iCos, iCos2)} = vals{helpInd(iCos, iCos2)} + 2/args.NumberSamples*valsJ*cospi(2*f0*k1*t)*cospi(2*f0*k2*t);
                         end
                         for iSin2 = 1:nSin
                             k2 = args.HarmonicsSin(iSin2);
-                            vals{helpInd(iCos,nCos+iSin2)} = vals{helpInd(iCos,nCos+iSin2)} - 2/args.NumberSamples*valsJ*cospi(2*f0*k1*t)*sinpi(2*f0*k2*t);
+                            vals{helpInd(iCos, nCos+iSin2)} = vals{helpInd(iCos, nCos+iSin2)} + 2/args.NumberSamples*valsJ*cospi(2*f0*k1*t)*sinpi(2*f0*k2*t);
                         end
                     end
                     for iSin = 1:nSin
                         k1 = args.HarmonicsSin(iSin);
                         for iCos2 = 1:nCos
                             k2 = args.HarmonicsCos(iCos2);
-                            vals{helpInd(nCos+iSin,iCos2)} = vals{helpInd(nCos+iSin,iCos2)} + 2/args.NumberSamples*valsJ*sinpi(2*f0*k1*t)*cospi(2*f0*k2*t);
+                            vals{helpInd(nCos+iSin, iCos2)} = vals{helpInd(nCos+iSin, iCos2)} - 2/args.NumberSamples*valsJ*sinpi(2*f0*k1*t)*cospi(2*f0*k2*t);
                         end
                         for iSin2 = 1:nSin
                             k2 = args.HarmonicsSin(iSin2);
-                            vals{helpInd(nCos+iSin,nCos+iSin2)} = vals{helpInd(nCos+iSin,nCos+iSin2)} + 2/args.NumberSamples*valsJ*sinpi(2*f0*k1*t)*sinpi(2*f0*k2*t);
+                            vals{helpInd(nCos+iSin, nCos+iSin2)} = vals{helpInd(nCos+iSin, nCos+iSin2)} - 2/args.NumberSamples*valsJ*sinpi(2*f0*k1*t)*sinpi(2*f0*k2*t);
                         end
                     end
                 else    % otherwise generate new indices if it is different compared to before
@@ -472,30 +472,30 @@ classdef EQS_Element < handle
                         k1 = args.HarmonicsCos(iCos);
                         for iCos2 = 1:nCos
                             k2 = args.HarmonicsCos(iCos2);
-                            rows{end+1,1} = ind_ak(rwsJ, iCos);
-                            cols{end+1,1} = ind_ak(clsJ, iCos2);
-                            vals{end+1,1} = - 2/args.NumberSamples*valsJ*cospi(2*f0*k1*t)*cospi(2*f0*k2*t);
+                            rows{end+1, 1} = ind_ak(rwsJ, iCos);
+                            cols{end+1, 1} = ind_ak(clsJ, iCos2);
+                            vals{end+1, 1} = 2/args.NumberSamples*valsJ*cospi(2*f0*k1*t)*cospi(2*f0*k2*t);
                         end
                         for iSin2 = 1:nSin
                             k2 = args.HarmonicsSin(iSin2);
-                            rows{end+1,1} = ind_ak(rwsJ, iCos);
-                            cols{end+1,1} = ind_bk(clsJ, iSin2);
-                            vals{end+1,1} = - 2/args.NumberSamples*valsJ*cospi(2*f0*k1*t)*sinpi(2*f0*k2*t); 
+                            rows{end+1, 1} = ind_ak(rwsJ, iCos);
+                            cols{end+1, 1} = ind_bk(clsJ, iSin2);
+                            vals{end+1, 1} = 2/args.NumberSamples*valsJ*cospi(2*f0*k1*t)*sinpi(2*f0*k2*t); 
                         end
                     end
                     for iSin = 1:nSin
                         k1 = args.HarmonicsSin(iSin);
                         for iCos2 = 1:nCos
                             k2 = args.HarmonicsCos(iCos2);
-                            rows{end+1,1} = ind_bk(rwsJ, iSin);
-                            cols{end+1,1} = ind_ak(clsJ, iCos2);
-                            vals{end+1,1} = 2/args.NumberSamples*valsJ*sinpi(2*f0*k1*t)*cospi(2*f0*k2*t);
+                            rows{end+1, 1} = ind_bk(rwsJ, iSin);
+                            cols{end+1, 1} = ind_ak(clsJ, iCos2);
+                            vals{end+1, 1} = - 2/args.NumberSamples*valsJ*sinpi(2*f0*k1*t)*cospi(2*f0*k2*t);
                         end
                         for iSin2 = 1:nSin
                             k2 = args.HarmonicsSin(iSin2);
-                            rows{end+1,1} = ind_bk(rwsJ, iSin);
-                            cols{end+1,1} = ind_bk(clsJ, iSin2);
-                            vals{end+1,1} = 2/args.NumberSamples*valsJ*sinpi(2*f0*k1*t)*sinpi(2*f0*k2*t);
+                            rows{end+1, 1} = ind_bk(rwsJ, iSin);
+                            cols{end+1, 1} = ind_bk(clsJ, iSin2);
+                            vals{end+1, 1} = - 2/args.NumberSamples*valsJ*sinpi(2*f0*k1*t)*sinpi(2*f0*k2*t);
                         end
                     end
                 end
@@ -509,13 +509,13 @@ classdef EQS_Element < handle
                 assert(k1==k2);
                 iSin = commonIndSin(iHarm);
                 iCos = commonIndCos(iHarm);
-                rows{end+1,1} = ind_ak(rwsM,iCos);
-                cols{end+1,1} = ind_bk(clsM,iSin);
-                vals{end+1,1} = 2*pi*f0*valsM*k1;
+                rows{end+1, 1} = ind_ak(rwsM, iCos);
+                cols{end+1, 1} = ind_bk(clsM, iSin);
+                vals{end+1, 1} = 2*pi*f0*valsM*k1;
 
-                rows{end+1,1} = ind_bk(rwsM,iSin);
-                cols{end+1,1} = ind_ak(clsM,iCos);
-                vals{end+1,1} = 2*pi*f0*valsM*k1;
+                rows{end+1, 1} = ind_bk(rwsM, iSin);
+                cols{end+1, 1} = ind_ak(clsM, iCos);
+                vals{end+1, 1} = 2*pi*f0*valsM*k1;
             end
 
             if nargout == 1

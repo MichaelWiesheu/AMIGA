@@ -1,15 +1,55 @@
+% MNA_StrandedConductor: field-circuit coupling via the stranded conductor model
+%
+%   StrandedConductor = MNA_StrandedConductor(material, phaseDefinition, circuit, nodes, args);
+%
+% INPUT:
+%
+%   material:               magnetic material that represents the coil
+%   phaseDefinition         struct with "Regions" (containing the region numbers) and "Direction" (1/-1 for in/out)
+%                           each struct entry carries the full current 
+%   circuit                 connected circuit
+%   nodes                   connected nodes of the circuit
+% 
+%   args.NumberWindings     number of wires per connected phase
+%   args.PlotColor          plot color if plotted in the geometry
+%   args.Resistance         (optional) coil resistance 
+%   args.WireDiameter       (optional) wire diameter for automatic resistance calculation
+%   args.FillFactor         (optional) fill factor for automatic resistance calculation
+%   args.Conductivity       (optional) conductivity for automatic resistance calculation
+%
+% OUTPUT:
+%
+%   obj:    MNA_StrandedConductor
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
 classdef MNA_StrandedConductor < EQS_Element & MNA_CircuitInterface
     properties
-        Circuit;
-        aDOFs, phiDOFs, iDOF;
-        X;
-        Rcoil;
+        Circuit;            % connected MNA circuit
+        aDOFs;              % magnetic field indices
+        phiDOFs;            % nodal potential indices
+        iDOF;               % internal current DOF
+        X;                  % coupling vector
+        Rcoil;              % (optional) coil resistance
     end
 
     methods
         function obj = MNA_StrandedConductor(material, phaseDefinition, circuit, nodes, args)
             arguments
-                material MAT
+                material MAT_Magnetic
                 phaseDefinition 
                 circuit MNA
                 nodes
@@ -41,14 +81,14 @@ classdef MNA_StrandedConductor < EQS_Element & MNA_CircuitInterface
             obj.iDOF = material.Space.ndof + 3;
         end
 
-        % Field:          (M_sigma*a')  = (-K_nu*a)   + A*i
-        % Circuit:        (M_crc*phi')  = (K_crc*phi) + A*i
-        % Coupling:              X.T*a' = A.T*phi - R*i
+        % Field:          (M_sigma*a') + (K_nu*a)  -  X*i = 0
+        % Circuit:        (M_crc*phi') +(K_crc*phi) + A*i = 0 
+        % Coupling:               -X.T*a' - R*i + A'*phi  = 0
         function [Mnonlin, Mlin] = MassMatrix(obj, t, y)
             Mnonlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
             if nargout == 2
                 Mlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
-                Mlin(obj.iDOF, obj.aDOFs) = obj.X';
+                Mlin(obj.iDOF, obj.aDOFs) = -obj.X';
             end
         end
 
@@ -56,7 +96,7 @@ classdef MNA_StrandedConductor < EQS_Element & MNA_CircuitInterface
             Knonlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
             if nargout == 2
                 Klin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
-                Klin(obj.aDOFs, obj.iDOF) = obj.X;
+                Klin(obj.aDOFs, obj.iDOF) = -obj.X;
                 Klin(obj.phiDOFs, obj.iDOF) = obj.A;
                 Klin(obj.iDOF, obj.phiDOFs) = obj.A';
                 Klin(obj.iDOF, obj.iDOF) = -obj.Rcoil;

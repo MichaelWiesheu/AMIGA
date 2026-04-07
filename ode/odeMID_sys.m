@@ -77,7 +77,7 @@ function solODE = odeMID_sys(func, tspan, y0red, opts)
         Fbc = (Klin(K, R) + Knonlin(K, R) + G'*Klin(R, R) + G'*Knonlin(R, R))*H*b - G'*Mlin(R, R)*H*db;
         
         % calculate residual (ydot = 0 because we start with previous step)
-        res = -Kred*y05red - Fred - Fbc;
+        res = Kred*y05red + Fred + Fbc;
         rnorm = res'*res;
         
         % Newton loop
@@ -87,7 +87,7 @@ function solODE = odeMID_sys(func, tspan, y0red, opts)
             y05 = (y0+y1)/2;
             J = opts.System.JacobianMatrix(t05, y05);
             Jred = J(K, K) + J(K, R)*G + G'*J(R, K) + G'*J(R, R)*G;
-            Jac = 1/dT*Mred - Kred/2 - Jred/2;
+            Jac = 1/dT*Mred + Kred/2 + Jred/2;
 
             w = -Jac\res;    %search direction
 
@@ -107,7 +107,7 @@ function solODE = odeMID_sys(func, tspan, y0red, opts)
                 Fbc1 = (Klin(K, R) + Knonlin1(K, R) + G'*Klin(R, R) + G'*Knonlin1(R, R))*H*b - G'*Mlin(R, R)*H*db;
 
                 % check residual Midpoint Rule
-                res1 = 1/dT*Mred*(y1redLS - y0red) - Kred1*y05redLS - Fred1 - Fbc1;
+                res1 = 1/dT*Mred*(y1redLS - y0red) + Kred1*y05redLS + Fred1 + Fbc1;
                 rnorm1 = res1'*res1;
                 if rnorm1 < rnorm || rnorm1 < FunctionTolerance
                     Kred = Kred1;

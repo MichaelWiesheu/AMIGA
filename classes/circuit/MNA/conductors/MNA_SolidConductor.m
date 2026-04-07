@@ -1,16 +1,51 @@
+% MNA_SolidConductor: field-circuit coupling via the solid conductor model
+%
+%   SolidConductor = MNA_SolidConductor(material, phaseDefinition, circuit, nodes, args);
+%
+% INPUT:
+%
+%   material:               magnetic material that represents the coil
+%   phaseDefinition         struct with "Regions" (containing the region numbers) and "Direction" (1/-1 for in/out)
+%                           each struct entry carries the full current 
+%   circuit                 connected circuit
+%   nodes                   connected nodes of the circuit
+% 
+%   args.PlotColor          plot color if plotted in the geometry
+%
+% OUTPUT:
+%
+%   obj:    MNA_SolidConductor
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
 classdef MNA_SolidConductor < EQS_Element & MNA_CircuitInterface
     properties
-        Circuit;
-        aDOFs, phiDOFs, iDOF;
-        Conductance;
-        Q;
-        Msigma;
+        Circuit;            % connected MNA circuit
+        aDOFs;              % magnetic field indices
+        phiDOFs;            % nodal potential indices
+        iDOF;               % internal current DOF
+        Conductance;        % lumped conductance
+        Q;                  % coupling vector
+        Msigma;             % conductivity matrix
     end
 
     methods
         function obj = MNA_SolidConductor(material, phaseDefinition, circuit, nodes, args)
             arguments
-                material MAT
+                material MAT_Magnetic
                 phaseDefinition 
                 circuit MNA
                 nodes 
@@ -53,10 +88,10 @@ classdef MNA_SolidConductor < EQS_Element & MNA_CircuitInterface
             Knonlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
             if nargout == 2
                 Klin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
-                Klin(obj.aDOFs, obj.phiDOFs) = obj.Q*obj.A';
+                Klin(obj.aDOFs, obj.phiDOFs) = -obj.Q*obj.A';
                 Klin(obj.phiDOFs, obj.iDOF)  = obj.A;
-                Klin(obj.iDOF, obj.phiDOFs)  = obj.Conductance*obj.A';
-                Klin(obj.iDOF, obj.iDOF)     = -1;
+                Klin(obj.iDOF, obj.phiDOFs)  = -obj.Conductance*obj.A';
+                Klin(obj.iDOF, obj.iDOF)     = 1;
             end
         end
 
@@ -114,41 +149,6 @@ classdef MNA_SolidConductor < EQS_Element & MNA_CircuitInterface
                 end
             end
         end
-
-        % function checkCurrentDensity(obj)
-        %     % I = int (sigma(-Adot + deltaPhi)) dA
-        %     Azdot = obj.Solution.AzPrime;
-        %     [submesh, subspace, subindices] = obj.ParentMaterial.extractMeshSpace(obj.Phases.Regions);
-        %     Azdot = Azdot(subindices, :);
-        %     azel = zeros([size(subspace.connectivity), size(Azdot, 2)]);
-        %     for iel = 1:submesh.nel
-        %         azel(:, iel, :) = Azdot(subspace.connectivity(:, iel), :);
-        %     end
-        % 
-        %     deltaPhi = obj.Solution.Voltage/obj.ParentRegion.Length;
-        %     quad = submesh.jacdet.*submesh.quad_weights;
-        %     NiAi = sum(subspace.shape_functions.* permute(azel, [4,1,2,3]), 2);
-        %     I1 = permute(obj.Sigma*sum(-permute(quad, [1,3,2]).*NiAi, [1,2,3]), [1,4,2,3]);
-        %     I2 = obj.Sigma*sum(quad, "all").* deltaPhi;
-        %     % I =  + permute(deltaPhi, [1,3,4,2])), [2,3]);
-        %     % I = permute(I, [1,4,2,3]);
-        %     Q = zeros(obj.ParentMaterial.Space.ndof, 1);
-        %     Q(subindices) = obj.Sigma*op_f_v1(subspace, submesh);
-        % 
-        %     II1 = -obj.Q' * obj.Solution.AzPrime;
-        %     II2 = obj.Conductance*obj.Solution.Voltage;
-        %     I = I1 + I2;
-        % 
-        %     % figure
-        %     % hold on
-        %     % plot(obj.Solution.Time, obj.Solution.Current);
-        %     % plot(obj.Solution.Time, I);
-        %     figure
-        %     hold on
-        %     plot(obj.Solution.Time, I1+I2);
-        %     plot(obj.Solution.Time, II1+II2);
-        %     plot(obj.Solution.Time, obj.Solution.Current);
-        % end
 
         function plotSolution(obj)
             figure()

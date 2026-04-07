@@ -68,12 +68,12 @@ classdef  EQS_System < EQS_Element
                 Jac = Kred + J(obj.K, obj.K) + J(obj.K, obj.R)*obj.G + obj.G'*J(obj.R, obj.K) + obj.G'*J(obj.R, obj.R)*obj.G;
                 mytimer("Newton-Jacobian", "stop");
                 mytimer("Newton-Solve", "start")
-                w = Jac\res;    %search direction
+                w = -Jac\res;    %search direction
                 mytimer("Newton-Solve", "stop")
 
                 for iLinesearch = 0:obj.LinesearchMaxIter
                     tau = 0.5^iLinesearch;
-                    y1red = y0red - tau*w;
+                    y1red = y0red + tau*w;
                     % reconstruct
                     y1 = obj.reconstructSolution(t, y1red);
                     % Update system
@@ -401,7 +401,6 @@ classdef  EQS_System < EQS_Element
             end
             bhat = [reshape(alpha_k, [], 1); reshape(beta_k, [], 1)];
         end
-        
         
         function res = solverFunction(obj, t, yred)
             Kred = obj.StiffnessMatrixReduced(t, yred);

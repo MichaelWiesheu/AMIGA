@@ -62,25 +62,25 @@ classdef EXC < handle
         function [Fnonlin, Flin] = getEXCvalues(obj, t)
             if obj.IsSpaceDependent && obj.IsTimeDependent
                 valueOfT = obj.ExcitationFunction(t);
-                Fnonlin = obj.Mesh.length*int_f_v(obj.Space, obj.Mesh, valueOfT);
+                Fnonlin = -obj.Mesh.length*int_f_v(obj.Space, obj.Mesh, valueOfT);
                 if nargout == 2
                     Flin = zeros(obj.Space.ndof, 1);
                 end
             elseif obj.IsSpaceDependent
                 Fnonlin = zeros(obj.Space.ndof, 1);
                 if nargout == 2
-                    Flin = obj.Mesh.length*int_f_v(obj.Space, obj.Mesh, obj.ExcitationFunction);
+                    Flin = -obj.Mesh.length*int_f_v(obj.Space, obj.Mesh, obj.ExcitationFunction);
                 end
             elseif obj.IsTimeDependent
                 value = obj.ExcitationFunction(t);
-                Fnonlin = value*obj.RHS;
+                Fnonlin = -value*obj.RHS;
                 if nargout == 2
                     Flin = zeros(obj.Space.ndof, 1);
                 end
             else
                 Fnonlin = zeros(obj.Space.ndof, 1);
                 if nargout == 2
-                    Flin = obj.ExcitationFunction*obj.RHS;
+                    Flin = -obj.ExcitationFunction*obj.RHS;
                 end
             end
         end

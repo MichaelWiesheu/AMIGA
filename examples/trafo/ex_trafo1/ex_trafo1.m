@@ -86,7 +86,7 @@ iInd2 = SimFull.getIndicesReduced(CoilInner);
 %% Calculation of Inductance
 K = SimFull.StiffnessMatrixReduced(0, aField(SimFull.K));
 J = SimFull.JacobianMatrixReduced(0, aField(SimFull.K));
-Kv = -J(aInd, aInd);
+Kv = J(aInd, aInd);
 X = -K(aInd, [iInd1, iInd2]);
 
 L = full(X'*(Kv\X))

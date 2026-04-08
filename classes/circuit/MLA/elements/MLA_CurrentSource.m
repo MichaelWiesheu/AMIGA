@@ -1,7 +1,6 @@
-classdef MLA_CurrentSource < EQS_Element
+classdef MLA_CurrentSource < MLA_Element
     properties
         Current;
-        B;
     end
     methods
         function obj = MLA_CurrentSource(is)
@@ -16,8 +15,7 @@ classdef MLA_CurrentSource < EQS_Element
         end
 
         %%%%%%%% element equations
-        % 0 = Bu
-        % 0 = B'ict - i(t)
+        % B'iLoop - i(t) = 0
         function [Mnonlin, Mlin] = MassMatrix(obj, t, y)
             Mnonlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
             Mlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);

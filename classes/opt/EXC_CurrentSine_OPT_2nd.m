@@ -32,13 +32,13 @@ classdef EXC_CurrentSine_OPT_2nd < EXC_CurrentSine_OPT & OPT_Element_2nd
             indCurrent = findStructName(obj.ParentRegion.OptimizationParameters, "IApp");
             if ~isempty(indTorque) && ~isempty(indPhase0)
                 z_T = z(:, indTorque);
-                Lxx(indPhase0, indPhase0, indTorque) = Lxx(indPhase0, indPhase0, indTorque) + z_T'*obj.d2Current_dPhase02(t)*obj.CircuitInterface.getX();
+                Lxx(indPhase0, indPhase0, indTorque) = Lxx(indPhase0, indPhase0, indTorque) - z_T'*obj.d2Current_dPhase02(t)*obj.CircuitInterface.getX();
             end
             if ~isempty(indTorque) && ~isempty(indCurrent) && ~isempty(indPhase0)
                 z_T = z(:, indTorque);
                 crossEntries = z_T'*obj.d2Current_dIAppdPhase0(t)*obj.CircuitInterface.getX();
-                Lxx(indPhase0, indCurrent, indTorque) = Lxx(indPhase0, indCurrent, indTorque) + crossEntries;
-                Lxx(indCurrent, indPhase0, indTorque) = Lxx(indCurrent, indPhase0, indTorque) + crossEntries;
+                Lxx(indPhase0, indCurrent, indTorque) = Lxx(indPhase0, indCurrent, indTorque) - crossEntries;
+                Lxx(indCurrent, indPhase0, indTorque) = Lxx(indCurrent, indPhase0, indTorque) - crossEntries;
             end
         end
 

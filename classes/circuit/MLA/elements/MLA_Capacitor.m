@@ -1,6 +1,5 @@
-classdef MLA_Capacitor < EQS_Element
+classdef MLA_Capacitor < MLA_Element
     properties
-        B;
         Capacitance;
     end
     methods
@@ -10,13 +9,12 @@ classdef MLA_Capacitor < EQS_Element
         end
 
         %%%%%%%% element equations
-        %         0 = Bu
-        % C*u_prime = B'*i_circuit
+        % -C*u_dot + B'*iLoop = 0
         function [Mnonlin, Mlin] = MassMatrix(obj, t, y)
             Mnonlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
             if nargout == 2
                 Mlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
-                Mlin(end, end) = obj.Capacitance;
+                Mlin(end, end) = -obj.Capacitance;
             end
         end
 

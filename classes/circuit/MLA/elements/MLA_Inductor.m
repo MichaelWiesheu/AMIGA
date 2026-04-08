@@ -1,6 +1,5 @@
-classdef MLA_Inductor < EQS_Element
+classdef MLA_Inductor < MLA_Element
     properties
-        B;
         Inductance;
     end
     methods
@@ -10,11 +9,11 @@ classdef MLA_Inductor < EQS_Element
         end
 
         %%%%%%%% element equations
-        % B*L*B'*iLoop_prime = 0 = Bu
+        % B*L*B'*iLoop_dot
         function [Mnonlin, Mlin] = MassMatrix(obj, t, y)
             Mnonlin = sparse(obj.NumberDOFext, obj.NumberDOFext);
             if nargout == 2
-                Mlin = -obj.B*obj.Inductance*obj.B';
+                Mlin = obj.B*obj.Inductance*obj.B';
             end
         end
 

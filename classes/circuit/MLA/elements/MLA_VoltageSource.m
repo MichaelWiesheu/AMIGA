@@ -1,6 +1,5 @@
-classdef MLA_VoltageSource < EQS_Element
+classdef MLA_VoltageSource < MLA_Element
     properties
-        B;
         Voltage;
     end
     methods

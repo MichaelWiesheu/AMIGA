@@ -38,12 +38,12 @@ classdef EXC_CurrentSine_OPT < EXC_CurrentSine & OPT_Element
 
             indCurrent = findStructName(obj.ParentRegion.OptimizationParameters, "IApp");
             if indCurrent > 0
-                dedx(:, indCurrent) = dedx(:, indCurrent) + obj.dCurrent_dIApp(t)*obj.CircuitInterface.getX();
+                dedx(:, indCurrent) = dedx(:, indCurrent) - obj.dCurrent_dIApp(t)*obj.CircuitInterface.getX();
             end
             
             indPhase0 = findStructName(obj.ParentRegion.OptimizationParameters, "Phase0");
             if indPhase0 > 0
-                dedx(:, indPhase0) = dedx(:, indPhase0) + obj.dCurrent_dPhase0(t)*obj.CircuitInterface.getX();
+                dedx(:, indPhase0) = dedx(:, indPhase0) - obj.dCurrent_dPhase0(t)*obj.CircuitInterface.getX();
             end
         end
 

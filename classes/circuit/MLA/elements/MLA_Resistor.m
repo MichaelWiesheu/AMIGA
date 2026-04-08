@@ -1,7 +1,5 @@
-classdef MLA_Resistor < EQS_Element
+classdef MLA_Resistor < MLA_Element
     properties
-        B;
-        
         Conductivity;
         Length;
         CrossSection;

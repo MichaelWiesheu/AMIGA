@@ -64,7 +64,7 @@ Rotor.plotEvaluationPoints("plotNumbers", true);
 Stator.plotEvaluationPoints("plotNumbers", true);
 
 %% Robin contribution
-RobinBC = IGA_Robin(Rotor, 1, 300, 0, 80);
+RobinBC = IGA_Robin(Rotor, 1, "ReferenceValue", 300, "ConvectionCoefficient", 80);
 
 %%
 Sim = EQS_System();

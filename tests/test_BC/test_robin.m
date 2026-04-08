@@ -10,40 +10,46 @@ srf1(1) = nrbruled(nrbcirc(r1, [0,0], 0, pi), nrbcirc(r2, [0,0], 0, pi));
 srf1(2) = nrbruled(nrbcirc(r1, [0,0], pi, 2*pi), nrbcirc(r2, [0,0], pi, 2*pi));
 
 %%
-Region1 = IGA_RegionThermal([3,3], [2,2], 0.5);
-Region1.importSurface(srf1);
-Region1.calculatePlotPoints([10, 10]);
+Region = IGA_RegionThermal([3,3], [2,2], 0.5);
+regions.Air = [1,2];
+boundaries.inside.patches = [1,2]; 
+boundaries.inside.sides = [3,3]; 
+boundaries.outside.patches = [1,2]; 
+boundaries.outside.sides = [4,4]; 
 
-Region1.setEvaluationPoints([1;0])
+Region.importSurface(srf1, regions, boundaries);
+Region.calculatePlotPoints([10, 10]);
+
+Region.setEvaluationPoints([1; 0])
 
 %%
-Region1.resetMaterials();
-Air = MAT_Thermal(Region1, [1,2], "Conductivity", 0.1, "HeatCapacity", 1);
+Region.resetMaterials();
+Air = MAT_Thermal(Region, 1, "Conductivity", 0.1, "HeatCapacity", 1);
 
 %% BC
-Region1.resetBoundaryConditions()
+Region.resetBoundaryConditions()
 fixedTemperature = 300;
-gamma = 0.6;
-% outside: 300 Kelvin with transmission of gamma
-Rob = IGA_Robin(Region1, [1,3], fixedTemperature, 0, gamma);
-% inside: normal flux
-flux = 120;
-Rob2 = IGA_Robin(Region1, [2,4], 0, flux, 0);
+gamma = 0.5;
+% inside: cooling with fixed Temperature and convection coefficient gamma
+Rob = IGA_Robin(Region, 1, "ReferenceValue", fixedTemperature, "ConvectionCoefficient", gamma);
+% outside: incoming flux
+flux = 10;
+Rob2 = IGA_Robin(Region, 2, "Flux", flux);
 
 %%
 Sim = EQS_System();
-Sim.addElement(Region1);
+Sim.addElement(Region);
 Sim.addElement(Rob);
 Sim.addElement(Rob2);
 
 Sim.solveStatic(0, rand(Sim.NumberDOF, 1));
 
 %%
-Region1.plotScalar("Temperature")
+Region.plotScalar("Temperature")
 
 %% Automatic Testing
 dTana = 2*flux/gamma;
-dTsim = Region1.Solution.EvaluationT - fixedTemperature;
+dTsim = Region.Solution.EvaluationT - fixedTemperature;
 
 assert(abs(dTsim-dTana) < 1e-10)
 

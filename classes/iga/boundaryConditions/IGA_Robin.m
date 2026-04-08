@@ -2,49 +2,57 @@
 
 classdef IGA_Robin < EQS_Element
     properties (Access = public)
-        BoundaryNumbers;
+        PatchBoundaries;
         PlotColor;
-        MeshesEval;
-        SpacesEval;
-        Spaces;
-        ParentElement;
-        RefValue, Flux, Gamma;
+        Region;
+        BoundaryMesh;
+        BoundarySpace;
+        ReferenceValue;
+        Flux;
+        ConvectionCoefficient;
     end
 
     methods (Access = public)
-        function obj = IGA_Robin(parentElement, boundaryNumbers, refValue, flux, gamma)
-            if ~exist("refValue", "var") || isempty(refValue)
-                refValue = 0;
-                warning('IGA_Robin:NoRefValue', 'No refrence value given in Robin BC. This corresponds to a Neumann Boundary Condition.\n')
+        function obj = IGA_Robin(region, boundaryNumbers, args)
+            arguments
+                region IGA_Region
+                boundaryNumbers (1,:) double;
+                args.ReferenceValue = 0;
+                args.Flux = 0;
+                args.ConvectionCoefficient = 0;
             end
-            obj.RefValue = refValue;
-            if ~exist("flux", "var") || isempty(flux)
-                flux = 0;
-                warning('IGA_Robin:NoFlux', 'No flux given in Robin BC. This corresponds to a Robin Boundary Condition without flux.\n')
+            if args.Flux == 0
+                fprintf('IGA_Robin: Flux is zero. This corresponds to a Robin Boundary Condition without additional flux. \n')
             end
-            obj.Flux = flux;
-            if ~exist("gamma", "var") || isempty(gamma)
-                gamma = 0;
-                warning('IGA_Robin:NoGamma', 'No gamma given in Robin BC. This corresponds to a Neumann Boundary Condition.\n')
+            if args.ConvectionCoefficient == 0 || args.ReferenceValue == 0
+                fprintf('IGA_Robin: Convection coefficient is zero. This corresponds to a Neumann Boundary Condition.\n')
             end
-            obj.Gamma = gamma;
+            obj.ReferenceValue = args.ReferenceValue;
+            obj.ConvectionCoefficient = args.ConvectionCoefficient;
+            obj.Flux = args.Flux;
 
             obj.NumberDOF = 0;
-            obj.ParentElement = parentElement;
-            obj.addExternalElement(parentElement);
+            obj.Region = region;
             
-            obj.BoundaryNumbers = boundaryNumbers;
+            obj.PatchBoundaries = region.getBoundaryPatchNumbers(boundaryNumbers);
             obj.PlotColor = TUDa_getColor("10b");
 
+            patches = vertcat(obj.Region.PatchBoundaries(obj.PatchBoundaries).patches);
+            MeshesEval = cell(numel(patches), 1);
+            SpacesEval = cell(numel(patches), 1);
             % Generate Spaces and Meshes
-            for iBnd = 1:numel(obj.BoundaryNumbers)
-                patch = obj.ParentElement.PatchBoundaries(obj.BoundaryNumbers(iBnd)).patches;
-                side = obj.ParentElement.PatchBoundaries(obj.BoundaryNumbers(iBnd)).faces;
-                obj.MeshesEval{iBnd} = msh_eval_boundary_side(obj.ParentElement.Meshes.msh_patch{patch}, side);
-                msh_side_int = msh_boundary_side_from_interior(obj.ParentElement.Meshes.msh_patch{patch}, side);
-                obj.Spaces{iBnd} = obj.ParentElement.Spaces.sp_patch{patch}.constructor(msh_side_int);
-                obj.SpacesEval{iBnd} = sp_precompute(obj.Spaces{iBnd}, msh_side_int, 'value', true, 'gradient', false);
+            for iBnd = 1:numel(obj.PatchBoundaries)
+                patch = obj.Region.PatchBoundaries(obj.PatchBoundaries(iBnd)).patches;
+                side = obj.Region.PatchBoundaries(obj.PatchBoundaries(iBnd)).faces;
+                MeshesEval{iBnd} = msh_eval_boundary_side(obj.Region.Meshes.msh_patch{patch}, side);
+                msh_side_int = msh_boundary_side_from_interior(obj.Region.Meshes.msh_patch{patch}, side);
+                space = obj.Region.Spaces.sp_patch{patch}.constructor(msh_side_int);
+                SpacesEval{iBnd} = sp_precompute(space, msh_side_int, 'value', true, 'gradient', true);
             end
+            obj.BoundaryMesh = MESH_2D(MeshesEval);
+            obj.BoundarySpace = SPACE_2D(SpacesEval, obj.Region.Spaces.gnum(patches), obj.Region.Spaces.ncomp);
+
+            obj.addExternalElement(region, obj.BoundarySpace.gnum);
         end
 
         function [Mnonlin, Mlin] = MassMatrix(obj, t, y)
@@ -55,13 +63,7 @@ classdef IGA_Robin < EQS_Element
         function [Knonlin, Klin] = StiffnessMatrix(obj, t, y)
             Knonlin = sparse(obj.NumberDOFext, obj.NumberDOFext);
             if nargout == 2
-                Klin = sparse(obj.NumberDOFext, obj.NumberDOFext);
-                for iBnd = 1:numel(obj.BoundaryNumbers)
-                    patch = obj.ParentElement.PatchBoundaries(obj.BoundaryNumbers(iBnd)).patches;
-                    patchDOFs = obj.ParentElement.Spaces.gnum{patch};
-                    Klin(patchDOFs, patchDOFs) = Klin(patchDOFs, patchDOFs) + ... 
-                        obj.ParentElement.Length*int_u_v(obj.SpacesEval{iBnd}, obj.SpacesEval{iBnd}, obj.MeshesEval{iBnd}, obj.Gamma);
-                end
+                Klin = obj.Region.Length*int_u_v(obj.BoundarySpace, obj.BoundarySpace, obj.BoundaryMesh, obj.ConvectionCoefficient);
             end
         end
 
@@ -72,13 +74,7 @@ classdef IGA_Robin < EQS_Element
         function [Fnonlin, Flin] = ForceVector(obj, t, y)
             Fnonlin = sparse(obj.NumberDOFext, 1);
             if nargout == 2
-                Flin = sparse(obj.NumberDOFext, 1);
-                for iBnd = 1:numel(obj.BoundaryNumbers)
-                    patch = obj.ParentElement.PatchBoundaries(obj.BoundaryNumbers(iBnd)).patches;
-                    patchDOFs = obj.ParentElement.Spaces.gnum{patch};
-                    Flin(patchDOFs) = Flin(patchDOFs) - ...
-                        obj.ParentElement.Length*int_f_v(obj.SpacesEval{iBnd}, obj.MeshesEval{iBnd}, obj.Gamma*obj.RefValue + obj.Flux);
-                end
+                Flin = -obj.Region.Length*int_f_v(obj.BoundarySpace, obj.BoundaryMesh, obj.ConvectionCoefficient*obj.ReferenceValue + obj.Flux);
             end
         end
 

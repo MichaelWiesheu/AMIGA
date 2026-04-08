@@ -91,7 +91,7 @@ classdef MAT_Thermal < MAT
             Knonlin = sparse(obj.Space.ndof, obj.Space.ndof);
             if obj.IsLinearTH
                 if nargout == 2
-                    Klin = - obj.Mesh.length*int_gradu_gradv(obj.Space, obj.Space, obj.Mesh, obj.getConductivity());
+                    Klin = obj.Mesh.length*int_gradu_gradv(obj.Space, obj.Space, obj.Mesh, obj.getConductivity());
                 end
             else
                 error("nonlinear material not yet implemented")

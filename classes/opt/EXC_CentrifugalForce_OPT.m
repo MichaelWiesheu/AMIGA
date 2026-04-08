@@ -27,7 +27,7 @@ classdef EXC_CentrifugalForce_OPT < EXC_CentrifugalForce & EXC_OPT
             dCdP = obj.ParentMaterial.Region.dCdP;
             if ~isempty(dCdP)
                 dCdP_loc = dCdP(obj.ParentMaterial.SpaceGeo.gnum(obj.LocalIndicesGeo),:,:);
-                dedx(obj.LocalIndices, :) = dedx(obj.LocalIndices, :) + obj.Mesh.length.*...
+                dedx(obj.LocalIndices, :) = dedx(obj.LocalIndices, :) - obj.Mesh.length.*...
                     int_D_DP_omega2_r(obj.Space, obj.SpaceGeo, obj.Mesh, obj.Omega, obj.ParentMaterial.getDensity(), dCdP_loc);
             end
         end

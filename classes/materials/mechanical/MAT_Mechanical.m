@@ -95,7 +95,7 @@ classdef MAT_Mechanical < MAT
             if obj.IsLinearMECH
                 if nargout == 2
                     C = obj.getC();
-                    Klin = - obj.Mesh.length*int_ev_C_eu(obj.Space, obj.Space, obj.Mesh, C);
+                    Klin = obj.Mesh.length*int_ev_C_eu(obj.Space, obj.Space, obj.Mesh, C);
                 end
             else
                 error("nonlinear material not yet implemented")

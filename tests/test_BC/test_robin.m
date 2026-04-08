@@ -24,7 +24,9 @@ Air = MAT_Thermal(Region1, [1,2], "Conductivity", 0.1, "HeatCapacity", 1);
 Region1.resetBoundaryConditions()
 fixedTemperature = 300;
 gamma = 0.6;
+% outside: 300 Kelvin with transmission of gamma
 Rob = IGA_Robin(Region1, [1,3], fixedTemperature, 0, gamma);
+% inside: normal flux
 flux = 120;
 Rob2 = IGA_Robin(Region1, [2,4], 0, flux, 0);
 

@@ -3,7 +3,7 @@ restoredefaultpath
 
 addpath(genpath("../../../"));
 
-measurementData = load('proces_performance.mat');
+measurementData = load('measurements_performance.mat');
 %% Rotor
 % Geometry
 [srfRotor, regionsRotor, boundariesRotor, paramsRotor] = GEO_IMrotor_C_1("preview", false);

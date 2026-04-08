@@ -45,8 +45,8 @@ classdef MONA_SolidConductor < EQS_Element & MNA_CircuitInterface
             Mnonlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
             if nargout == 2
                 Mlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
-                Mlin(obj.aDOFs, obj.psiDOFs) = - obj.Q*obj.A';
-                Mlin(obj.psiDOFs, obj.qDOF)  = - obj.A;
+                Mlin(obj.aDOFs, obj.psiDOFs) = -obj.Q*obj.A';
+                Mlin(obj.psiDOFs, obj.qDOF)  = obj.A;
                 Mlin(obj.qDOF, obj.aDOFs)    = obj.Q';
                 Mlin(obj.qDOF, obj.psiDOFs)  = - obj.Conductance*obj.A';
                 Mlin(obj.qDOF, obj.qDOF)     = 1;

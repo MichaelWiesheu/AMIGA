@@ -49,10 +49,10 @@ classdef MONA_StrandedConductor < EQS_Element & MNA_CircuitInterface
             if nargout == 2
                 Mlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
                 Mlin(obj.aDOFs, obj.qDOF) = -obj.X;
-                Mlin(obj.psiDOFs, obj.qDOF) = -obj.A;
-                Mlin(obj.qDOF, obj.aDOFs) = obj.X';
-                Mlin(obj.qDOF, obj.psiDOFs) = -obj.A';
-                Mlin(obj.qDOF, obj.qDOF) = obj.Rcoil;
+                Mlin(obj.psiDOFs, obj.qDOF) = obj.A;
+                Mlin(obj.qDOF, obj.aDOFs) = -obj.X';
+                Mlin(obj.qDOF, obj.psiDOFs) = obj.A';
+                Mlin(obj.qDOF, obj.qDOF) = -obj.Rcoil;
             end
         end
 

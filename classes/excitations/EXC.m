@@ -59,6 +59,7 @@ classdef EXC < handle
             obj.RHS = obj.Mesh.length*int_f_v(obj.Space, obj.Mesh, 1);
         end
 
+        % negative values because of f is on lhs due to convention My_dot + Ky + f = 0
         function [Fnonlin, Flin] = getEXCvalues(obj, t)
             if obj.IsSpaceDependent && obj.IsTimeDependent
                 valueOfT = obj.ExcitationFunction(t);

@@ -67,8 +67,8 @@ classdef ROT_HarmonicMortaring < CPL_HarmonicMortaring
                 Klin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
                 Klin(obj.a1DOFs, obj.couplingDOFs) = obj.Sgn1*obj.CouplingInterface1.CouplingMatrix *obj.MaterialParameter*obj.Region1.Length;
                 Klin(obj.couplingDOFs, obj.a1DOFs) = obj.Sgn1*obj.CouplingInterface1.CouplingMatrix'*obj.MaterialParameter*obj.Region1.Length;
-                Klin(obj.thetaDOF, obj.omegaDOF) = 1;
-                Klin(obj.omegaDOF, obj.omegaDOF) = -obj.FrictionCoefficient;
+                Klin(obj.thetaDOF, obj.omegaDOF) = -1;
+                Klin(obj.omegaDOF, obj.omegaDOF) = obj.FrictionCoefficient;
             end
         end
 
@@ -78,7 +78,7 @@ classdef ROT_HarmonicMortaring < CPL_HarmonicMortaring
             end
             Tem = -y(obj.a2DOFs)'*obj.CouplingInterface2.CouplingMatrixDer*y(obj.couplingDOFs)*obj.MaterialParameter*obj.Region2.Length*obj.Symmetry;
             Fnonlin = sparse(obj.NumberDOFext+obj.NumberDOF, 1);
-            Fnonlin(end) = Tem - obj.LoadFunction(t);
+            Fnonlin(end) = -Tem + obj.LoadFunction(t);
             if nargout == 2
                 Flin = sparse(obj.NumberDOFext+obj.NumberDOF, 1);
             end
@@ -90,15 +90,15 @@ classdef ROT_HarmonicMortaring < CPL_HarmonicMortaring
             end
             a2 = y(obj.a2DOFs);
             lambda = y(obj.couplingDOFs);
-            Bstder = obj.Sgn2*obj.CouplingInterface2.CouplingMatrixDer*obj.MaterialParameter*obj.Region2.Length;
-            Bstder2 = obj.Sgn2*obj.CouplingInterface2.CouplingMatrixDer2*obj.MaterialParameter*obj.Region2.Length;
+            Gstder = obj.CouplingInterface2.CouplingMatrixDer*obj.MaterialParameter*obj.Region2.Length;
+            Gstder2 = obj.CouplingInterface2.CouplingMatrixDer2*obj.MaterialParameter*obj.Region2.Length;
 
             J = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
-            J(obj.a2DOFs, obj.thetaDOF) =       Bstder*lambda;
-            J(obj.couplingDOFs, obj.thetaDOF) = Bstder'*a2;
-            J(obj.omegaDOF, obj.a2DOFs) =       (Bstder*lambda)'*obj.Symmetry;
-            J(obj.omegaDOF, obj.couplingDOFs) = a2'*Bstder*obj.Symmetry;
-            J(obj.omegaDOF, obj.thetaDOF) =     a2'*Bstder2*lambda*obj.Symmetry;
+            J(obj.a2DOFs, obj.thetaDOF) =       obj.Sgn2*Gstder*lambda;
+            J(obj.couplingDOFs, obj.thetaDOF) = obj.Sgn2*Gstder'*a2;
+            J(obj.omegaDOF, obj.a2DOFs) =       - (Gstder*lambda)'*obj.Symmetry;
+            J(obj.omegaDOF, obj.couplingDOFs) = - a2'*Gstder*obj.Symmetry;
+            J(obj.omegaDOF, obj.thetaDOF) =     - a2'*Gstder2*lambda*obj.Symmetry;
         end
 
         function postprocess(obj, ts, ys, ~)

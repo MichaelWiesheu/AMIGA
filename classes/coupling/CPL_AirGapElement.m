@@ -145,11 +145,11 @@ classdef CPL_AirGapElement < EQS_Element
             cols = reshape([1:4:4*n, 2:4:4*n, 3:4:4*n, 4:4:4*n], 1, []);
 
             if obj.CouplingInterface2.Radius > obj.CouplingInterface1.Radius
-                sgn1 = 1;
-                sgn2 = -1;
-            else
                 sgn1 = -1;
                 sgn2 = 1;
+            else
+                sgn1 = 1;
+                sgn2 = -1;
             end
 
             obj.C1 = sparse(rows, cols, factors, 2*n, 4*n);

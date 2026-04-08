@@ -38,11 +38,11 @@ classdef CPL_HarmonicMortaring < EQS_Element
             end
             % check which region is outside and inside by comparing the first region
             if vecnorm(region1.getRegionCenter(1, true)) <= vecnorm(region2.getRegionCenter(1, true))
-                obj.Sgn1 = 1;
-                obj.Sgn2 = -1;
-            else
                 obj.Sgn1 = -1;
                 obj.Sgn2 = 1;
+            else
+                obj.Sgn1 = 1;
+                obj.Sgn2 = -1;
             end
             
             obj.Region1 = region1;

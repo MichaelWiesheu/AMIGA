@@ -19,7 +19,7 @@ Magnet1 = MAT_Magnetic(Rotor, 3, "MagnetizationDirection", @(x,y) atan2(y,x), "R
 Magnet2 = MAT_Magnetic(Rotor, 4, "MagnetizationDirection", @(x,y) atan2(y,x)+pi, "Remanence", 0.41, "RelativePermeability", 1.1, "PlotColor", TUDa_getColor("3d"));
 % Boundary Conditions
 Rotor.resetBoundaryConditions()
-IGA_BCfloating(Rotor, 1);
+IGA_BCdirichlet(Rotor, 1);
 IGA_BCperiodic(Rotor, 3, 4);
 
 %% Stator

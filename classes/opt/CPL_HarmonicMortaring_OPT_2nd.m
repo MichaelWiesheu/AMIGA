@@ -7,8 +7,8 @@ classdef CPL_HarmonicMortaring_OPT_2nd < CPL_HarmonicMortaring_OPT & OPT_Element
             indTorque = findStructName(obj.OptimizationResponses, "Torque");
             if ~isempty(indTorque)
                 LyyTorque = zeros(obj.NumberDOF, obj.NumberDOF);
-                LyyTorque(obj.a2DOFs, obj.couplingDOFs) = obj.Sgn2*obj.MaterialParameter*obj.CouplingInterface2.CouplingMatrixDer *obj.Region2.Length*obj.Region2.Symmetry;
-                LyyTorque(obj.couplingDOFs, obj.a2DOFs) = obj.Sgn2*obj.MaterialParameter*obj.CouplingInterface2.CouplingMatrixDer'*obj.Region2.Length*obj.Region2.Symmetry;
+                LyyTorque(obj.a2DOFs, obj.couplingDOFs) = -obj.MaterialParameter*obj.CouplingInterface2.CouplingMatrixDer *obj.Region2.Length*obj.Region2.Symmetry;
+                LyyTorque(obj.couplingDOFs, obj.a2DOFs) = -obj.MaterialParameter*obj.CouplingInterface2.CouplingMatrixDer'*obj.Region2.Length*obj.Region2.Symmetry;
                 Lyy(:,:, indTorque) = sptensor(LyyTorque);
             end
         end

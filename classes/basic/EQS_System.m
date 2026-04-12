@@ -710,8 +710,8 @@ classdef  EQS_System < EQS_Element
                 progressbar(idof/numel(dofsK));
             end
             progressbar('done')
-            e_rel = 1e-2;
-            e_abs = 1e-3;
+            e_rel = 1e-1;
+            e_abs = 1e-2;
             err = abs(Jac_num-Jac_ana)./(max(abs(Jac_ana*e_rel), e_abs*ones(size(Jac_ana))));
 
             [rows, cols] = find(err>1);

@@ -77,8 +77,7 @@ classdef MONA_Nodes < MONA_Element
         function J = JacobianMatrix(obj, t, y)
             J = sparse(obj.NumberDOF, obj.NumberDOF);
         end
-
-        %%%%%%%% postprocessing
+        
         function postprocess(obj, ts, ys, ~)
             obj.Solution.Time = ts;
             obj.Solution.NodePotenials = ys;

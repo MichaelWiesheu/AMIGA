@@ -27,7 +27,7 @@
 
 classdef MONA_CurrentSource < MONA_Element
     properties
-        Current;    % constant or time dependent function (A)
+        Current;    % [A] constant or time dependent function 
     end
 
     methods

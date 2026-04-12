@@ -4,7 +4,7 @@
 %
 % INPUT:
 %
-%   L:   inductance (Henry)
+%   L:   inductance
 %
 % OUTPUT:
 %
@@ -27,7 +27,7 @@
 
 classdef MNA_Inductor < MNA_Element
     properties
-        Inductance;     % constant (H)
+        Inductance;     % [H] constant
     end
     
     methods
@@ -66,9 +66,8 @@ classdef MNA_Inductor < MNA_Element
             obj.Solution.Time = ts;
             obj.Solution.Voltage = obj.A'*ys(1:2, :);
             obj.Solution.Current = ys(3, :);
-            obj.Solution.Power = obj.Solution.Voltage.*obj.Solution.Current;
             obj.Solution.Energy = 0.5*obj.Inductance.*obj.Solution.Current.^2;
-            obj.Solution.Flux = obj.Inductance*obj.Solution.Current;
+            obj.Solution.FluxLinkage = obj.Inductance*obj.Solution.Current;
         end
 
         function plotSolution(obj)
@@ -88,10 +87,10 @@ classdef MNA_Inductor < MNA_Element
             title("Current")
             grid on
             subplot(3, 1, 3)
-            plot(obj.Solution.Time, obj.Solution.Flux, "Color", TUDa_getColor("1b"), LineWidth=1.5);
-            ylabel("Flux (Wb)")
+            plot(obj.Solution.Time, obj.Solution.FluxLinkage, "Color", TUDa_getColor("1b"), LineWidth=1.5);
+            ylabel("Flux Linkage (Wb)")
             xlabel("Time (s)")
-            title("Flux")
+            title("FluxLinkage")
             grid on
         end
     end

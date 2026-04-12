@@ -29,7 +29,9 @@
 
 classdef MONA_Diode < MONA_Element
     properties
-        Is, Vth, Rpar;
+        Is;     % [A] saturation current
+        Vth;    % [V] thermal voltage
+        Rpar;   % [Ohm] parallel resistance
     end
 
     methods

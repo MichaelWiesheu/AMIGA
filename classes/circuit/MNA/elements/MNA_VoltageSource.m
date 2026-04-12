@@ -27,7 +27,7 @@
 
 classdef MNA_VoltageSource < MNA_Element
     properties
-        Voltage;    % constant or time dependent function (V)
+        Voltage;    % [V] constant or time dependent function
     end
     
     methods

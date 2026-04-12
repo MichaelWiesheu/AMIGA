@@ -31,13 +31,13 @@
 %    You should have received a copy of the GNU General Public License
 %    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-classdef MNA_SolidConductor < EQS_Element & MNA_CircuitInterface
+classdef MNA_SolidConductor < MNA_Element & CircuitInterface
     properties
         Circuit;            % connected MNA circuit
         aDOFs;              % magnetic field indices
         phiDOFs;            % nodal potential indices
         iDOF;               % internal current DOF
-        Conductance;        % lumped conductance
+        Conductance;        % [S] lumped conductance
         Q;                  % coupling vector
         Msigma;             % conductivity matrix
     end
@@ -51,7 +51,7 @@ classdef MNA_SolidConductor < EQS_Element & MNA_CircuitInterface
                 nodes 
                 args.PlotColor = [0, 0, 0];
             end
-            obj@MNA_CircuitInterface(material, phaseDefinition, "PlotColor", args.PlotColor);
+            obj@CircuitInterface(material, phaseDefinition, "PlotColor", args.PlotColor);
             material.addCurrentPostprocessing(obj, horzcat(phaseDefinition.Regions));
 
             if obj.Conductivity == 0
@@ -73,9 +73,9 @@ classdef MNA_SolidConductor < EQS_Element & MNA_CircuitInterface
             obj.Conductance = sum(vertcat(obj.Phases.Conductance));
         end
 
-        % Field:        M_sigma*a'   = (-K_nu*a) + Q*A.T*phi
-        % Circuit:      (M_crc*phi'  = (K_crc*phi) + A*i 
-        % Coupling:     Q.T*a'       = G*A.T*phi - i
+        % Field:      (M_sigma*a_dot) + (K_nu*a) - Q*A'*phi = 0
+        % Circuit:      (M_crc*phi_dot) + (K_crc*phi) + A*i = 0  
+        % Coupling:                Q.T*a_dot - G*A'*phi + i = 0
         function [Mnonlin, Mlin] = MassMatrix(obj, t, y)
             Mnonlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
             if nargout == 2
@@ -104,7 +104,6 @@ classdef MNA_SolidConductor < EQS_Element & MNA_CircuitInterface
             J = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
         end
 
-        %%%%%%%% postprocessing
         function postprocess(obj, ts, ys, ysprime)
             obj.Solution.Time = ts;
             obj.Solution.Voltage = obj.A'*ys(obj.phiDOFs, :);
@@ -120,15 +119,15 @@ classdef MNA_SolidConductor < EQS_Element & MNA_CircuitInterface
 
         function J = getCurrentDensity(obj, t, x, ~, AzPrime, reg)
             if isscalar(obj.Solution.Time)
-                deltaPhi = obj.Solution.Voltage / obj.ParentRegion.Length;
+                deltaPhi = -obj.Solution.Voltage / obj.ParentRegion.Length;
             else
-                deltaPhi = interp1(obj.Solution.Time, obj.Solution.Voltage, t) / obj.ParentRegion.Length;
+                deltaPhi = -interp1(obj.Solution.Time, obj.Solution.Voltage, t) / obj.ParentRegion.Length;
             end
             % find correct phase
             for iPhase = 1:numel(obj.Phases)
                 if ismember(reg, obj.Phases(iPhase).Regions)
                     direction = obj.Phases(iPhase).Direction;
-                    J = direction*obj.Conductivity*(-AzPrime + deltaPhi);
+                    J = direction*obj.Conductivity*(-AzPrime - deltaPhi);
                     break;
                 end
             end

@@ -1,7 +1,35 @@
+% MLA_Inductor: creates a MLA_Element representing an inductor
+%
+%   Inductor = MLA_Inductor(inductance);
+%
+% INPUT:
+%
+%   L:   inductance
+%
+% OUTPUT:
+%
+%   obj:    MLA_Inductor
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
 classdef MLA_Inductor < MLA_Element
     properties
-        Inductance;
+        Inductance;     % [H] constant
     end
+    
     methods
         function obj = MLA_Inductor(L)
             obj.NumberDOF = 0;
@@ -31,12 +59,12 @@ classdef MLA_Inductor < MLA_Element
             J = sparse(obj.NumberDOFext, obj.NumberDOFext);
         end
 
-        %%%%%%%% postprocessing
         function postprocess(obj, ts, ys, ysprime)
             obj.Solution.Time = ts;
             obj.Solution.Current = obj.B'*ys;
             obj.Solution.Voltage = obj.Inductance*obj.B'*ysprime;
-            obj.Solution.Power = obj.Solution.Voltage.*obj.Solution.Current;
+            obj.Solution.Energy = 0.5*obj.Inductance.*obj.Solution.Current.^2;
+            obj.Solution.FluxLinkage = obj.Inductance*obj.Solution.Current;
         end
 
         function plotSolution(obj)
@@ -49,11 +77,11 @@ classdef MLA_Inductor < MLA_Element
             xlabel("Time (s)")
             title("Voltage")
             grid on
-            subplot(2,1,2)
-            plot(obj.Solution.Time, obj.Solution.Current, "Color", TUDa_getColor("1b"), LineWidth=1.5);
-            ylabel("Current (A)")
+            subplot(3, 1, 3)
+            plot(obj.Solution.Time, obj.Solution.FluxLinkage, "Color", TUDa_getColor("1b"), LineWidth=1.5);
+            ylabel("Flux Linkage (Wb)")
             xlabel("Time (s)")
-            title("Current")
+            title("Flux Linkage")
             grid on
         end
     end

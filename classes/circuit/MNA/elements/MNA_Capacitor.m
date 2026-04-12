@@ -4,7 +4,7 @@
 %
 % INPUT:
 %
-%   C:   capacitance (Farad)
+%   C:   capacitance
 %
 % OUTPUT:
 %
@@ -27,7 +27,7 @@
 
 classdef MNA_Capacitor < MNA_Element
     properties
-        Capacitance;    % constant (F)
+        Capacitance;    % [F] constant
     end
     
     methods

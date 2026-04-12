@@ -29,9 +29,9 @@
 
 classdef MNA_Diode < MNA_Element
     properties
-        Is;     % saturation current (A)
-        Vth;    % thermal voltage (V)
-        Rpar;   % parallel resistance (Ohm)
+        Is;     % [A] saturation current
+        Vth;    % [V] thermal voltage
+        Rpar;   % [Ohm] parallel resistance
     end
 
     methods

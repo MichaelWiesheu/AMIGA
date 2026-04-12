@@ -1,9 +1,49 @@
-classdef MONA_StrandedConductor < EQS_Element & MNA_CircuitInterface
+% MONA_StrandedConductor: field-circuit coupling via the stranded conductor model
+%
+%   StrandedConductor = MONA_StrandedConductor(material, phaseDefinition, circuit, nodes, args);
+%
+% INPUT:
+%
+%   material:               magnetic material that represents the coil
+%   phaseDefinition         struct with "Regions" (containing the region numbers) and "Direction" (1/-1 for in/out)
+%                           each struct entry carries the full current 
+%   circuit                 connected circuit
+%   nodes                   connected nodes of the circuit
+% 
+%   args.NumberWindings     number of wires per connected phase
+%   args.PlotColor          plot color if plotted in the geometry
+%   args.Resistance         (optional) coil resistance 
+%   args.WireDiameter       (optional) wire diameter for automatic resistance calculation
+%   args.FillFactor         (optional) fill factor for automatic resistance calculation
+%   args.Conductivity       (optional) conductivity for automatic resistance calculation
+%
+% OUTPUT:
+%
+%   obj:    MONA_StrandedConductor
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+classdef MONA_StrandedConductor < MONA_Element & CircuitInterface
     properties
-        Circuit;
-        aDOFs, psiDOFs, qDOF;
-        X;
-        Rcoil;
+        Circuit;            % connected MNA circuit
+        aDOFs;              % magnetic field indices
+        psiDOFs;            % magnetic potential indices
+        qDOF;               % internal charge DOF
+        X;                  % coupling vector
+        Rcoil;              % [Ohm] (optional) coil resistance
     end
 
     methods
@@ -20,7 +60,7 @@ classdef MONA_StrandedConductor < EQS_Element & MNA_CircuitInterface
                 args.FillFactor = [];
                 args.Conductivity = [];
             end
-            obj@MNA_CircuitInterface(material, phaseDefinition, "NumberWindings", args.NumberWindings, "PlotColor", args.PlotColor);
+            obj@CircuitInterface(material, phaseDefinition, "NumberWindings", args.NumberWindings, "PlotColor", args.PlotColor);
             material.addCurrentPostprocessing(obj, horzcat(phaseDefinition.Regions));
             obj.calculateResistance(args.Resistance, args.WireDiameter, args.FillFactor, args.Conductivity);
             if obj.Conductivity ~= 0
@@ -41,9 +81,9 @@ classdef MONA_StrandedConductor < EQS_Element & MNA_CircuitInterface
             obj.qDOF = material.Space.ndof + 3;
         end
 
-        % Field:            (M_sigma*a') - X*q' = (-K_nu*a)
-        % Circuit:          (M_crc*psi') - A*q' = (K_crc*psi)
-        % Coupling:    X.T*a' + R*q' - A.T*psi' = 0
+        % Field:       (M_sigma*a_dot) + (K_nu*a)    - X*q_dot = 0
+        % Circuit:     (M_crc*psi_dot) + (K_crc*psi) + A*q_dot = 0
+        % Coupling:           -X'*a_dot - R*q_dot + A'*psi_dot = 0
         function [Mnonlin, Mlin] = MassMatrix(obj, t, y)
             Mnonlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
             if nargout == 2
@@ -70,13 +110,13 @@ classdef MONA_StrandedConductor < EQS_Element & MNA_CircuitInterface
             J = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
         end
 
-        %%%%%%%% postprocessing
         function postprocess(obj, ts, ys, ysprime)
             obj.Solution.Time = ts;
             obj.Solution.Voltage = obj.A'*ysprime(obj.psiDOFs, :);
             obj.Solution.Current = ysprime(obj.qDOF, :);
             obj.Solution.FluxLinkage = obj.X'*ys(obj.aDOFs, :);
             obj.Solution.PowerLoss = -obj.Rcoil*obj.Solution.Current.^2;
+            obj.Solution.EnergyLoss = sum(gradient(ts).*obj.Solution.PowerLoss);
         end
 
         function J = getCurrentDensity(obj, t, x, ~, ~, reg)

@@ -35,22 +35,22 @@
 %    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 classdef MNA_InductorMutual_FC < MNA_Element
     properties
-        L;              % inductance matrix
-        NumberPorts;    % number of input ports
+        L;              % [H] inductance matrix
+        NumberPortsIn;    % number of input ports
         phiDOFs;        % DOFs for external voltage potentials
         PhiDOFs;        % DOFs for magnetic fluxes
         iDOFs;          % DOFs for currents
     end
     methods
         function obj = MNA_InductorMutual_FC(L)
-            obj.NumberPorts = size(L, 1);
+            obj.NumberPortsIn = size(L, 1);
             obj.NumberDOF = 2*size(L, 1);
             obj.phiDOFs = 1:obj.NumberDOF;
-            obj.PhiDOFs = obj.phiDOFs(end) + (1:obj.NumberPorts);
-            obj.iDOFs = obj.PhiDOFs(end) + (1:obj.NumberPorts);
+            obj.PhiDOFs = obj.phiDOFs(end) + (1:obj.NumberPortsIn);
+            obj.iDOFs = obj.PhiDOFs(end) + (1:obj.NumberPortsIn);
             obj.L = L;
-            obj.A = sparse([1:2:obj.NumberDOF, 2:2:obj.NumberDOF], [1:obj.NumberPorts, 1:obj.NumberPorts], ...
-                    [ones(1, obj.NumberPorts), -ones(1, obj.NumberPorts)], obj.NumberDOF, obj.NumberPorts);
+            obj.A = sparse([1:2:obj.NumberDOF, 2:2:obj.NumberDOF], [1:obj.NumberPortsIn, 1:obj.NumberPortsIn], ...
+                    [ones(1, obj.NumberPortsIn), -ones(1, obj.NumberPortsIn)], obj.NumberDOF, obj.NumberPortsIn);
         end
 
         %%%%%%%% element equations
@@ -61,7 +61,7 @@ classdef MNA_InductorMutual_FC < MNA_Element
             Mnonlin = sparse(2*obj.NumberDOF, 2*obj.NumberDOF);
             if nargout == 2
                 Mlin = sparse(2*obj.NumberDOF, 2*obj.NumberDOF);
-                Mlin(obj.PhiDOFs, obj.PhiDOFs) = -eye(obj.NumberPorts);
+                Mlin(obj.PhiDOFs, obj.PhiDOFs) = -eye(obj.NumberPortsIn);
             end
         end
 
@@ -70,7 +70,7 @@ classdef MNA_InductorMutual_FC < MNA_Element
             if nargout == 2
                 Klin = sparse(2*obj.NumberDOF, 2*obj.NumberDOF);
                 Klin(obj.iDOFs, obj.iDOFs) = -obj.L;
-                Klin(obj.iDOFs, obj.PhiDOFs) = eye(obj.NumberPorts);
+                Klin(obj.iDOFs, obj.PhiDOFs) = eye(obj.NumberPortsIn);
                 Klin(obj.phiDOFs, obj.iDOFs) = obj.A; 
                 Klin(obj.PhiDOFs, obj.phiDOFs) = obj.A'; 
             end
@@ -88,7 +88,7 @@ classdef MNA_InductorMutual_FC < MNA_Element
         function postprocess(obj, ts, ys, ~)
             obj.Solution.Time = ts;
             obj.Solution.Voltage = obj.A'*ys(obj.phiDOFs, :);
-            obj.Solution.Flux = ys(obj.PhiDOFs, :);
+            obj.Solution.FluxLinkage = ys(obj.PhiDOFs, :);
             obj.Solution.Current = ys(obj.iDOFs, :);
         end
 
@@ -109,10 +109,10 @@ classdef MNA_InductorMutual_FC < MNA_Element
             title("Current")
             grid on
             subplot(3, 1, 3)
-            plot(obj.Solution.Time, obj.Solution.Flux, LineWidth=1.5);
-            ylabel("Flux (Wb)")
+            plot(obj.Solution.Time, obj.Solution.FluxLinkage, LineWidth=1.5);
+            ylabel("Flux Linkage (Wb)")
             xlabel("Time (s)")
-            title("Flux")
+            title("Flux Linkage")
             grid on
         end
     end

@@ -4,8 +4,11 @@
 %
 % INPUT:
 %
-%   R:    resistance (Ohm)
-%   args: alternatively, specify CrossSection (m^2), Conductivity (S/m) and Length (m)
+%   R:    resistance
+%   alternatively, specify 
+%   args:   CrossSection [m^2]
+%   args:   Conductivity [S/m]
+%   args:   Length [m]
 %
 % OUTPUT:
 %
@@ -28,8 +31,8 @@
 
 classdef MONA_Resistor < MONA_Element
     properties
-        Resistance;     % constant (Ohm)
-        Conductance;    % constant (Siemens)
+        Resistance;     % [Ohm] constant
+        Conductance;    % [S] constant
     end
     
     methods
@@ -79,7 +82,6 @@ classdef MONA_Resistor < MONA_Element
             J = sparse(2, 2);
         end
 
-        %%%%%%%% postprocessing
         function postprocess(obj, ts, ys, ysprime)
             obj.Solution.Time = ts;
             obj.Solution.Voltage = obj.A'*ysprime;

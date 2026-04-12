@@ -1,10 +1,45 @@
-classdef MONA_SolidConductor < EQS_Element & MNA_CircuitInterface
+% MONA_SolidConductor: field-circuit coupling via the solid conductor model
+%
+%   SolidConductor = MONA_SolidConductor(material, phaseDefinition, circuit, nodes, args);
+%
+% INPUT:
+%
+%   material:               magnetic material that represents the coil
+%   phaseDefinition         struct with "Regions" (containing the region numbers) and "Direction" (1/-1 for in/out)
+%                           each struct entry carries the full current 
+%   circuit                 connected circuit
+%   nodes                   connected nodes of the circuit
+% 
+%   args.PlotColor          plot color if plotted in the geometry
+%
+% OUTPUT:
+%
+%   obj:    MONA_SolidConductor
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+classdef MONA_SolidConductor < MONA_Element & CircuitInterface
     properties
-        Circuit;
-        aDOFs, psiDOFs, qDOF;
-        Conductance;
-        Q;
-        Msigma;
+        Circuit;            % connected MONA circuit
+        aDOFs;              % magnetic field indices
+        psiDOFs;            % magnetic potential indices
+        qDOF;               % internal charge DOF
+        Conductance;        % [S] lumped conductance
+        Q;                  % coupling vector
+        Msigma;             % conductivity matrix
     end
 
     methods
@@ -16,7 +51,7 @@ classdef MONA_SolidConductor < EQS_Element & MNA_CircuitInterface
                 nodes 
                 args.PlotColor = [0, 0, 0];
             end
-            obj@MNA_CircuitInterface(material, phaseDefinition, "PlotColor", args.PlotColor);
+            obj@CircuitInterface(material, phaseDefinition, "PlotColor", args.PlotColor);
             material.addCurrentPostprocessing(obj, horzcat(phaseDefinition.Regions));
 
             if obj.Conductivity == 0
@@ -38,9 +73,9 @@ classdef MONA_SolidConductor < EQS_Element & MNA_CircuitInterface
             obj.Conductance = sum(vertcat(obj.Phases.Conductance));
         end
 
-        % Field:        M_sigma*a' - Q*A.T*psi'  = (-K_nu*a)
-        % Circuit:      (M_crc*phi') - A*q'  = (K_crc*phi)
-        % Coupling:     Q.T*a' + q' - G*A.T*psi'  = 0
+        % Field:      (M_sigma*a_dot) + (K_nu*a) - Q*A'*psi_dot  = 0
+        % Circuit:      (M_crc*psi_dot) + (K_crc*psi) + A*q_dot  = 0
+        % Coupling:               Q'*a' - G*A.T*psi_dot + q_dot  = 0
         function [Mnonlin, Mlin] = MassMatrix(obj, t, y)
             Mnonlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
             if nargout == 2
@@ -67,7 +102,6 @@ classdef MONA_SolidConductor < EQS_Element & MNA_CircuitInterface
             J = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
         end
 
-        %%%%%%%% postprocessing
         function postprocess(obj, ts, ys, ysprime)
             obj.Solution.Time = ts;
             obj.Solution.Voltage = obj.A'*ysprime(obj.psiDOFs, :);
@@ -83,15 +117,15 @@ classdef MONA_SolidConductor < EQS_Element & MNA_CircuitInterface
 
         function J = getCurrentDensity(obj, t, x, ~, AzPrime, reg)
             if isscalar(obj.Solution.Time)
-                deltaPhi = obj.Solution.Voltage / obj.ParentRegion.Length;
+                deltaPhi = -obj.Solution.Voltage / obj.ParentRegion.Length;
             else
-                deltaPhi = interp1(obj.Solution.Time, obj.Solution.Voltage, t) / obj.ParentRegion.Length;
+                deltaPhi = -interp1(obj.Solution.Time, obj.Solution.Voltage, t) / obj.ParentRegion.Length;
             end
             % find correct phase
             for iPhase = 1:numel(obj.Phases)
                 if ismember(reg, obj.Phases(iPhase).Regions)
                     direction = obj.Phases(iPhase).Direction;
-                    J = direction*obj.Conductivity*(-AzPrime + deltaPhi);
+                    J = direction*obj.Conductivity*(-AzPrime - deltaPhi);
                     break;
                 end
             end

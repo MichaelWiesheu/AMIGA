@@ -12,7 +12,7 @@
 %
 % INPUT:
 %
-%   L:   inductance matrix (Henry)
+%   L:   inductance matrix
 %
 % OUTPUT:
 %
@@ -35,7 +35,7 @@
 
 classdef MNA_InductorMutual < MNA_Element
     properties
-        L;          % inductance matrix
+        L;          % [H] inductance matrix
         phiDOFs;    % DOFs for external voltage potentials
         iDOFs;      % DOFs for currents
     end
@@ -83,7 +83,7 @@ classdef MNA_InductorMutual < MNA_Element
             obj.Solution.Time = ts;
             obj.Solution.Voltage = obj.A'*ys(obj.phiDOFs, :);
             obj.Solution.Current = ys(obj.iDOFs, :);
-            obj.Solution.Flux = obj.L*obj.Solution.Current;
+            obj.Solution.FluxLinkage = obj.L*obj.Solution.Current;
         end
 
         function plotSolution(obj)
@@ -103,10 +103,10 @@ classdef MNA_InductorMutual < MNA_Element
             title("Current")
             grid on
             subplot(3, 1, 3)
-            plot(obj.Solution.Time, obj.Solution.Flux, LineWidth=1.5);
-            ylabel("Flux (Wb)")
+            plot(obj.Solution.Time, obj.Solution.FluxLinkage, LineWidth=1.5);
+            ylabel("Flux Linkage (Wb)")
             xlabel("Time (s)")
-            title("Flux")
+            title("Flux Linkage")
             grid on
         end
     end

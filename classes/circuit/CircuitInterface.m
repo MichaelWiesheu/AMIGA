@@ -1,19 +1,18 @@
 % class for holding the X vector
 % for current density excitation and field circuit coupling
 
-classdef MNA_CircuitInterface < handle
+classdef CircuitInterface < handle
     properties (Access = public)
         ParentRegion;           % Region reference
         ParentMaterial;         % Material reference
         Phases;                 % Definition for phases, corresponding patches and direction
         NumberWindings;         % Number of turns
-        A = [1; -1];            % Incidence vector for circuit coupling
         Conductivity;           % Conductivity of conductor
         PlotColor;              % Color of winding plot
     end
 
     methods (Access = public)
-        function obj = MNA_CircuitInterface(material, phaseDefinition, args)
+        function obj = CircuitInterface(material, phaseDefinition, args)
             arguments
                 material 
                 phaseDefinition 

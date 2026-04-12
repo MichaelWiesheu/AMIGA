@@ -36,14 +36,14 @@
 %    You should have received a copy of the GNU General Public License
 %    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
-classdef MNA_StrandedConductor < EQS_Element & MNA_CircuitInterface
+classdef MNA_StrandedConductor < MNA_Element & CircuitInterface
     properties
         Circuit;            % connected MNA circuit
         aDOFs;              % magnetic field indices
         phiDOFs;            % nodal potential indices
         iDOF;               % internal current DOF
         X;                  % coupling vector
-        Rcoil;              % (optional) coil resistance
+        Rcoil;              % [Ohm] (optional) coil resistance
     end
 
     methods
@@ -60,7 +60,7 @@ classdef MNA_StrandedConductor < EQS_Element & MNA_CircuitInterface
                 args.FillFactor = [];
                 args.Conductivity = [];
             end
-            obj@MNA_CircuitInterface(material, phaseDefinition, "NumberWindings", args.NumberWindings, "PlotColor", args.PlotColor);
+            obj@CircuitInterface(material, phaseDefinition, "NumberWindings", args.NumberWindings, "PlotColor", args.PlotColor);
             material.addCurrentPostprocessing(obj, horzcat(phaseDefinition.Regions));
             obj.calculateResistance(args.Resistance, args.WireDiameter, args.FillFactor, args.Conductivity);
             if obj.Conductivity ~= 0
@@ -81,9 +81,9 @@ classdef MNA_StrandedConductor < EQS_Element & MNA_CircuitInterface
             obj.iDOF = material.Space.ndof + 3;
         end
 
-        % Field:          (M_sigma*a') + (K_nu*a)  -  X*i = 0
-        % Circuit:        (M_crc*phi') +(K_crc*phi) + A*i = 0 
-        % Coupling:               -X.T*a' - R*i + A'*phi  = 0
+        % Field:          (M_sigma*a_dot) + (K_nu*a)  -  X*i = 0
+        % Circuit:       (M_crc*phi_dot) + (K_crc*phi) + A*i = 0 
+        % Coupling:               - X'*a_dot - R*i + A'*phi  = 0
         function [Mnonlin, Mlin] = MassMatrix(obj, t, y)
             Mnonlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
             if nargout == 2
@@ -111,8 +111,7 @@ classdef MNA_StrandedConductor < EQS_Element & MNA_CircuitInterface
         function J = JacobianMatrix(obj, t, y)
             J = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
         end
-
-        %%%%%%%% postprocessing
+        
         function postprocess(obj, ts, ys, ~)
             obj.Solution.Time = ts;
             obj.Solution.Voltage = obj.A'*ys(obj.phiDOFs, :);

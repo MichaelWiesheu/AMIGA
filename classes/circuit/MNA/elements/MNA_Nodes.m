@@ -77,8 +77,7 @@ classdef MNA_Nodes < MNA_Element
         function J = JacobianMatrix(obj, t, y)
             J = sparse(obj.NumberDOF, obj.NumberDOF);
         end
-
-        %%%%%%%% postprocessing
+        
         function postprocess(obj, ts, ys, ~)
             obj.Solution.Time = ts;
             obj.Solution.VoltagePotenials = ys;

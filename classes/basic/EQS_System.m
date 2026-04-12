@@ -721,8 +721,6 @@ classdef  EQS_System < EQS_Element
             maxErr = max(err, [], 'all');
         end
 
-        %%%%%%%% postprocessing
-
         function postprocess(obj, ts, ys, ysprime)
             obj.Solution.Time = ts;
             obj.Solution.Values = ys;

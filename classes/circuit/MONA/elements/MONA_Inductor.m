@@ -27,7 +27,7 @@
 
 classdef MONA_Inductor < MONA_Element
     properties
-        Inductance;     % constant (H)
+        Inductance;     % [H] constant
     end
     
     methods
@@ -61,9 +61,8 @@ classdef MONA_Inductor < MONA_Element
             obj.Solution.Time = ts;
             obj.Solution.Voltage = obj.A'*ysprime;
             obj.Solution.Current = obj.Inductance^-1 *obj.A'*ys;
-            obj.Solution.Power = obj.Solution.Voltage.*obj.Solution.Current;
             obj.Solution.Energy = 0.5*obj.Inductance.*obj.Solution.Current.^2;
-            obj.Solution.Flux = obj.A'*ys;
+            obj.Solution.FluxLinkage = obj.A'*ys;
         end
 
         function plotSolution(obj)
@@ -83,10 +82,10 @@ classdef MONA_Inductor < MONA_Element
             title("Current")
             grid on
             subplot(3, 1, 3)
-            plot(obj.Solution.Time, obj.Solution.Flux, "Color", TUDa_getColor("1b"), LineWidth=1.5);
-            ylabel("Flux (Wb)")
+            plot(obj.Solution.Time, obj.Solution.FluxLinkage, "Color", TUDa_getColor("1b"), LineWidth=1.5);
+            ylabel("Flux Linkage (Wb)")
             xlabel("Time (s)")
-            title("Flux")
+            title("Flux Linkage")
             grid on
         end
     end

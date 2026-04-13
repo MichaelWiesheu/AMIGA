@@ -9,6 +9,7 @@ function progressbar(value)
 
     numberDotsMax = 10;
     numberPercentageLength = 10;
+    numberTimeLength = 35;
 
     if nargin==0
         value = '';
@@ -28,10 +29,12 @@ function progressbar(value)
     if ischar(value)
         printChar = value;
         if progressbarStatus == 0
-            printChar = [printChar repmat(' ', 1, numberDotsMax+numberPercentageLength) 9];
+            progressbarStartTime = tic();
+            printChar = [printChar repmat(' ', 1, numberDotsMax+numberPercentageLength+numberTimeLength) 9];
         elseif progressbarStatus == 1
             progressbarStatus = 2;
-            printChar = [9 printChar ' in ' num2str(toc(progressbarStartTime)) ' seconds \n'];
+            % printChar = [9 printChar ' in ' num2str(toc(progressbarStartTime)) ' seconds \n'];
+            printChar = ' finished \n';
         end
     elseif isnumeric(value)
         percentageValue = floor(value*100);
@@ -45,7 +48,18 @@ function progressbar(value)
         percentageChar = [percentageChar repmat(' ', 1, numberPercentageLength-length(percentageChar)-1)];
         nDots = floor(value*numberDotsMax);
         dotOut = ['[' repmat('.', 1, nDots) repmat(' ', 1, numberDotsMax-nDots) ']'];
-        printChar = [percentageChar dotOut];
+        % time estimation
+        currentTime = toc(progressbarStartTime);
+        currentHours = floor(currentTime/3600);
+        currentMins = floor(mod(currentTime, 3600)/60);
+        currentSecs = mod(currentTime, 60);
+        estimatedTime = currentTime/value;
+        estHours = floor(estimatedTime/3600);
+        estMins = floor(mod(estimatedTime, 3600)/60);
+        estSecs = mod(estimatedTime, 60);        
+        timeChar = sprintf('\t %02d:%02d:%06.3f / %02d:%02d:%06.3f \t', currentHours, currentMins, currentSecs, estHours, estMins, estSecs);
+
+        printChar = [percentageChar dotOut timeChar];
         restoreChar = repmat('\b', 1, length(printChar)-1);
     else
         error('Input must be either a char or a numeric value');
@@ -53,7 +67,6 @@ function progressbar(value)
 
     if progressbarStatus == 0
         fprintf(printChar);
-        progressbarStartTime = tic();
         progressbarStatus = 1;
     elseif progressbarStatus == 1
         fprintf(restoreChar);

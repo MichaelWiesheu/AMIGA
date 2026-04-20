@@ -53,7 +53,7 @@ function progressbar(value)
         currentHours = floor(currentTime/3600);
         currentMins = floor(mod(currentTime, 3600)/60);
         currentSecs = mod(currentTime, 60);
-        estimatedTime = currentTime/value;
+        estimatedTime = currentTime/max(value, 1e-2);
         estHours = floor(estimatedTime/3600);
         estMins = floor(mod(estimatedTime, 3600)/60);
         estSecs = mod(estimatedTime, 60);        

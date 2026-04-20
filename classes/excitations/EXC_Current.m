@@ -16,7 +16,7 @@ classdef EXC_Current < EXC
             material.addCurrentPostprocessing(obj, obj.RegionNumbers);
 
             obj.ExcitationFunction = currentFunction;
-            obj.CircuitInterface = MNA_CircuitInterface(material, phaseDefinition, "NumberWindings", args.NumberWindings, "PlotColor", args.PlotColor);
+            obj.CircuitInterface = CircuitInterface(material, phaseDefinition, "NumberWindings", args.NumberWindings, "PlotColor", args.PlotColor);
             obj.IsSpaceDependent = false;
             if isa(currentFunction, "function_handle")
                 obj.IsTimeDependent = true;

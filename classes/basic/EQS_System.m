@@ -250,7 +250,7 @@ classdef  EQS_System < EQS_Element
                 args.HarmonicsCos = 1;
                 args.HarmonicsSin = 1;
                 args.NumberSamples = 20;
-                args.Verbose = true;
+                args.Verbose (1, 1) logical = true;
                 args.NumberPostprocessPeriods = 1;
                 args.NumberPostprocessSamples = 20;
             end

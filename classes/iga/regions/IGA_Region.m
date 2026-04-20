@@ -702,14 +702,17 @@ classdef IGA_Region < EQS_System
             nrb2iges(nrb_export, args.Filename)
         end
 
-        function plotBoundaryConditions(obj)
-            lw = 2;
+        function plotBoundaryConditions(obj, args)
+            arguments
+                obj 
+                args.LineWidth = 2; 
+            end
             for iBC = 1:numel(obj.BoundaryConditions)
                 checkBC = obj.BoundaryConditions(iBC).BoundaryCondition;
                 if isprop(checkBC, "BoundaryPatchNumbers")
                     col = checkBC.getPlotColor();
                     for bndNr =  checkBC.BoundaryPatchNumbers
-                        plot(obj.PatchBoundaries(bndNr).PlotPoints{1}, obj.PatchBoundaries(bndNr).PlotPoints{2}, "Color", col, "LineWidth", lw);
+                        plot(obj.PatchBoundaries(bndNr).PlotPoints{1}, obj.PatchBoundaries(bndNr).PlotPoints{2}, "Color", col, "LineWidth", args.LineWidth);
                     end
                 end
             end

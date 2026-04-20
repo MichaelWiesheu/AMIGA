@@ -324,9 +324,11 @@ classdef IGA_RegionMagnetic < IGA_Region
             c = colorbar();
             c.TickLabelInterpreter = 'latex';
             c.Label.Interpreter = 'latex';
-            c.Label.String = 'Magnetic flux density (T)';
-            c.FontSize = 18;
-            c.Label.FontSize = 20;
+            c.Label.String = 'Magnetic Flux Density (T)';
+            c.FontSize = 26;
+            c.Label.FontSize = 28;
+            % c.FontSize = 18;
+            % c.Label.FontSize = 20;
             % set(c, "Visible", "off");
             clim(args.cLimits);
             set(gca,'DataAspectRatio', [1 1 1e3])
@@ -342,7 +344,7 @@ classdef IGA_RegionMagnetic < IGA_Region
                 args.nLevels = 20;
                 args.LevelLimits = [];
             end
-            obj.plotGeometry(t, "FigureName", "MagneticPotentialLines", "ValueName", "MagneticPotentialLines", "StoreName", "Geometry");
+            obj.plotGeometry(t, false, "FigureName", "MagneticPotentialLines", "ValueName", "MagneticPotentialLines", "StoreName", "Geometry");
             obj.plotContour("MagneticVectorPotential", t, "FigureName", "MagneticPotentialLines", "filled", false, "nLevels", args.nLevels, "LevelLimits", args.LevelLimits);
         end
     end

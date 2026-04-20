@@ -179,14 +179,14 @@ classdef CPL_HarmonicMortaring < EQS_Element
                 t = 0;
             end
             figure(30);
-            idxsin = mod(obj.CouplingInterface1.CouplingIndices, 2) == 1;
-            idxcos = mod(obj.CouplingInterface1.CouplingIndices, 2) == 0;
+            idxcos = mod(obj.CouplingInterface1.CouplingIndices, 2) == 1;
+            idxsin = mod(obj.CouplingInterface1.CouplingIndices, 2) == 0;
             if isscalar(obj.Solution.Time)
-                sinValues = obj.Solution.Values(idxsin);
                 cosValues = obj.Solution.Values(idxcos);
+                sinValues = obj.Solution.Values(idxsin);
             else
-                sinValues = interp1(obj.Solution.Time, obj.Solution.Values(idxsin,:)', t)';
                 cosValues = interp1(obj.Solution.Time, obj.Solution.Values(idxcos,:)', t)';
+                sinValues = interp1(obj.Solution.Time, obj.Solution.Values(idxsin,:)', t)';
             end
             xlims = [min(obj.CouplingInterface1.HarmonicsAll)-1, max(obj.CouplingInterface1.HarmonicsAll)+1];
             subplot(2,1,1)

@@ -161,9 +161,7 @@ end
 %% Transient Simulation of Motor Startup (takes some time)
 tSpan = [0, 0.25];
 opts.Step = 5e-4;
-asdf = tic();
 MotorSim.solveTransient(tSpan, [], @odeIE_sys, opts);
-toc(asdf);
 
 %% Postprocessing
 Coupling.plotSolution();

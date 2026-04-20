@@ -1,7 +1,7 @@
 
 
 % integration of losses according to the Steinmetz formula
-% P = Pe + Ph = int{ ke*(f*B)^2 + kh*f^alpha*B^beta }
+% P = Physt + Peddy + = int{ kh*f^alpha*B^beta + ke*(f*B)^2 }
 
 
 % deltaT, time length of signal, can be vectorized
@@ -12,12 +12,12 @@ function varargout = int_steinmetz(spu, msh, deltaT, Az, args)
         deltaT (:,1) double
         Az 
         % https://ieeexplore.ieee.org/document/9944887
-        args.ke = 6.36e-5;      % eddy current loss factor [W/kg]
-        args.kh = 7.55e-3;      % hysteresis loss factor [W/kg]
-        args.alpha = 1.3;       % 
-        args.beta = 1.8;        %
-        args.density = 7650;    % [kg/m^3]
-        args.length = 1;        % axial length [m]
+        args.khyst = 7.55e-3;       % hysteresis loss factor [~ W/kg]
+        args.keddy = 6.36e-5;       % eddy current loss factor [~ W/kg]
+        args.alpha = 1.3;           % 
+        args.beta = 1.8;            %
+        args.density = 7650;        % [kg/m^3]
+        args.length = 1;            % axial length [m]
     end
 
     % Ndof x Nel x nT
@@ -40,14 +40,14 @@ function varargout = int_steinmetz(spu, msh, deltaT, Az, args)
     fourierfs = reshape(0:(size(Bhat, 4)-1), 1, 1, 1, []);
     f = fs.*fourierfs;
     
-    Pe = args.density*args.length * sum(jacdet.*args.ke.*(f.*Bhat).^2, [2,3,4,5]);
-    Ph = args.density*args.length * sum(jacdet.*args.kh.*f.^args.alpha.*Bhat.^args.beta, [2,3,4,5]);
+    Ph = args.density*args.length * sum(jacdet.*args.khyst.*f.^args.alpha.*Bhat.^args.beta, [2,3,4,5]);
+    Pe = args.density*args.length * sum(jacdet.*args.keddy.*(f.*Bhat).^2, [2,3,4,5]);
 
     if nargout == 1
         varargout{1} = Pe + Ph;
     elseif nargout == 2
-        varargout{1} = Pe;
-        varargout{2} = Ph;
+        varargout{1} = Ph;
+        varargout{2} = Pe;
     else
         error("Wrong number of output arguments");
     end

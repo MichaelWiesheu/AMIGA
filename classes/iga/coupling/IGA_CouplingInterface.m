@@ -125,13 +125,14 @@ classdef IGA_CouplingInterface < handle
             obj.CouplingMatrixDer2 = obj.CouplingMatrixFull*Rder2(:, obj.CouplingIndices);
         end
 
-        function plotCouplingInterface(obj, col)
-            if ~exist("color", "var")
-                col = TUDa_getColor("9b");
+        function plotCouplingInterface(obj, args)
+            arguments
+                obj 
+                args.Color = TUDa_getColor("9b");
+                args.LineWidth = 2;
             end
-            lw = 2;
             for iBnd = obj.PatchBoundaries
-                plot(obj.Region.PatchBoundaries(iBnd).PlotPoints{1}, obj.Region.PatchBoundaries(iBnd).PlotPoints{2}, "Color", col, "LineWidth", lw);
+                plot(obj.Region.PatchBoundaries(iBnd).PlotPoints{1}, obj.Region.PatchBoundaries(iBnd).PlotPoints{2}, "Color", args.Color, "LineWidth", args.LineWidth);
             end
         end
 

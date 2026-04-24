@@ -26,4 +26,11 @@ catch e
     exit(1)
 end
 
+try 
+    run("test_bertotti.m")
+catch e
+    fprintf('Error when executing file %s. \n Identifier: %s \n Message: %s. \n', 'test_bertotti.m', e.identifier, e.message);
+    exit(1)
+end
+
 exit(0)

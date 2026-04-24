@@ -234,7 +234,7 @@ classdef IGA_RegionMagnetic < IGA_Region
                 args.FigureName = value;
                 args.ValueName = value;
                 args.StoreName = "Vector";
-                args.Scaling = 0.5;
+                args.Scaling = 0.4;
                 args.Color = "black";
                 args.LineWidth = 0.5;
                 args.Patches = 1:obj.NumberPatches;

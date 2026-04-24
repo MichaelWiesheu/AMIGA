@@ -55,13 +55,13 @@ classdef MNA_InductorMutual_FC < MNA_Element
 
         %%%%%%%% element equations
         % AL*iL = 0
-        % -d/dt Phi + AL'*phi = 0
+        % d/dt Phi - AL'*phi = 0
         % Phi - Li = 0;
         function [Mnonlin, Mlin] = MassMatrix(obj, t, y)
             Mnonlin = sparse(2*obj.NumberDOF, 2*obj.NumberDOF);
             if nargout == 2
                 Mlin = sparse(2*obj.NumberDOF, 2*obj.NumberDOF);
-                Mlin(obj.PhiDOFs, obj.PhiDOFs) = -eye(obj.NumberPortsIn);
+                Mlin(obj.PhiDOFs, obj.PhiDOFs) = eye(obj.NumberPortsIn);
             end
         end
 
@@ -69,10 +69,10 @@ classdef MNA_InductorMutual_FC < MNA_Element
             Knonlin = sparse(2*obj.NumberDOF, 2*obj.NumberDOF);
             if nargout == 2
                 Klin = sparse(2*obj.NumberDOF, 2*obj.NumberDOF);
-                Klin(obj.iDOFs, obj.iDOFs) = -obj.L;
-                Klin(obj.iDOFs, obj.PhiDOFs) = eye(obj.NumberPortsIn);
                 Klin(obj.phiDOFs, obj.iDOFs) = obj.A; 
-                Klin(obj.PhiDOFs, obj.phiDOFs) = obj.A'; 
+                Klin(obj.PhiDOFs, obj.phiDOFs) = -obj.A'; 
+                Klin(obj.iDOFs, obj.PhiDOFs) = eye(obj.NumberPortsIn);
+                Klin(obj.iDOFs, obj.iDOFs) = -obj.L;
             end
         end
 

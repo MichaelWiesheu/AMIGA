@@ -297,7 +297,7 @@ classdef MAT_Magnetic < MAT
                 obj.Solution.PowerLoss = - int_coeff_Bdot2(obj.Space, obj.Mesh, yprime, coeff, "length", obj.Region.Length);
             elseif obj.getConductivity() > 0 && isempty(obj.CurrentPostprocessing) 
                 % if conductor coupled -> extrenal evaluation
-                % ASSUMPTION: whole region is connected to conductor, else missing contributions to power loss
+                % assumption: WHOLE region is connected to conductor, else missing contributions to power loss
                 obj.Solution.PowerLoss = - int_sigma_E2(obj.Space, obj.Mesh, yprime, obj.getConductivity(), "length", obj.Region.Length);
             else
                 obj.Solution.PowerLoss = zeros(size(ts));

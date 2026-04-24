@@ -15,7 +15,7 @@ classdef MAT_IronAnalytic2 < MAT_Magnetic
             obj.setRelativePermeability(muRel);
             H = linspace(0, 1e5, 1e3);
             Ha = obj.Mu0.*H.*(muRel-1)/obj.Js;
-            B = obj.Mu0*obj.Hvalues + obj.Js.*(Ha+1-sqrt((Ha+1).^2 - 4*Ha*(1-a)))/(2*(1-a));
+            B = obj.Mu0*H + obj.Js.*(Ha+1-sqrt((Ha+1).^2 - 4*Ha*(1-a)))/(2*(1-a));
             obj.loadHBdata(B, H, true);
         end
     end

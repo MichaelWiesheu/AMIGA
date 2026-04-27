@@ -41,9 +41,9 @@ classdef MAT_Magnetic < MAT
     properties(Hidden)
         Mu0 = 4*pi*1e-7;                    % [H/m]
         FastRHSassembly = true;             % [true/false]      Determine if Knonlin is explicicely built (false) or as Knonlin*a at the RHS (true)
-        HBspline, HBsplineDer;              %                   Preevaluated HB-Spline and derivatives
-        HBsplineDer2, HBsplineInt;          %                   Preevaluated HB-Spline and derivatives
-        BHspline, BHsplineInt;              %                   Preevaluated BH-Spline and derivatives
+        HofBspline, HofBsplineDer;          %                   Preevaluated BH-Spline and derivatives
+        HofBsplineDer2, HofBsplineInt;      %                   Preevaluated BH-Spline and derivatives
+        BofHspline, BofHsplineInt;          %                   Preevaluated BH-Spline and derivatives
         DemagBspline, DemagBsplineDer;      %                   Permanent magnet properties
         CurrentPostprocessing;              %                   Current density for plotting
     end
@@ -179,9 +179,9 @@ classdef MAT_Magnetic < MAT
                 mu = obj.RelativePermeability*obj.Mu0*ones(size(B));
             else
                 B(B<=1e-8) = 1e-8; % avoid zero division
-                mu = B./ppval(obj.HBspline, B);
+                mu = B./ppval(obj.HofBspline, B);
                 % correct B values higher than measurement (assume behavior like vacuum)
-                Hmax = ppval(obj.HBspline, obj.Bvalues(end));
+                Hmax = ppval(obj.HofBspline, obj.Bvalues(end));
                 mu(B>obj.Bvalues(end)) = B(B>obj.Bvalues(end))./((B(B>obj.Bvalues(end))-obj.Bvalues(end))./obj.Mu0 + Hmax);
             end
         end
@@ -203,7 +203,7 @@ classdef MAT_Magnetic < MAT
                 nuPrime = zeros(size(B));
             else
                 B(B<=1e-8) = 1e-8; % avoid zero division
-                nuPrime = (ppval(obj.HBsplineDer, B).*B - ppval(obj.HBspline, B))./(B.^2);
+                nuPrime = (ppval(obj.HofBsplineDer, B).*B - ppval(obj.HofBspline, B))./(B.^2);
                 % correct B values higher than measurement (assume behavior like vacuum)
                 B2correct = B(B>obj.Bvalues(end));
                 nuPrime(B>obj.Bvalues(end)) = (obj.Bvalues(end)-obj.Mu0*obj.Hvalues(end))/obj.Mu0./B2correct.^2;
@@ -215,7 +215,7 @@ classdef MAT_Magnetic < MAT
                 d2nudB2 = zeros(size(B));
             else
                 B(B<=1e-8) = 1e-8; % avoid zero division
-                d2nudB2 = (ppval(obj.HBsplineDer2, B).*B.^2 - 2* ppval(obj.HBsplineDer, B).*B  + 2*ppval(obj.HBspline, B))./(B.^3);
+                d2nudB2 = (ppval(obj.HofBsplineDer2, B).*B.^2 - 2* ppval(obj.HofBsplineDer, B).*B  + 2*ppval(obj.HofBspline, B))./(B.^3);
                 B2correct = B(B>obj.Bvalues(end));
                 d2nudB2(B>obj.Bvalues(end)) = -2*(obj.Bvalues(end)-obj.Mu0*obj.Hvalues(end))/obj.Mu0./B2correct.^3;
             end
@@ -319,10 +319,10 @@ classdef MAT_Magnetic < MAT
             obj.Name = femmName;
             materialStruct = parseFEMMmagnetic(femmName);
             if isempty(materialStruct)
-                error('MAT_Magnetic: FEMM Material not found. Check matlib.dat for your material');
+                error('MAT_Magnetic: FEMM Material %s not found. Check matlib.dat for your material', femmName);
             end
             if numel(materialStruct) > 1
-                warning('MAT_Magnetic: Multiple FEMM entries in FEMM database found, taking first one');
+                warning('MAT_Magnetic: Multiple FEMM entries for %s found, taking first one', femmName);
                 materialStruct = materialStruct(1);
             end
             obj.setConductivity(materialStruct.Sigma*1e6);
@@ -370,12 +370,12 @@ classdef MAT_Magnetic < MAT
             % Adjusted B-values considering air-like lamination
             BvaluesEffective = obj.FillFactor*ppval(BHsplineMassive, obj.Hvalues) + (1-obj.FillFactor)*obj.Mu0*obj.Hvalues;
 
-            obj.HBspline = pchip(BvaluesEffective, obj.Hvalues);
-            obj.HBsplineDer = fnder(obj.HBspline);
-            obj.HBsplineDer2 = fnder(obj.HBsplineDer);
-            obj.HBsplineInt = fnint(obj.HBspline);
-            obj.BHspline = pchip(obj.Hvalues, BvaluesEffective);
-            obj.BHsplineInt = fnint(obj.BHspline);
+            obj.HofBspline = pchip(BvaluesEffective, obj.Hvalues);
+            obj.HofBsplineDer = fnder(obj.HofBspline);
+            obj.HofBsplineDer2 = fnder(obj.HofBsplineDer);
+            obj.HofBsplineInt = fnint(obj.HofBspline);
+            obj.BofHspline = pchip(obj.Hvalues, BvaluesEffective);
+            obj.BofHsplineInt = fnint(obj.BofHspline);
         end
 
         function fitDemagnetizationCurve(obj)
@@ -404,7 +404,7 @@ classdef MAT_Magnetic < MAT
                 nu = obj.getReluctivity(B); 
                 E = 0.5.*nu.*(B.^2-obj.Remanence.^2) - obj.Coercivity.*(Bpar - obj.Remanence);
             else
-                E = ppval(obj.HBsplineInt, B) - ppval(obj.HBsplineInt, obj.Remanence) - obj.Coercivity.*(Bpar - obj.Remanence);
+                E = ppval(obj.HofBsplineInt, B) - ppval(obj.HofBsplineInt, obj.Remanence) - obj.Coercivity.*(Bpar - obj.Remanence);
             end
         end
 
@@ -417,7 +417,7 @@ classdef MAT_Magnetic < MAT
                 nu = obj.getReluctivity(B); 
                 C = 0.5.*nu.*(B.^2-obj.Remanence.^2) - obj.Coercivity.*(Bpar - obj.Remanence);
             else
-                C = ppval(obj.HBsplineInt, B) - ppval(obj.HBsplineInt, obj.Remanence) - obj.Coercivity.*(Bpar - obj.Remanence);
+                C = ppval(obj.HofBsplineInt, B) - ppval(obj.HofBsplineInt, obj.Remanence) - obj.Coercivity.*(Bpar - obj.Remanence);
             end
         end
 

@@ -35,9 +35,13 @@ classdef IGA_RegionMechanical < IGA_Region
                 spaces{iPatch} = sp_vector(scalar_spaces_mech, obj.Meshes.msh_patch{iPatch});
 
                 obj.SpacesEval{iPatch}  = sp_precompute(spaces{iPatch}, obj.MeshesEval{iPatch}, 'value', true, 'gradient', true);
+                obj.SpacesEval{iPatch} = reorder2Dspaces(obj.SpacesEval{iPatch});
                 progressbar(iPatch/obj.NumberPatches);
             end
             obj.Spaces  = sp_multipatch(spaces, obj.Meshes, obj.PatchInterfaces, obj.BoundaryInterfaces);
+            for iPatch = 1:obj.Spaces.npatch
+                obj.Spaces.gnum{iPatch} = reshape(obj.Spaces.gnum{iPatch}, [], 1);
+            end
 
             % init values
             obj.PlotValuesNeedUpdate = true;
@@ -48,6 +52,16 @@ classdef IGA_RegionMechanical < IGA_Region
         function postprocess(obj, ts, ys, ~)
             obj.Solution.Time = ts;
             obj.Solution.Displacement = ys;
+
+            % point evaluations
+            if ~isempty(obj.EvaluationSpace)
+                % obj.Solution.EvaluationUmag = postprocess_mechanical(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "Displacement");
+                % obj.Solution.EvaluationUx = postprocess_mechanical(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "DisplacementX");
+                % obj.Solution.EvaluationUy = postprocess_mechanical(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "DisplacementY");
+                % obj.Solution.EvaluationStrain = postprocess_mechanical(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "Strain");
+            end
+
+
         end
 
         function plotScalar(obj, value, t, args)

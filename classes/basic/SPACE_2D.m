@@ -62,7 +62,7 @@ classdef SPACE_2D
 
             obj.shape_functions = cat(indShp, shape_functions_cell{:});
             obj.shape_function_gradients = cat(indShpGrad, shape_function_gradients_cell{:});
-            globalConn = cat(2, connectivity_cell{:});
+            globalConn = cat(indNsh, connectivity_cell{:});
             % reduce global connectivity to only DOFs that are actually used
             obj.connectivity = zeros(size(globalConn));
             [obj.gnum, ~, obj.connectivity(:)] = unique(globalConn);

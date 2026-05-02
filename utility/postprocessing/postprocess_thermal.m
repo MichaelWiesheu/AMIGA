@@ -1,18 +1,18 @@
-function values = postprocess_thermal(evalSpace, a, type)
+function values = postprocess_thermal(evalSpace, t, type)
     arguments
         evalSpace  
-        a
+        t
         type {mustBeMember(type, ["T"])}
     end
-    nt = size(a, 2);
-    aEl = zeros([size(evalSpace.connectivity), nt]);
+    nt = size(t, 2);
+    tEl = zeros([size(evalSpace.connectivity), nt]);
     nel = size(evalSpace.connectivity, 2);
     for iel = 1:nel
-        aEl(:, iel, :) = a(evalSpace.connectivity(:, iel), :);
+        tEl(:, iel, :) = t(evalSpace.connectivity(:, iel), :);
     end
 
     switch type
         case "T"
-            values = reshape(sum(evalSpace.shape_functions.*permute(aEl, [4,1,2,3]), 2), [], nt);
+            values = reshape(sum(evalSpace.shape_functions.*permute(tEl, [4,1,2,3]), 2), [], nt);
     end
 end

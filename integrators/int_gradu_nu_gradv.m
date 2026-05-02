@@ -11,9 +11,9 @@ function varargout = int_gradu_nu_gradv(spu, spv, msh, a, material)
 
     jacdet = permute(msh.jacdet .* msh.quad_weights, [3,1,4,5,2]);
 
-    gradNi_ui = sum(gradu.*permute(ael, [3,4,5,1,2]), 4);
+    gradNi_ai = sum(gradu.*permute(ael, [3,4,5,1,2]), 4);
 
-    B_mag = (sum(gradNi_ui.^2, 1)).^0.5;
+    B_mag = (sum(gradNi_ai.^2, 1)).^0.5;
     nu = material.getReluctivity(B_mag);
 
     values = reshape(sum(sum(gradu.*gradv, 1).*jacdet.*nu, 2), [], 1);

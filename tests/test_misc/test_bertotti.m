@@ -14,6 +14,8 @@ Region.calculatePlotPoints([20,20]);
 Iron = MAT_Magnetic(Region, 1, "RelativePermeability", 1000);
 Iron.setConductivity(0);
 
+Region.setEvaluationPoints([0;0]);
+
 %%
 % Region.plotGeometry();
 

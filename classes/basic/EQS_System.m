@@ -46,6 +46,7 @@ classdef  EQS_System < EQS_Element
             mytimer("Newton", "start");
             % Initialize matrices, save linear ones for efficiency
             obj.getBCmatrices();
+            y0 = obj.reconstructSolution(t, y0(obj.K)); % fix any BC inconcistencies
             if isempty(obj.Klin)
                 [~, obj.Klin] = obj.StiffnessMatrix(t, y0);
             end

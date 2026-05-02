@@ -640,18 +640,23 @@ classdef IGA_Region < EQS_System
             linesValsY = [];
             for patchNr = args.Patches
                 msh = obj.Meshes.msh_patch{patchNr};
-                for knt = unique(obj.Spaces.sp_patch{patchNr}.knots{2})
+                if isa(obj.Spaces.sp_patch{patchNr}, 'sp_vector')
+                    evalSpace = obj.Spaces.sp_patch{patchNr}.scalar_spaces{1};
+                else
+                    evalSpace = obj.Spaces.sp_patch{patchNr};
+                end
+                for knt = unique(evalSpace.knots{2})
                     knot_vals =  linspace(0, 1, args.Resolution);
                     xy = msh.map({knot_vals, knt})' * [cos(obj.PlotAngle), sin(obj.PlotAngle); -sin(obj.PlotAngle), cos(obj.PlotAngle)];
-                    linesValsX = [linesValsX; [xy(1:end-1, 1), xy(2:end, 1)]];
-                    linesValsY = [linesValsY; [xy(1:end-1, 2), xy(2:end, 2)]];
+                    linesValsX = [linesValsX; [xy(1:end-1, 1), xy(2:end, 1)]]; %#ok
+                    linesValsY = [linesValsY; [xy(1:end-1, 2), xy(2:end, 2)]]; %#ok
                 end
                 % Y lines
-                for knt = unique(obj.Spaces.sp_patch{patchNr}.knots{1})
+                for knt = unique(evalSpace.knots{1})
                     knot_vals =  linspace(0, 1, args.Resolution);
                     xy = msh.map({knt, knot_vals})' * [cos(obj.PlotAngle), sin(obj.PlotAngle); -sin(obj.PlotAngle), cos(obj.PlotAngle)];
-                    linesValsX = [linesValsX; [xy(1:end-1, 1), xy(2:end, 1)]];
-                    linesValsY = [linesValsY; [xy(1:end-1, 2), xy(2:end, 2)]];
+                    linesValsX = [linesValsX; [xy(1:end-1, 1), xy(2:end, 1)]]; %#ok
+                    linesValsY = [linesValsY; [xy(1:end-1, 2), xy(2:end, 2)]]; %#ok
                 end
             end
             obj.PlotTool.initializeLines(args.FigureName, args.ValueName, "Mesh", size(linesValsX), args.FocusFigure);

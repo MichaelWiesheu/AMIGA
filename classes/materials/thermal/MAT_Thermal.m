@@ -88,6 +88,14 @@ classdef MAT_Thermal < MAT
             end
         end
 
+        function dkdT = getKappaPrime(obj, T)
+            if obj.IsLinear
+                dkdT = zeros(size(T));
+            else
+                dkdT = ppval(obj.KofTsplineDer, T);
+            end
+        end
+
         function [Mnonlin, Mlin] = MassMatrix(obj, t, y)
             Mnonlin = sparse(obj.Space.ndof, obj.Space.ndof);
             if nargout == 2 
@@ -97,18 +105,27 @@ classdef MAT_Thermal < MAT
 
         function [Knonlin, Klin] = StiffnessMatrix(obj, t, y)
             Knonlin = sparse(obj.Space.ndof, obj.Space.ndof);
-            if obj.IsLinear
-                if nargout == 2
-                    Klin = obj.Mesh.length*int_gradu_gradv(obj.Space, obj.Space, obj.Mesh, obj.getConductivity());
+            if ~obj.IsLinear && ~obj.FastRHSassembly
+                Knonlin = obj.Mesh.length*int_gradu_kappa_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
+            end
+
+            if nargout == 2
+                if obj.IsLinear
+                    kappa = obj.getConductivity();
+                    Klin = obj.Mesh.length*int_gradu_gradv(obj.Space, obj.Space, obj.Mesh, kappa);
+                else
+                    Klin = sparse(obj.Space.ndof, obj.Space.ndof);
                 end
-            else
-                error("nonlinear material not yet implemented")
             end
         end
 
         function [Fnonlin, Flin] = ForceVector(obj, t, y)
             Fnonlin = zeros(obj.Space.ndof, 1);
+            if obj.FastRHSassembly && ~obj.IsLinear
+                Fnonlin = obj.Mesh.length*int_gradu_u_kappa_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
+            end
             Flin = zeros(obj.Space.ndof, 1);
+
             for iExc = 1:numel(obj.Excitations)
                 Exc = obj.Excitations(iExc).Excitation;
                 if nargout == 2
@@ -126,7 +143,11 @@ classdef MAT_Thermal < MAT
             if obj.IsLinear
                 J = sparse(obj.Space.ndof, obj.Space.ndof);
             else
-                error("Nonlinear material not yet implemented")
+                if obj.FastRHSassembly
+                    J = obj.Mesh.length*int_d_du_gradu_u_kappa_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
+                else
+                    J = obj.Mesh.length*int_del_delu_gradu_u_kappa_gradv(obj.Space, obj.Space, obj.Mesh, y, obj);
+                end
             end
         end
 

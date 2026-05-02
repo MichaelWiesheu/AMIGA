@@ -31,6 +31,9 @@ classdef IGA_RegionMagnetic < IGA_Region
                 progressbar(iPatch/obj.NumberPatches);
             end
             obj.Spaces  = sp_multipatch(spaces, obj.Meshes, obj.PatchInterfaces, obj.BoundaryInterfaces);
+            for iPatch = 1:obj.Spaces.npatch
+                obj.Spaces.gnum{iPatch} = reshape(obj.Spaces.gnum{iPatch}, [], 1);
+            end
 
             % init values
             obj.PlotValuesNeedUpdate = true;

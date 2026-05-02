@@ -33,7 +33,7 @@ Region.plotMagneticFluxDensity();
 
 %%
 nu = Iron.getReluctivity;
-func = @(B) ppval(Magnet.HBspline, B) + nu*B - Magnet.Coercivity;
+func = @(B) ppval(Magnet.HofBspline, B) + nu*B - Magnet.Coercivity;
 
 B_ana = fsolve(func, 0);
 

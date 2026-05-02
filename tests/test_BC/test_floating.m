@@ -16,7 +16,7 @@ magSim.importSurface(srf);
 magSim.resetMaterials()
 Iron1 = MAT_Magnetic(magSim, 1, "RelativePermeability", 4000);
 Iron2 = MAT_Magnetic(magSim, 3, "RelativePermeability", 4000);
-Magnet1 = MAT_Magnetic(magSim, 2, "MagnetizationDirection", pi/2, "Remanence", 1.4, "PlotColor", TUDa_getColor("3a"));
+Magnet1 = MAT_Magnetic(magSim, 2, "MagnetizationDirection", pi/2, "Remanence", 1.4, "PlotColor", TUDa_getColor("3d"));
 magSim.setEvaluationPoints([0.5; 1.5])
 
 %%

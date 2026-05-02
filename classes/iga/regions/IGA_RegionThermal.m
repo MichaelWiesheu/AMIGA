@@ -32,6 +32,9 @@ classdef IGA_RegionThermal < IGA_Region
                 progressbar(iPatch/obj.NumberPatches);
             end
             obj.Spaces  = sp_multipatch(spaces, obj.Meshes, obj.PatchInterfaces, obj.BoundaryInterfaces);
+            for iPatch = 1:obj.Spaces.npatch
+                obj.Spaces.gnum{iPatch} = reshape(obj.Spaces.gnum{iPatch}, [], 1);
+            end
 
             % init values
             obj.PlotValuesNeedUpdate = true;
@@ -93,12 +96,12 @@ classdef IGA_RegionThermal < IGA_Region
                 switch value
                     case "Temperature"
                         PlotValue = postprocess_thermal(obj.Geometry(patch).PlotSpaceScalar, tpatch, "T") - args.TempOffset;
-                    case "EnergyDensity"
-                        Temperature = postprocess_thermal(obj.Geometry(patch).PlotSpaceScalar, tpatch, "T");
-                        PlotValue = mat.getEnergyDensity(Temperature, xEval, yEval);
+                    % case "EnergyDensity"
+                    %     Temperature = postprocess_thermal(obj.Geometry(patch).PlotSpaceScalar, tpatch, "T");
+                    %     PlotValue = mat.getEnergyDensity(Temperature, xEval, yEval);
                     case "Conductivity"
                         Temperature = postprocess_thermal(obj.Geometry(patch).PlotSpaceScalar, tpatch, "T");
-                        PlotValue = mat.getCondutivity(Temperature, xEval, yEval);
+                        PlotValue = mat.getConductivity(Temperature);
                 end
                 obj.PlotTool.setScalar(args.FigureName, args.ValueName, args.StoreName, patch, "XData", obj.Geometry(patch).PlotPoints{1}, ...
                     "YData", obj.Geometry(patch).PlotPoints{2}, "ZData", PlotValue, "CData", PlotValue, "flat", args.FlattenPlot, "absolute", args.AbsoluteValues, "scaling", args.Scaling);
@@ -114,16 +117,25 @@ classdef IGA_RegionThermal < IGA_Region
                 t = 0
                 args.cLimits = [-Inf, Inf];
                 args.Limits {mustBeMember(args.Limits, ["auto", "manual", "method", "mode", "padded", "tickaligned", "tight"])} = "tight";
+                args.Unit {mustBeMember(args.Unit, ["Kelvin", "DegreeCelsius"])} = "DegreeCelsius";
+            end
+            switch args.Unit
+                case "Kelvin"
+                    offset = 0;
+                    legendString = 'Temperature (K)';
+                case "DegreeCelsius"
+                    offset = 273.15;
+                    legendString = 'Temperature ($^\circ C$)';
             end
 
-            obj.plotScalar("Temperature", t, "FlattenPlot", true, "TempOffset", 273.15);
+            obj.plotScalar("Temperature", t, "FlattenPlot", true, "TempOffset", offset);
             hold on
             obj.plotBoundary(t, "FigureName", "Temperature", "ValueName", "Temperature", "ColorInterfaces", [1,1,1]*0.3);
 
             c = colorbar();
             c.TickLabelInterpreter = 'latex';
             c.Label.Interpreter = 'latex';
-            c.Label.String = 'Temperature ($^\circ C$)';
+            c.Label.String = legendString;
             c.FontSize = 18;
             c.Label.FontSize = 20;
             % set(c, "Visible", "off");

@@ -88,9 +88,9 @@ VoltageSourceU = MNA_VoltageSource(sineWave(Vmax, omega, 0));
 VoltageSourceV = MNA_VoltageSource(sineWave(Vmax, omega, -2/3*pi));
 VoltageSourceW = MNA_VoltageSource(sineWave(Vmax, omega, 2/3*pi));
 
-StatorCircuit.addElement(VoltageSourceU, [0, 1]);
-StatorCircuit.addElement(VoltageSourceV, [0, 4]);
-StatorCircuit.addElement(VoltageSourceW, [0, 7]);
+StatorCircuit.addElement(VoltageSourceU, [1, 0]);
+StatorCircuit.addElement(VoltageSourceV, [4, 0]);
+StatorCircuit.addElement(VoltageSourceW, [7, 0]);
 StatorCircuit.addElement(MNA_Resistor(Rst), [1, 2]);
 StatorCircuit.addElement(MNA_Resistor(Rst), [4, 5]);
 StatorCircuit.addElement(MNA_Resistor(Rst), [7, 8]);

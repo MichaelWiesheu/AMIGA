@@ -74,6 +74,7 @@ classdef CircuitInterface < handle
                 args.LineWidth = 3;
                 args.ShrinkScale = 3;
                 args.SnapNearest (1,1) logical = false;
+                args.Discretization = 100;
             end
             
             for iPhase = 1:numel(obj.Phases)
@@ -84,21 +85,21 @@ classdef CircuitInterface < handle
                     angle = 0;
                 end
                 if obj.Phases(iPhase).Direction == 1
-                    plotInCurrent(Xmean(1), Xmean(2), (obj.Phases(iPhase).Area/pi)^0.5/args.ShrinkScale, args.PlotColor, args.PlotAlpha, args.LineWidth);
+                    plotInCurrent(Xmean(1), Xmean(2), (obj.Phases(iPhase).Area/pi)^0.5/args.ShrinkScale, args.PlotColor, args.PlotAlpha, args.LineWidth, args.Discretization);
                 else
-                    plotOutCurrent(Xmean(1), Xmean(2), (obj.Phases(iPhase).Area/pi)^0.5/args.ShrinkScale, angle, args.PlotColor, args.PlotAlpha, args.LineWidth);
+                    plotOutCurrent(Xmean(1), Xmean(2), (obj.Phases(iPhase).Area/pi)^0.5/args.ShrinkScale, angle, args.PlotColor, args.PlotAlpha, args.LineWidth, args.Discretization);
                 end
             end
 
-            function plotInCurrent(x, y, r, plotColor, alpha, lineWidth)
-                p = nsidedpoly(1000, 'Center', [x y], 'Radius', r);
-                p1 = nsidedpoly(1000, 'Center', [x y], 'Radius', r/5);
+            function plotInCurrent(x, y, r, plotColor, alpha, lineWidth, nLines)
+                p = nsidedpoly(nLines, 'Center', [x y], 'Radius', r);
+                p1 = nsidedpoly(nLines, 'Center', [x y], 'Radius', r/5);
                 plot(p, 'FaceColor', 'white', 'EdgeColor', plotColor, 'FaceAlpha', alpha, 'LineWidth', lineWidth)
                 plot(p1, 'FaceColor', plotColor, 'EdgeColor', plotColor, 'FaceAlpha', alpha)
             end
 
-            function plotOutCurrent(x, y, r, rot, plotColor, alpha, lineWidth)
-                p = nsidedpoly(1000, 'Center', [x y], 'Radius', r);
+            function plotOutCurrent(x, y, r, rot, plotColor, alpha, lineWidth, nLines)
+                p = nsidedpoly(nLines, 'Center', [x y], 'Radius', r);
                 pts = [-r, -r, r, r; -r, r -r, r]/(2^0.5);
                 R = [cos(rot), -sin(rot); sin(rot), cos(rot)];
                 pts = R*pts;

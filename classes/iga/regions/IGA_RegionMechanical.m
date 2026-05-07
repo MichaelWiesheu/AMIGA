@@ -55,10 +55,10 @@ classdef IGA_RegionMechanical < IGA_Region
 
             % point evaluations
             if ~isempty(obj.EvaluationSpace)
-                % obj.Solution.EvaluationUmag = postprocess_mechanical(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "Displacement");
-                % obj.Solution.EvaluationUx = postprocess_mechanical(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "DisplacementX");
-                % obj.Solution.EvaluationUy = postprocess_mechanical(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "DisplacementY");
-                % obj.Solution.EvaluationStrain = postprocess_mechanical(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "Strain");
+                obj.Solution.EvaluationUmag = postprocess_mechanical(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "Displacement");
+                obj.Solution.EvaluationUx = postprocess_mechanical(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "DisplacementX");
+                obj.Solution.EvaluationUy = postprocess_mechanical(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "DisplacementY");
+                obj.Solution.EvaluationStrain = postprocess_mechanical(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "Strain");
             end
 
 
@@ -67,7 +67,7 @@ classdef IGA_RegionMechanical < IGA_Region
         function plotScalar(obj, value, t, args)
             arguments
                 obj IGA_RegionMechanical;
-                value {mustBeMember(value, ["Displacement", "DisplacementX", "DisplacementY", "StressVonMises", "StressX", "StressY", "EnergyDensity"])};
+                value {mustBeMember(value, ["Displacement", "DisplacementX", "DisplacementY", "StressVonMises", "StressX", "StressY"])};
                 t=0;
                 args.FigureName = value;
                 args.ValueName = value;
@@ -172,10 +172,8 @@ classdef IGA_RegionMechanical < IGA_Region
         function calculatePlotValues(obj)
             progressbar([obj.Name ': Calculating function space at plot points: '])
             for iPatch = 1:obj.NumberPatches
-                for iDim = 1:2
-                    [obj.Geometry(iPatch).PlotMeshScalar, spaces_scalar{iDim}] = sp_eval_pnts(obj.Spaces.sp_patch{iPatch}.scalar_spaces{iDim}, obj.Geometry(iPatch), obj.Geometry(iPatch).PlotPointsParam); 
-                end
-                obj.Geometry(iPatch).PlotSpaceScalar = sp_vector(spaces_scalar, obj.Geometry(iPatch).PlotMeshScalar);
+                [obj.Geometry(iPatch).PlotMeshScalar, obj.Geometry(iPatch).PlotSpaceScalar] = sp_eval_pnts(obj.Spaces.sp_patch{iPatch}, obj.Geometry(iPatch), obj.Geometry(iPatch).PlotPointsParam); 
+                obj.Geometry(iPatch).PlotSpaceScalar = reorder2Dspaces(obj.Geometry(iPatch).PlotSpaceScalar);
                 progressbar(iPatch/obj.NumberPatches);
             end
             % TBD boundaries and interfaces??
@@ -186,14 +184,12 @@ classdef IGA_RegionMechanical < IGA_Region
         function calculatePlotValuesVector(obj)
             progressbar([obj.Name ': Calculating function space at vector plot points: '])
             for iPatch = 1:obj.NumberPatches
-                for iDim = 1:2
-                    [obj.Geometry(iPatch).PlotMeshVector, spaces_scalar{iDim}] = sp_eval_pnts(obj.Spaces.sp_patch{iPatch}.scalar_spaces{iDim}, obj.Geometry(iPatch), obj.Geometry(iPatch).PlotPointsVectorParam); 
-                end
-                obj.Geometry(iPatch).PlotSpaceVector = sp_vector(spaces_scalar, obj.Geometry(iPatch).PlotMeshVector);
+                [obj.Geometry(iPatch).PlotMeshVector, obj.Geometry(iPatch).PlotSpaceVector] = sp_eval_pnts(obj.Spaces.sp_patch{iPatch}, obj.Geometry(iPatch), obj.Geometry(iPatch).PlotPointsVectorParam); 
+                 obj.Geometry(iPatch).PlotSpaceVector = reorder2Dspaces(obj.Geometry(iPatch).PlotSpaceVector);
                 progressbar(iPatch/obj.NumberPatches);
             end
             progressbar('finished');
-        end
+        end        
 
         % Overwrite standard function for 2-dimensional spaces
         function [leftDOFsX, leftDOFsY, rightDOFsX, rightDOFsY] = getBoundaryDOFsperiodic(obj, boundaryNumbersLeft, boundaryNumbersRight)

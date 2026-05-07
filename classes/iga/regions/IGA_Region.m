@@ -455,15 +455,6 @@ classdef IGA_Region < EQS_System
             end
         end
 
-        function calculatePlotValuesVector(obj)
-            progressbar([obj.Name ': Calculating function space at vector plot points: '])
-            for iPatch = 1:obj.NumberPatches
-                [obj.Geometry(iPatch).PlotMeshVector, obj.Geometry(iPatch).PlotSpaceVector] = sp_eval_pnts(obj.Spaces.sp_patch{iPatch}, obj.Geometry(iPatch), obj.Geometry(iPatch).PlotPointsVectorParam); 
-                progressbar(iPatch/obj.NumberPatches);
-            end
-            progressbar('finished');
-        end
-
         function setEvaluationPoints(obj, xPhysical)
             arguments
                 obj IGA_Region;
@@ -486,6 +477,7 @@ classdef IGA_Region < EQS_System
                 patchNr = patchNumbers(iPoint);
                 point = {xParam(1,iPoint), xParam(2, iPoint)};
                 [MeshesPoints{iPoint}, SpacesPoints{iPoint}] = sp_eval_pnts(obj.Spaces.sp_patch{patchNr}, obj.Geometry(patchNr), point); 
+                SpacesPoints{iPoint} = reorder2Dspaces(SpacesPoints{iPoint});
             end
             obj.EvaluationMesh = MESH_2D(MeshesPoints, "Length", obj.Length);
             obj.EvaluationSpace = SPACE_2D(SpacesPoints, obj.Spaces.gnum(patchNumbers), obj.Spaces.ncomp);
@@ -604,23 +596,6 @@ classdef IGA_Region < EQS_System
                     "XData", obj.PatchBoundaries(iBnd).PlotPointsX, "YData", obj.PatchBoundaries(iBnd).PlotPointsY);
             end
             obj.PlotTool.updateLines(args.FigureName, args.ValueName, "Boundaries", "LineWidth", args.LineWidthBoundaries, "EdgeColor", args.ColorBoundaries);
-        end
-
-        function plotKnotLines(obj)
-            for iPatch = 1:obj.NumberPatches
-                msh = obj.Meshes.msh_patch{iPatch};
-                for knt = unique(obj.Spaces.sp_patch{iPatch}.knots{2})
-                    knot_vals =  linspace(0,1,20);
-                    xy = msh.map({knot_vals, knt});
-                    line(xy(1,:), xy(2,:), 'Color', [1,1,1]*0.5);
-                end
-                % Y lines
-                for knt = unique(obj.Spaces.sp_patch{iPatch}.knots{1})
-                    knot_vals =  linspace(0,1,20);
-                    xy = msh.map({knt, knot_vals});
-                    line(xy(1,:), xy(2,:), 'Color', [1,1,1]*0.5);
-                end
-            end
         end
 
         function plotMesh(obj, t, args)
@@ -949,6 +924,15 @@ classdef IGA_Region < EQS_System
             progressbar([obj.Name ': Calculating function space at plot points: '])
             for iPatch = 1:obj.NumberPatches
                 [obj.Geometry(iPatch).PlotMeshScalar, obj.Geometry(iPatch).PlotSpaceScalar] = sp_eval_pnts(obj.Spaces.sp_patch{iPatch}, obj.Geometry(iPatch), obj.Geometry(iPatch).PlotPointsParam); 
+                progressbar(iPatch/obj.NumberPatches);
+            end
+            progressbar('finished');
+        end
+
+        function calculatePlotValuesVector(obj)
+            progressbar([obj.Name ': Calculating function space at vector plot points: '])
+            for iPatch = 1:obj.NumberPatches
+                [obj.Geometry(iPatch).PlotMeshVector, obj.Geometry(iPatch).PlotSpaceVector] = sp_eval_pnts(obj.Spaces.sp_patch{iPatch}, obj.Geometry(iPatch), obj.Geometry(iPatch).PlotPointsVectorParam); 
                 progressbar(iPatch/obj.NumberPatches);
             end
             progressbar('finished');

@@ -39,6 +39,8 @@ EXC_CentrifugalForce(IronCore, 1, omega);
 % yEval = zeros(size(xEval));
 % Rotor.setEvaluationPoints([xEval; yEval]);
 
+[~, K] = Rotor.StiffnessMatrix();
+
 %% Solve
 Rotor.solveStatic();
 

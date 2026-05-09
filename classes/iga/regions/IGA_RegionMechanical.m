@@ -35,7 +35,7 @@ classdef IGA_RegionMechanical < IGA_Region
                 spaces{iPatch} = sp_vector(scalar_spaces_mech, obj.Meshes.msh_patch{iPatch});
 
                 obj.SpacesEval{iPatch}  = sp_precompute(spaces{iPatch}, obj.MeshesEval{iPatch}, 'value', true, 'gradient', true);
-                obj.SpacesEval{iPatch} = reorder2Dspaces(obj.SpacesEval{iPatch});
+                % obj.SpacesEval{iPatch} = reorder2Dspaces(obj.SpacesEval{iPatch});
                 progressbar(iPatch/obj.NumberPatches);
             end
             obj.Spaces  = sp_multipatch(spaces, obj.Meshes, obj.PatchInterfaces, obj.BoundaryInterfaces);

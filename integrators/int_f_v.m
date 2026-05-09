@@ -18,7 +18,7 @@ function varargout = int_f_v (spv, msh, func)
     % values = reshape(sum(sum(shpv.*coeff, 1) .* jacdet, 2), [], 1);
     values = reshape(sum(shpv.*coeff.* jacdet, 2), [], 1);
     
-    rows = reshape(spv.connectivity, [], 1);
+    rows = reshape(permute(spv.connectivity, [3,1,2]), [], 1);
     cols = ones(size(rows));
     
     if (nargout == 1 || nargout == 0)

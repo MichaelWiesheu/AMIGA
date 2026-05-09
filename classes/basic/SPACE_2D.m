@@ -17,6 +17,13 @@ classdef SPACE_2D
     methods
         function obj = SPACE_2D(spaceEval, spacesConnectivity, ncomp)
             obj.ncomp = ncomp;
+            if ncomp == 2
+                for iPatch = 1:numel(spaceEval)
+                    % more efficient storage for higher dimensional spaces
+                    spaceEval{iPatch} = reorder2Dspaces(spaceEval{iPatch});
+                end
+            end
+
             shape_functions_cell = cellfun(@(s) s.shape_functions, spaceEval, 'UniformOutput', false);
             shape_function_gradients_cell = cellfun(@(s) s.shape_function_gradients, spaceEval, 'UniformOutput', false);
             connectivity_cell = cellfun(@(s) s.connectivity, spaceEval, 'UniformOutput', false);

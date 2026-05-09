@@ -477,7 +477,6 @@ classdef IGA_Region < EQS_System
                 patchNr = patchNumbers(iPoint);
                 point = {xParam(1,iPoint), xParam(2, iPoint)};
                 [MeshesPoints{iPoint}, SpacesPoints{iPoint}] = sp_eval_pnts(obj.Spaces.sp_patch{patchNr}, obj.Geometry(patchNr), point); 
-                SpacesPoints{iPoint} = reorder2Dspaces(SpacesPoints{iPoint});
             end
             obj.EvaluationMesh = MESH_2D(MeshesPoints, "Length", obj.Length);
             obj.EvaluationSpace = SPACE_2D(SpacesPoints, obj.Spaces.gnum(patchNumbers), obj.Spaces.ncomp);

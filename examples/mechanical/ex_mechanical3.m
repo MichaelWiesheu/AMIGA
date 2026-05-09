@@ -42,6 +42,8 @@ Rotor.setEvaluationPoints([xEval; yEval]);
 %% Solve
 Rotor.solveStatic();
 
+[~, K] = Rotor.StiffnessMatrix();
+
 %% Postprocessing
 Rotor.plotScalar("StressX")
 Rotor.plotScalar("StressVonMises")

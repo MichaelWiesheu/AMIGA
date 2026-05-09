@@ -40,6 +40,7 @@ EXC_CentrifugalForce(IronCore, 1, omega);
 % Rotor.setEvaluationPoints([xEval; yEval]);
 
 [~, K] = Rotor.StiffnessMatrix();
+Kred = Rotor.StiffnessMatrixReduced();
 
 %% Solve
 Rotor.solveStatic();

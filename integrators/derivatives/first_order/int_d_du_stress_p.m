@@ -8,10 +8,10 @@ function int_sig_mises_p_du = int_d_du_stress_p(spu, msh, C, u, sigma_max, p)
     jacdet = permute(msh.jacdet .* msh.quad_weights, [3,1,4,2]);
 
     Bu = zeros(3, 2, 1, msh.nqn, 1, spu.nsh_max, msh.nel);
-    Bu(1,1,:,:,:,:,:,:,:) = gradu(1,1,:,:,:,:,:,:,:);
-    Bu(2,2,:,:,:,:,:,:,:) = gradu(2,2,:,:,:,:,:,:,:);
-    Bu(3,1,:,:,:,:,:,:,:) = gradu(1,2,:,:,:,:,:,:,:);
-    Bu(3,2,:,:,:,:,:,:,:) = gradu(2,1,:,:,:,:,:,:,:);
+    Bu(1,1,:,:,:,:,:) = gradu(1,1,:,:,:,:,:);
+    Bu(2,2,:,:,:,:,:) = gradu(2,2,:,:,:,:,:);
+    Bu(3,1,:,:,:,:,:) = gradu(1,2,:,:,:,:,:);
+    Bu(3,2,:,:,:,:,:) = gradu(2,1,:,:,:,:,:);
 
     strain = sum(Bu .* permute(uel, [4,3,5,6,7,1,2]), [2,6]);
     

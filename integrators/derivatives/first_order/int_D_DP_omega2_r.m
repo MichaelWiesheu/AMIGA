@@ -13,11 +13,15 @@ function varargout = int_D_DP_omega2_r(spv, spg, msh, omega, rho, dCdP)
     x = permute(msh.geo_map, [1,2,4,5,6,3]);
 
     jacdet = permute(msh.jacdet.*msh.quad_weights, [3,1,4,5,6,2]);
+    % f = rho*omega*[x;y]
+    % d/dc [x;y].v   jdet
+    df1dC = zeros(spv.ncomp, msh.nqn, spv.nsh_max, spg.nsh_max, msh.ndim, msh.nel);
+    df1dC(1,:,:,:,1,:) = rho.*omega.^2.*jacdet.*G.*shpv(1,:,:,:,:,:,:);
+    df1dC(2,:,:,:,2,:) = rho.*omega.^2.*jacdet.*G.*shpv(2,:,:,:,:,:,:);
 
-    % df1dC = repmat(rho.*omega.^2.*jacdet.*G.*permute(shpv, [5,2,3,4,1,6]), spv.ncomp, 1, 1, 1 ,1 ,1);
-    df1dC = repmat(rho.*omega.^2.*jacdet.*G.*shpv, 1, 1, 1, 1 ,spv.ncomp ,1);
+    % [x;y].v   d/dc jdet
     df2dC = rho.*omega.^2.*jacdet.*shpv.*x.*gradG;
-    df2dC = zeros(size(df1dC));
+
     dfdC = permute(sum(df1dC + df2dC, 2), [2,1,3,4,5,6]);
 
     dfdP = sum(dfdC .* permute(dCdPel, [3,5,6,1,2,4]), [4,5]);

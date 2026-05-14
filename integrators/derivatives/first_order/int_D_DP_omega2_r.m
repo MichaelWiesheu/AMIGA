@@ -6,7 +6,8 @@ function varargout = int_D_DP_omega2_r(spv, spg, msh, omega, rho, dCdP)
         dCdPel(:, :, :, iel) = dCdP(spg.connectivity(:, iel), 1:msh.ndim, :);
     end
 
-    shpv = permute(spv.shape_functions, [1,2,3,5,6,4]);
+    % ncomp x nqn x nsh_u x nsh_G x nel
+    shpv = permute(spv.shape_functions, [1,2,3,5,6,4]); 
     gradG = permute(spg.shape_function_gradients, [5,2,6,3,1,4]);
     G = permute(spg.shape_functions, [4,1,5,2,6,3]);
     x = permute(msh.geo_map, [1,2,4,5,6,3]);
@@ -20,8 +21,8 @@ function varargout = int_D_DP_omega2_r(spv, spg, msh, omega, rho, dCdP)
     dfdP = sum(dfdC .* permute(dCdPel, [3,5,6,1,2,4]), [4,5]);
     dfdP = permute(dfdP, [1,3,6,2,4,5]);
 
-    rows = repmat(permute(spv.connectivity, [3,1,2]), nParams, 1, 1);
-    cols = repmat((1:nParams)', 1, size(spv.connectivity, 1), msh.nel);
+    rows = repmat(permute(spv.connectivity, [4,1,2,3]), nParams, 1, 1, 1);
+    cols = repmat((1:nParams)', spv.nsh_max, msh.nel, spv.ncomp);
 
     dfdP = reshape(dfdP, [], 1);
     rows = reshape(rows, [], 1);

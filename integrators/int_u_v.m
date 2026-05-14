@@ -17,11 +17,10 @@ function varargout = int_u_v(spu, spv, msh, func)
 
     jacdet = permute(msh.jacdet .* msh.quad_weights, [3,1,4,5,2]);
 
-    % values = reshape(sum(sum(shpu.*shpv, 1).*jacdet.*coef, 2), [], 1);
     values = reshape(sum(shpu.*shpv.*jacdet.*coef, 2), [], 1);
 
-    rows = reshape(repmat(permute(spv.connectivity, [1,4,2,5,3]), 1, 1, 1, spu.nsh_max, 1), [], 1);
-    cols = reshape(repmat(permute(spu.connectivity, [1,4,5,2,3]), 1, 1, spv.nsh_max, 1, 1), [], 1);
+    rows = reshape(repmat(permute(spv.connectivity, [3,4,1,5,2]), 1, 1, 1, spu.nsh_max, 1), [], 1);
+    cols = reshape(repmat(permute(spu.connectivity, [3,4,5,1,2]), 1, 1, spv.nsh_max, 1, 1), [], 1);
 
     if (nargout == 1 || nargout == 0)
         varargout{1} = sparse (rows, cols, values, spv.ndof, spu.ndof);

@@ -18,9 +18,9 @@ function spaceEval = reorder2Dspaces(spaceEval)
     shape_functions_gradients(2, :, :, :, :) = spaceEval.shape_function_gradients(2, :, :, (end/2+1):end, :);
 
     sizeConnectivity = size(spaceEval.connectivity);
-    connectivity = zeros(2, sizeConnectivity(1)/2, sizeConnectivity(2));
-    connectivity(1, :, :) = spaceEval.connectivity(1:(end/2), :);
-    connectivity(2, :, :) = spaceEval.connectivity((end/2+1):end, :);
+    connectivity = zeros(sizeConnectivity(1)/2, sizeConnectivity(2), 2);
+    connectivity(:, :, 1) = spaceEval.connectivity(1:(end/2), :);
+    connectivity(:, :, 2) = spaceEval.connectivity((end/2+1):end, :);
 
     spaceEval.shape_functions = shape_functions;
     spaceEval.shape_function_gradients = shape_functions_gradients;

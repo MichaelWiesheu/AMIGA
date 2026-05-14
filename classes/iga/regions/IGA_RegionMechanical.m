@@ -142,7 +142,7 @@ classdef IGA_RegionMechanical < IGA_Region
             obj.PlotTool.updateScalar(args.FigureName, args.ValueName, args.StoreName, "Shading", args.Shading, "EdgeColor", args.EdgeColor);
         end
 
-        function plotVonMisesStress(obj, t, args)
+        function plotStressVonMises(obj, t, args)
             arguments
                 obj
                 t = 0

@@ -20,16 +20,13 @@ function varargout = int_ev_C_eu(spu, spv, msh, C)
     Bv(3,2,:,:,:,:,:) = gradv(2,1,:,:,:,:,:);
     
     % Bv'*C*Bu
-    BvCBu = sum(permute(Bv, [2,3,1,4,5,6,7]).*sum(Bu.*permute(C, [2,3,1]), 1), 3);
-    % many values in BvCBu are zero, due to stupid ordering of multi-dimensional spaces in GeoPDEs.
-    % BvCBu = reshape(sum(BvCBu, [1,2]), msh.nqn, spv.nsh_max, spu.nsh_max, msh.nel);
+    BvCBu = sum(permute(Bv, [2,3,1,4,5,6,7]).*sum(Bu.*permute(C, [2,3,1]), 1), 3);    
     BvCBu = reshape(sum(BvCBu.*permute(jacdet, [5,6,7,1,2,3,4]), 4), msh.ndim, msh.ndim, spv.nsh_max, spu.nsh_max, msh.nel);
     
     values = reshape(BvCBu, [], 1);
-    % values = reshape(sum(BvCBu.*jacdet, 1), [], 1);
 
-    rows = reshape(repmat(permute(spv.connectivity, [1,4,2,5,3]), 1, size(spu.connectivity, 1), 1, size(spu.connectivity, 2), 1), [], 1);
-    cols = reshape(repmat(permute(spu.connectivity, [4,1,5,2,3]), size(spv.connectivity, 1), 1, size(spv.connectivity, 2), 1, 1), [], 1);
+    rows = reshape(repmat(permute(spv.connectivity, [3,4,1,5,2]), 1, spu.ncomp, 1, spu.nsh_max, 1), [], 1);
+    cols = reshape(repmat(permute(spu.connectivity, [4,3,5,1,2]), spv.ncomp, 1, spv.nsh_max, 1, 1), [], 1);
 
     if (nargout == 1 || nargout == 0)
         varargout{1} = sparse (rows, cols, values, spv.ndof, spu.ndof);

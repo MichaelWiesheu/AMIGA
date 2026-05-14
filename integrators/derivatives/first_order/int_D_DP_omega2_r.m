@@ -14,9 +14,11 @@ function varargout = int_D_DP_omega2_r(spv, spg, msh, omega, rho, dCdP)
 
     jacdet = permute(msh.jacdet.*msh.quad_weights, [3,1,4,5,6,2]);
 
-    df1dC = rho.*omega.^2.*jacdet.*G.*permute(shpv, [5,2,3,4,1,6]);
-    df2dC = rho.*omega.^2.*jacdet.*sum(shpv.*x, 1).*gradG;
-    dfdC = sum(df1dC + df2dC, 2);
+    % df1dC = repmat(rho.*omega.^2.*jacdet.*G.*permute(shpv, [5,2,3,4,1,6]), spv.ncomp, 1, 1, 1 ,1 ,1);
+    df1dC = repmat(rho.*omega.^2.*jacdet.*G.*shpv, 1, 1, 1, 1 ,spv.ncomp ,1);
+    df2dC = rho.*omega.^2.*jacdet.*shpv.*x.*gradG;
+    df2dC = zeros(size(df1dC));
+    dfdC = permute(sum(df1dC + df2dC, 2), [2,1,3,4,5,6]);
 
     dfdP = sum(dfdC .* permute(dCdPel, [3,5,6,1,2,4]), [4,5]);
     dfdP = permute(dfdP, [1,3,6,2,4,5]);

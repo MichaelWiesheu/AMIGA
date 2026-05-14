@@ -2,10 +2,10 @@ function solODE = odeIE_sys(func, tspan, y0red, opts)
     % Default settings
     Stats = 'on';
     Verbose = 'on';
+    ErrorHints = 'on';
     FunctionTolerance = 1e-16;
     Step = 1e-3;
     MaxNewton = 50;
-    verbose = true;
 
     % Overwrite default parameter values
     if nargin == 4
@@ -108,7 +108,7 @@ function solODE = odeIE_sys(func, tspan, y0red, opts)
                     res = res1;
                     rnorm = rnorm1;
                     y1red = y1redLS;
-                    % if verbose
+                    % if strcmp(ErrorHints, 'on')
                     %     disp(['NewtonIter: ' 9 num2str(iNewton) 9 'Residual: ' 9 num2str(rnorm1) 9 'Linesearch ' num2str(iLinesearch)]);
                     % end
                     break;
@@ -120,8 +120,8 @@ function solODE = odeIE_sys(func, tspan, y0red, opts)
                 res = res1;
                 rnorm = rnorm1;
                 y1red = y1redLS;
-                if verbose 
-                    % disp(['NewtonIter: ' 9 num2str(iNewton) 9 'Residual: ' 9 num2str(rnorm1) 9 'Linesearch max value ' num2str(iLinesearch)]);
+                if strcmp(ErrorHints, 'on') 
+                    disp(['NewtonIter: ' 9 num2str(iNewton) 9 'Residual: ' 9 num2str(rnorm1) 9 'Linesearch max value ' num2str(iLinesearch)]);
                 end
             end
             if rnorm1 < FunctionTolerance

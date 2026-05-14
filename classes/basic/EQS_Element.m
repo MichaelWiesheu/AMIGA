@@ -158,7 +158,7 @@ classdef EQS_Element < handle
         function [ys, ysprime] = reconstructSolution(obj, ts, yred, yredprime)
             ys = zeros(obj.NumberDOF, numel(ts));
             bs = zeros(numel(obj.R), numel(ts));
-            if nargout == 1
+            if nargout < 2
                 for ti = 1:numel(ts)
                     bs(:, ti) = obj.getBCvalues(ts(ti));
                 end

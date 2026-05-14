@@ -39,8 +39,8 @@ function solODE = odeTRA(func, tspan, y0, opts)
 
         yk = solODE.y(:, ind_tk1-1);
         f0 = func(tk, yk);
-        solveFun = @(yk1) 2/dT*M*(yk1-yk) - (func(tk1, yk1) + f0);
-        solveFunJac = @(yk1) 2/dT*M - Jac(tk1, yk1);
+        solveFun = @(yk1) 2/dT*M*(yk1-yk) + (func(tk1, yk1) + f0);
+        solveFunJac = @(yk1) 2/dT*M + Jac(tk1, yk1);
 
         solve = @(y) deal(solveFun(y), solveFunJac(y));
 

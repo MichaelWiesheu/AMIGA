@@ -35,15 +35,15 @@
 
 classdef MNA_InductorMutual < MNA_Element
     properties
-        L;          % [H] inductance matrix
-        phiDOFs;    % DOFs for external voltage potentials
-        iDOFs;      % DOFs for currents
+        Inductance;     % [H] inductance matrix
+        phiDOFs;        % DOFs for external voltage potentials
+        iDOFs;          % DOFs for currents
     end
     
     methods
         function obj = MNA_InductorMutual(L)
             obj.NumberDOF = size(L, 1);
-            obj.L = L;
+            obj.Inductance = L;
             obj.phiDOFs = 1:2*obj.NumberDOF;
             obj.iDOFs = obj.phiDOFs(end) + (1:obj.NumberDOF);
             obj.A = sparse([1:2:2*obj.NumberDOF, 2:2:2*obj.NumberDOF], [1:obj.NumberDOF, 1:obj.NumberDOF], ...
@@ -57,7 +57,7 @@ classdef MNA_InductorMutual < MNA_Element
             Mnonlin = sparse(3*obj.NumberDOF, 3*obj.NumberDOF);
             if nargout == 2
                 Mlin = sparse(3*obj.NumberDOF, 3*obj.NumberDOF);
-                Mlin(obj.iDOFs, obj.iDOFs) = -obj.L;
+                Mlin(obj.iDOFs, obj.iDOFs) = -obj.Inductance;
             end
         end
 
@@ -83,7 +83,7 @@ classdef MNA_InductorMutual < MNA_Element
             obj.Solution.Time = ts;
             obj.Solution.Voltage = obj.A'*ys(obj.phiDOFs, :);
             obj.Solution.Current = ys(obj.iDOFs, :);
-            obj.Solution.FluxLinkage = obj.L*obj.Solution.Current;
+            obj.Solution.FluxLinkage = obj.Inductance*obj.Solution.Current;
         end
 
         function plotSolution(obj)

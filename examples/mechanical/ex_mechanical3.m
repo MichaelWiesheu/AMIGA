@@ -25,8 +25,9 @@ IronCore.setDensity(rho);
 
 %% Boundary Conditions
 Rotor.resetBoundaryConditions();
-BCperiodicNormal = IGA_BCperiodicNormal(Rotor, 2, 1, [-1, 0], [0, -1]);
 BCnormal= IGA_BCnormal(Rotor, 3);
+BCperiodicNormal = IGA_BCperiodicNormal(Rotor, 2, 1, [-1, 0], [0, -1]);
+
 
 %% Centrifugal force excitation
 IronCore.resetExcitations();

@@ -85,6 +85,15 @@ AMIGA-Examples-Magnet:
     - matlab -nodesktop -wait -r test_examples_magnet
   tags:
     - linux
+
+AMIGA-Mechanical:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests/test_mechanical"
+    - matlab -nodesktop -wait -r test_mechanical
+  tags:
+    - linux
     
 AMIGA-Misc:
   stage: test

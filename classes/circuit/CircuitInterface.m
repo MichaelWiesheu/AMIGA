@@ -91,14 +91,14 @@ classdef CircuitInterface < handle
             end
 
             function plotInCurrent(x, y, r, plotColor, alpha, lineWidth)
-                p = nsidedpoly(1000, 'Center', [x y], 'Radius', r);
-                p1 = nsidedpoly(1000, 'Center', [x y], 'Radius', r/5);
+                p = nsidedpoly(100, 'Center', [x y], 'Radius', r);
+                p1 = nsidedpoly(100, 'Center', [x y], 'Radius', r/5);
                 plot(p, 'FaceColor', 'white', 'EdgeColor', plotColor, 'FaceAlpha', alpha, 'LineWidth', lineWidth)
                 plot(p1, 'FaceColor', plotColor, 'EdgeColor', plotColor, 'FaceAlpha', alpha)
             end
 
             function plotOutCurrent(x, y, r, rot, plotColor, alpha, lineWidth)
-                p = nsidedpoly(1000, 'Center', [x y], 'Radius', r);
+                p = nsidedpoly(100, 'Center', [x y], 'Radius', r);
                 pts = [-r, -r, r, r; -r, r -r, r]/(2^0.5);
                 R = [cos(rot), -sin(rot); sin(rot), cos(rot)];
                 pts = R*pts;

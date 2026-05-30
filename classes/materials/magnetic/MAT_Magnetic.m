@@ -338,7 +338,7 @@ classdef MAT_Magnetic < MAT
             if obj.IsLinear
                 obj.Remanence = obj.Coercivity*(obj.Mu0*obj.RelativePermeability);
             else
-                obj.loadHBdata(materialStruct.BH(:, 1), materialStruct.BH(:, 2));
+                obj.loadBHdata(materialStruct.BH(:, 1), materialStruct.BH(:, 2));
                 BHsplineTemp = pchip(obj.Hvalues, obj.Bvalues);
                 obj.Remanence = ppval(BHsplineTemp, obj.Coercivity);
             end
@@ -347,7 +347,7 @@ classdef MAT_Magnetic < MAT
             end
         end
 
-        function loadHBdata(obj, Bs, Hs, extendBH)
+        function loadBHdata(obj, Bs, Hs, extendBH)
             arguments
                 obj
                 Bs (1, :) double;                    % [A/m]

@@ -5,7 +5,7 @@ function solODE = odeIE_sys(func, tspan, y0red, opts)
     ErrorHints = 'on';
     FunctionTolerance = 1e-16;
     Step = 1e-3;
-    MaxNewton = 50;
+    MaxNewton = 10;
 
     % Overwrite default parameter values
     if nargin == 4

@@ -3,11 +3,10 @@
 function int_sig_mises_p_dx = int_D_DP_stress_p(spu, spg, msh, C, u, sigma_max, p, dCdP)
     
     nParams = size(dCdP, 3);
-    uel = zeros(size(spu.connectivity));
-    dCdPel = zeros([size(spg.connectivity, 1), msh.ndim, size(dCdP, 3), msh.nel]);
+    uel = u(spu.connectivity);
+    dCkdPel = zeros([size(spg.connectivity, 1), msh.ndim, size(dCdP, 3), msh.nel]);
     for iel = 1:msh.nel
-        uel(:, iel) = u(spu.connectivity(:, iel));
-        dCdPel(:, :, :, iel) = dCdP(spg.connectivity(:, iel), 1:msh.ndim, :);
+        dCkdPel(:, :, :, iel) = dCdP(spg.connectivity(:, iel), 1:msh.ndim, :);
     end
 
     %    1     2     3     4     5     6     7     8     9  
@@ -33,8 +32,9 @@ function int_sig_mises_p_dx = int_D_DP_stress_p(spu, spg, msh, C, u, sigma_max, 
     DkdBu_u(3,1,:,:,:,:,:,:,:) = DkdGradNu_u(1,2,:,:,:,:,:,:,:);
     DkdBu_u(3,2,:,:,:,:,:,:,:) = DkdGradNu_u(2,1,:,:,:,:,:,:,:);
 
+    % alt ab hier
     dstress_dCkd = -sum(DkdBu_u.*permute(C, [2,3,1]), [1,2]);
-    dstress_dP = permute(sum(dstress_dCkd.*permute(dCdPel, [3,5,6,7,8,9,1,2,4]), [7,8]), [3,4,1,9,2,5,6,7,8]);
+    dstress_dP = permute(sum(dstress_dCkd.*permute(dCkdPel, [3,5,6,7,8,9,1,2,4]), [7,8]), [3,4,1,9,2,5,6,7,8]);
     d_sigxx_dP = dstress_dP(1,:,:,:);
     d_sigyy_dP = dstress_dP(2,:,:,:);
     d_sigxy_dP = dstress_dP(3,:,:,:);
@@ -55,7 +55,7 @@ function int_sig_mises_p_dx = int_D_DP_stress_p(spu, spg, msh, C, u, sigma_max, 
         - sigxx.*d_sigyy_dP - sigyy.*d_sigxx_dP  + 6*sigxy.*d_sigxy_dP);
     dsig_mises_p_dP_1 = reshape(sum(dsig_mises_p_dP_1.* jacdet, [2,4]), 1, []);
 
-    gradG_P = sum(permute(gradG, [7,4,8,9,1,2,3,5,6]).*permute(dCdPel, [1,5,2,4,3]), [1,3]);
+    gradG_P = sum(permute(gradG, [7,4,8,9,1,2,3,5,6]).*permute(dCkdPel, [1,5,2,4,3]), [1,3]);
     dsig_mises_p_dP_2 = reshape(sum((sigma_mises./sigma_max).^p.*gradG_P.*jacdet, [2,4]), 1, []);
 
     

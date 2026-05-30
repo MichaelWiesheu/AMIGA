@@ -4,36 +4,33 @@ restoredefaultpath
 addpath(genpath("../../"))
 
 %% Geometry
-R1 = 25e-3;
-R2 = 500e-3;
-srf = nrbruled(nrbcirc(R1, [0,0], 0, pi/2), nrbcirc(R2, [0,0] ,0, pi/2));
+R1 = 16e-3;
+R2 = 44.5e-3;
+
+[srf, regions, boundaries] = GEO_IPMrotor_I_1("RRI", R1, "RAG", R2, "POLES", 6, "Symmetry", 6);
 
 %% Discretization
-Rotor = IGA_RegionMechanical([20, 20], [5,5], 0.1);
-Rotor.importSurface(srf);
-Rotor.calculatePlotPoints([20,20]);
+Rotor = IGA_RegionMechanical([10, 10], [3,3], 0.1);
+Rotor.importSurface(srf, regions, boundaries);
 
 %% Materials
 Rotor.resetMaterials();
 nu = 0.29;
 E = 2e9;
 rho = 8.44e3;
-IronCore = MAT_Mechanical(Rotor, 1, "PlotColor", [0.7,0.7,0.7], "ElasticityModulus", E, "PoissonRatio", nu);
+IronCore = MAT_Mechanical(Rotor, [1,2,3], "PlotColor", [0.7,0.7,0.7], "ElasticityModulus", E, "PoissonRatio", nu);
 IronCore.setDensity(rho);
-
-% Rotor.plotGeometry();
 
 %% Boundary Conditions
 Rotor.resetBoundaryConditions();
-BCnormal= IGA_BCnormal(Rotor, 3);
-BCperiodicNormal = IGA_BCperiodicNormal(Rotor, 2, 1, [-1, 0], [0, -1]);
-
+BCnormal = IGA_BCnormal(Rotor, 1);
+BCperiodicNormal = IGA_BCrotationMech(Rotor, 3, 4);
 
 %% Centrifugal force excitation
 IronCore.resetExcitations();
 rpm = 1000;
 omega = 2*pi/60*rpm;
-EXC_CentrifugalForce(IronCore, 1, omega);
+EXC_CentrifugalForce(IronCore, [1,2,3], omega);
 
 %% Evaluation points
 xEval = linspace(R1, R2, 100);
@@ -42,9 +39,6 @@ Rotor.setEvaluationPoints([xEval; yEval]);
 
 %% Solve
 Rotor.solveStatic();
-
-[~, K] = Rotor.StiffnessMatrix();
-
 
 %% Postprocessing
 Rotor.plotScalar("StressX")

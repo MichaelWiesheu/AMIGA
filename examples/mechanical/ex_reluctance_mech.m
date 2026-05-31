@@ -24,11 +24,12 @@ IronCore.resetExcitations();
 Air.resetExcitations();
 n = 15000;
 omega = 2*pi*n/60;
-EXC_CentrifugalForce(IronCore, 1, omega); % 1500
+EXC_CentrifugalForce(IronCore, 1, omega);
 EXC_CentrifugalForce(Air, 2, omega);
 
 %% Solving 
 RotorMech.solveStatic();
 
 %% Postprocessing
-RotorMech.plotStressVonMises();
+RotorMech.plotStressVonMises("DisplacementScaling", 20);
+

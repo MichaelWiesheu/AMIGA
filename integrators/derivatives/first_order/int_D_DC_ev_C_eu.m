@@ -8,7 +8,7 @@ function varargout = int_D_DC_ev_C_eu(spu, spv, spg, msh, C)
     gradv = reshape (spv.shape_function_gradients, spv.ncomp, [], 1, msh.nqn, spv.nsh_max, 1, 1, 1, msh.nel);
     gradG = permute(spg.shape_function_gradients, [5,6,7,2,8,9,3,1,4]);
 
-    jacdet = permute(msh.jacdet .* msh.quad_weights, [1,3,4,5,6,2]);
+    jacdet = permute(msh.jacdet .* msh.quad_weights, [3,4,5,1,6,7,8,9,2]);
 
     Bu = zeros(3, 2, 1, msh.nqn, 1, spu.nsh_max, 1, 1, msh.nel);
     Bu(1,1,:,:,:,:,:,:,:) = gradu(1,1,:,:,:,:,:,:,:);
@@ -39,33 +39,23 @@ function varargout = int_D_DC_ev_C_eu(spu, spv, spg, msh, C)
 
     % first contribution
     BvCDkdBu = sum(permute(Bv, [2,3,1,4,5,6,7,8,9]).*sum(DkdBu.*permute(C, [2,3,1]), 1), 3);
-    BvCDkdBu = reshape(sum(BvCDkdBu, [1,2]), msh.nqn, spv.nsh_max, spu.nsh_max, spg.nsh_max, msh.ndim, msh.nel);
-    BvCDkdBu = sum(BvCDkdBu.*jacdet, 1);
+    BvCDkdBu = sum(BvCDkdBu.*jacdet, 4);
 
     % second contribution
     DkdBvCBu = sum(permute(DkdBv, [2,3,1,4,5,6,7,8,9]).*sum(Bu.*permute(C, [2,3,1]), 1), 3);
-    DkdBvCBu = reshape(sum(DkdBvCBu, [1,2]), msh.nqn, spv.nsh_max, spu.nsh_max, spg.nsh_max, msh.ndim, msh.nel);
-    DkdBvCBu = sum(DkdBvCBu.*jacdet, 1);
+    DkdBvCBu = sum(DkdBvCBu.*jacdet, 4);
 
     % third contribution
     BvCBuTrDkdJ = sum(permute(Bv, [2,3,1,4,5,6,7,8,9]).*sum(Bu.*permute(C, [2,3,1]), 1), 3).*gradG;
-    BvCBuTrDkdJ = reshape(sum(BvCBuTrDkdJ, [1,2]), msh.nqn, spv.nsh_max, spu.nsh_max, spg.nsh_max, msh.ndim, msh.nel);
-    BvCBuTrDkdJ = sum(BvCBuTrDkdJ.*jacdet, 1);
+    BvCBuTrDkdJ = sum(BvCBuTrDkdJ.*jacdet, 4);
 
     values = -BvCDkdBu - DkdBvCBu + BvCBuTrDkdJ;
-    % values = BvCBuTrDkdJ;
-    values = permute(values, [2,3,4,5,6,1]);
+    values = permute(values, [1,2,5,6,7,8,9,3,4]);
 
-    ni = size(spv.connectivity, 1);
-    nj = size(spu.connectivity, 1);
-    nk = size(spg.connectivity, 1);
-    nd = msh.ndim;
-    nel = msh.nel;
-
-    dimi = repmat(permute(spv.connectivity, [1,3,4,5,2]), 1 , nj, nk, nd, 1);
-    dimj = repmat(permute(spu.connectivity, [3,1,4,5,2]), ni, 1 , nk, nd, 1);
-    dimk = repmat(permute(spg.connectivity, [3,4,1,5,2]), ni, nj, 1 , nd, 1);
-    dimd = repmat(permute((1:msh.ndim)',    [2,3,4,1]),   ni, nj, nk, 1 , nel);
+    dimi = repmat(permute(spv.connectivity, [3,4,1,5,6,7,2]), 1 , spu.ncomp, 1, spu.nsh_max, spg.nsh_max, msh.ndim, 1);
+    dimj = repmat(permute(spu.connectivity, [4,3,5,1,6,7,2]), spv.ncomp, 1 , spv.nsh_max, 1, spg.nsh_max, msh.ndim, 1);
+    dimk = repmat(permute(spg.connectivity, [3,4,5,6,1,7,2]), spv.ncomp, spu.ncomp, spv.nsh_max, spu.nsh_max, 1, msh.ndim, 1);
+    dimd = repmat(permute((1:msh.ndim)',    [2,3,4,5,6,1]),   spv.ncomp, spu.ncomp, spv.nsh_max, spu.nsh_max, spg.nsh_max, 1, msh.nel);
 
     values = reshape(values, [], 1);
     

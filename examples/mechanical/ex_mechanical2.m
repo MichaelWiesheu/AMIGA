@@ -21,7 +21,7 @@ Air.setDensity(1e-9);
 %%
 Rotor.resetBoundaryConditions();
 BCdirichlet = IGA_BCdirichlet(Rotor, 1);
-BCperiodicNormal = IGA_BCperiodicNormal(Rotor, 4, 3, [-1, 0], [0, -1]);
+BCperiodicNormal = IGA_BCperiodicNormal(Rotor, 4, 3);
 % BCdirichlet = IGA_BCnormal(Rotor, 1);
 
 %%
@@ -39,7 +39,7 @@ Rotor.solveStatic();
 % Rotor.plotBoundary(0, "FigureName", "Displacement", "DisplacementScaling", 50);
 
 %%
-Rotor.plotVonMisesStress("DisplacementScaling", 40)
+Rotor.plotStressVonMises("DisplacementScaling", 40)
 
 %%
 % Rotor.plotScalar("StressVonMises", 0, "DisplacementScaling", 40, "FlattenPlot", true);

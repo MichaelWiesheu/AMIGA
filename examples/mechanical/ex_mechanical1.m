@@ -29,7 +29,7 @@ Magnet = MAT_Mechanical(Rotor, 2, "PlotColor", TUDa_getColor("3d"), "ElasticityM
 %%
 Rotor.resetBoundaryConditions();
 BCdirichlet = IGA_BCdirichlet(Rotor, 16);
-BCperiodicNormal = IGA_BCperiodicNormal(Rotor, [17,12], [14,1], [-cosd(30); sind(30)], [0; -1]);
+BCperiodicNormal = IGA_BCperiodicNormal(Rotor, [17,12], [14,1]);
 
 % BCdirichlet = IGA_BCdirichlet(Rotor, [13,27,41,55,69,83]);
 

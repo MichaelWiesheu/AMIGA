@@ -10,7 +10,7 @@ classdef IGA_BCantiPeriodic < IGA_BC & BC_AntiPeriodic
             obj@BC_AntiPeriodic(parentElement, sideOneDOFs, sideTwoDOFs);
 
             obj.BoundaryPatchNumbers = union(bndPatchesOne, bndPatchesTwo);
-            obj.PlotColor = TUDa_getColor("5a");
+            obj.PlotColor = TUDa_getColor("5d");
         end
     end
 end

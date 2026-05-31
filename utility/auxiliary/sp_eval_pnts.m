@@ -2,7 +2,13 @@
 
 function [mshEval, spaceEval] = sp_eval_pnts (space, geometry, npts)
 
-    ndim = numel (space.knots);
+    if isa(space, 'sp_vector')
+        kntSpace = space.scalar_spaces{1};
+    else
+        kntSpace = space;
+    end
+
+    ndim = numel (kntSpace.knots);
     
     endpoints = zeros (2, ndim);
     if (isfield (geometry, 'nurbs'))
@@ -14,10 +20,10 @@ function [mshEval, spaceEval] = sp_eval_pnts (space, geometry, npts)
             endpoints(:,idim) = nurbs.knots{idim}([nurbs.order(idim), end-nurbs.order(idim)+1]);
         end
         clear nurbs
-    elseif (isfield (struct(space), 'knots'))
-        degree = space.degree;
+    elseif (isfield (struct(kntSpace), 'knots'))
+        degree = kntSpace.degree;
         for idim=1:ndim
-            endpoints(:,idim) = space.knots{idim}([degree(idim)+1, end-degree(idim)]);
+            endpoints(:,idim) = kntSpace.knots{idim}([degree(idim)+1, end-degree(idim)]);
         end
     else
         endpoints(2,:) = 1;
@@ -26,9 +32,9 @@ function [mshEval, spaceEval] = sp_eval_pnts (space, geometry, npts)
     if (iscell (npts))
         pts = npts;
         npts = cellfun (@numel, pts);
-        degree = space.degree;
+        degree = kntSpace.degree;
         for idim = 1:ndim
-            knt_aux = space.knots{idim}(degree(idim)+1:end-degree(idim));
+            knt_aux = kntSpace.knots{idim}(degree(idim)+1:end-degree(idim));
             ind = find (pts{idim}(1)>=knt_aux(1:end-1), 1, 'last');
             endpoints(1,idim) = knt_aux(ind);
             ind = find (pts{idim}(end)>=knt_aux(1:end-1), 1, 'last');

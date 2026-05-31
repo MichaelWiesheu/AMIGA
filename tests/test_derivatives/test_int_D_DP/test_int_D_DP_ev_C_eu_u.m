@@ -15,7 +15,7 @@ args = namedargs2cell(testParams);
 [srf, reg, bnd, allParams] = GEO_Test("preview", false, args{:});
 
 [space, mesh, space_geo, space_geo_mp] = test_generate_spaces_vec(srf);
-
+rng(42)
 u = rand(space.ndof, 1)*1e-2;
 
 E  =  1e6; nu = 0.3;

@@ -10,11 +10,11 @@ function varargout = int_u_nbot_v(spu, spv, msh)
 
     nbot = permute(cat(1, -msh.normal(2,:,:), msh.normal(1,:,:)), [1,2,4,5,3]);
     
-    values = sum(shpu.*nbot.*shpv.*jacdet, [1,2]);
-    values = permute(values, [3,4,5,1,2]);
+    values = sum(shpu.*nbot.*shpv.*jacdet, 2);
+    values = permute(values, [1,3,4,5,2]);
 
-    rows = reshape(repmat(permute(spv.connectivity, [1,3,2]), 1, size(spu.connectivity, 1), 1), [], 1);
-    cols = reshape(repmat(permute(spu.connectivity, [3,1,2]), size(spv.connectivity, 1), 1, 1), [], 1);
+    rows = reshape(repmat(permute(spv.connectivity, [3,1,4,2]), spu.ncomp, 1, spu.nsh_max, 1), [], 1);
+    cols = reshape(repmat(permute(spu.connectivity, [3,4,1,2]), 1, spv.nsh_max, 1, 1), [], 1);
 
     rows = reshape(rows, [], 1);
     cols = reshape(cols, [], 1);

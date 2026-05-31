@@ -6,22 +6,29 @@ function varargout = int_D_DP_omega2_r(spv, spg, msh, omega, rho, dCdP)
         dCdPel(:, :, :, iel) = dCdP(spg.connectivity(:, iel), 1:msh.ndim, :);
     end
 
-    shpv = permute(spv.shape_functions, [1,2,3,5,6,4]);
+    % ncomp x nqn x nsh_u x nsh_G x nel
+    shpv = permute(spv.shape_functions, [1,2,3,5,6,4]); 
     gradG = permute(spg.shape_function_gradients, [5,2,6,3,1,4]);
     G = permute(spg.shape_functions, [4,1,5,2,6,3]);
     x = permute(msh.geo_map, [1,2,4,5,6,3]);
 
     jacdet = permute(msh.jacdet.*msh.quad_weights, [3,1,4,5,6,2]);
+    % f = rho*omega*[x;y]
+    % d/dc [x;y].v   jdet
+    df1dC = zeros(spv.ncomp, msh.nqn, spv.nsh_max, spg.nsh_max, msh.ndim, msh.nel);
+    df1dC(1,:,:,:,1,:) = rho.*omega.^2.*jacdet.*G.*shpv(1,:,:,:,:,:,:);
+    df1dC(2,:,:,:,2,:) = rho.*omega.^2.*jacdet.*G.*shpv(2,:,:,:,:,:,:);
 
-    df1dC = rho.*omega.^2.*jacdet.*G.*permute(shpv, [5,2,3,4,1,6]);
-    df2dC = rho.*omega.^2.*jacdet.*sum(shpv.*x, 1).*gradG;
-    dfdC = sum(df1dC + df2dC, 2);
+    % [x;y].v   d/dc jdet
+    df2dC = rho.*omega.^2.*jacdet.*shpv.*x.*gradG;
+
+    dfdC = permute(sum(df1dC + df2dC, 2), [2,1,3,4,5,6]);
 
     dfdP = sum(dfdC .* permute(dCdPel, [3,5,6,1,2,4]), [4,5]);
     dfdP = permute(dfdP, [1,3,6,2,4,5]);
 
-    rows = repmat(permute(spv.connectivity, [3,1,2]), nParams, 1, 1);
-    cols = repmat((1:nParams)', 1, size(spv.connectivity, 1), msh.nel);
+    rows = repmat(permute(spv.connectivity, [4,1,2,3]), nParams, 1, 1, 1);
+    cols = repmat((1:nParams)', spv.nsh_max, msh.nel, spv.ncomp);
 
     dfdP = reshape(dfdP, [], 1);
     rows = reshape(rows, [], 1);

@@ -35,9 +35,13 @@ classdef IGA_RegionMechanical < IGA_Region
                 spaces{iPatch} = sp_vector(scalar_spaces_mech, obj.Meshes.msh_patch{iPatch});
 
                 obj.SpacesEval{iPatch}  = sp_precompute(spaces{iPatch}, obj.MeshesEval{iPatch}, 'value', true, 'gradient', true);
+                % obj.SpacesEval{iPatch} = reorder2Dspaces(obj.SpacesEval{iPatch});
                 progressbar(iPatch/obj.NumberPatches);
             end
             obj.Spaces  = sp_multipatch(spaces, obj.Meshes, obj.PatchInterfaces, obj.BoundaryInterfaces);
+            for iPatch = 1:obj.Spaces.npatch
+                obj.Spaces.gnum{iPatch} = reshape(obj.Spaces.gnum{iPatch}, [], 1);
+            end
 
             % init values
             obj.PlotValuesNeedUpdate = true;
@@ -48,12 +52,22 @@ classdef IGA_RegionMechanical < IGA_Region
         function postprocess(obj, ts, ys, ~)
             obj.Solution.Time = ts;
             obj.Solution.Displacement = ys;
+
+            % point evaluations
+            if ~isempty(obj.EvaluationSpace)
+                obj.Solution.EvaluationUmag = postprocess_mechanical(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "Displacement");
+                obj.Solution.EvaluationUx = postprocess_mechanical(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "DisplacementX");
+                obj.Solution.EvaluationUy = postprocess_mechanical(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "DisplacementY");
+                obj.Solution.EvaluationStrain = postprocess_mechanical(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "Strain");
+            end
+
+
         end
 
         function plotScalar(obj, value, t, args)
             arguments
                 obj IGA_RegionMechanical;
-                value {mustBeMember(value, ["Displacement", "DisplacementX", "DisplacementY", "StressVonMises", "StressX", "StressY", "EnergyDensity"])};
+                value {mustBeMember(value, ["Displacement", "DisplacementX", "DisplacementY", "StressVonMises", "StressX", "StressY"])};
                 t=0;
                 args.FigureName = value;
                 args.ValueName = value;
@@ -128,7 +142,7 @@ classdef IGA_RegionMechanical < IGA_Region
             obj.PlotTool.updateScalar(args.FigureName, args.ValueName, args.StoreName, "Shading", args.Shading, "EdgeColor", args.EdgeColor);
         end
 
-        function plotVonMisesStress(obj, t, args)
+        function plotStressVonMises(obj, t, args)
             arguments
                 obj
                 t = 0
@@ -158,10 +172,8 @@ classdef IGA_RegionMechanical < IGA_Region
         function calculatePlotValues(obj)
             progressbar([obj.Name ': Calculating function space at plot points: '])
             for iPatch = 1:obj.NumberPatches
-                for iDim = 1:2
-                    [obj.Geometry(iPatch).PlotMeshScalar, spaces_scalar{iDim}] = sp_eval_pnts(obj.Spaces.sp_patch{iPatch}.scalar_spaces{iDim}, obj.Geometry(iPatch), obj.Geometry(iPatch).PlotPointsParam); 
-                end
-                obj.Geometry(iPatch).PlotSpaceScalar = sp_vector(spaces_scalar, obj.Geometry(iPatch).PlotMeshScalar);
+                [obj.Geometry(iPatch).PlotMeshScalar, obj.Geometry(iPatch).PlotSpaceScalar] = sp_eval_pnts(obj.Spaces.sp_patch{iPatch}, obj.Geometry(iPatch), obj.Geometry(iPatch).PlotPointsParam); 
+                obj.Geometry(iPatch).PlotSpaceScalar = reorder2Dspaces(obj.Geometry(iPatch).PlotSpaceScalar);
                 progressbar(iPatch/obj.NumberPatches);
             end
             % TBD boundaries and interfaces??
@@ -172,14 +184,12 @@ classdef IGA_RegionMechanical < IGA_Region
         function calculatePlotValuesVector(obj)
             progressbar([obj.Name ': Calculating function space at vector plot points: '])
             for iPatch = 1:obj.NumberPatches
-                for iDim = 1:2
-                    [obj.Geometry(iPatch).PlotMeshVector, spaces_scalar{iDim}] = sp_eval_pnts(obj.Spaces.sp_patch{iPatch}.scalar_spaces{iDim}, obj.Geometry(iPatch), obj.Geometry(iPatch).PlotPointsVectorParam); 
-                end
-                obj.Geometry(iPatch).PlotSpaceVector = sp_vector(spaces_scalar, obj.Geometry(iPatch).PlotMeshVector);
+                [obj.Geometry(iPatch).PlotMeshVector, obj.Geometry(iPatch).PlotSpaceVector] = sp_eval_pnts(obj.Spaces.sp_patch{iPatch}, obj.Geometry(iPatch), obj.Geometry(iPatch).PlotPointsVectorParam); 
+                 obj.Geometry(iPatch).PlotSpaceVector = reorder2Dspaces(obj.Geometry(iPatch).PlotSpaceVector);
                 progressbar(iPatch/obj.NumberPatches);
             end
             progressbar('finished');
-        end
+        end        
 
         % Overwrite standard function for 2-dimensional spaces
         function [leftDOFsX, leftDOFsY, rightDOFsX, rightDOFsY] = getBoundaryDOFsperiodic(obj, boundaryNumbersLeft, boundaryNumbersRight)

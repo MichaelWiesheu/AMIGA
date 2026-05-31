@@ -1,5 +1,5 @@
 % TBD is this COMPUMAG TEAM benchmark ?
-function [srf, regions, boundaries, params] = GEO_Transformer2(params)
+function [srf, regions, boundaries, params] = GEO_Transformer_2(params)
     arguments
         params.preview (1,1) logical = true;
         params.L1 = 30e-3;

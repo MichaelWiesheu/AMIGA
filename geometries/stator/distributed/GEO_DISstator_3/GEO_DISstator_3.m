@@ -2,7 +2,7 @@
 
 function [srf, regions, boundaries, params] = GEO_DISstator_3(params)
     arguments
-        params.preview = true;
+        params.preview (1,1) logical = true;
         params.Symmetry = 8;
         params.SLOTS = 48;              % Nuber of stator slots
         params.RAG = 78.9e-3;           % Radius Air Gap

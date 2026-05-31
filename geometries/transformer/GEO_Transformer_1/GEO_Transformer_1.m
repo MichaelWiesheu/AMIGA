@@ -3,7 +3,7 @@
 % https://ieeexplore.ieee.org/document/767144
 % rebuild in IGA
 
-function [srf, regions, boundaries, params] = GEO_Transformer1(params)
+function [srf, regions, boundaries, params] = GEO_Transformer_1(params)
     arguments
         params.preview (1,1) logical = true;
         params.a = 0.1;

@@ -1,4 +1,4 @@
-function [srf, regions, boundaries, params] = GEO_Transformer3(params)
+function [srf, regions, boundaries, params] = GEO_Transformer_3(params)
     arguments
         params.preview (1,1) logical  = true;
         params.w1 = 1e-2;
@@ -128,10 +128,10 @@ function [srf, regions, boundaries, params] = GEO_Transformer3(params)
     
     if (params.preview)
         preview_nurbs(srf, regions);
-        for iPoint = 1:numel(point)
-            scatter(point{iPoint}(1),point{iPoint}(2), "black", "filled");
-            text(point{iPoint}(1)+0.001,point{iPoint}(2), string(iPoint))
-        end
+        % for iPoint = 1:numel(point)
+        %     scatter(point{iPoint}(1),point{iPoint}(2), "black", "filled");
+        %     text(point{iPoint}(1)+0.001,point{iPoint}(2), string(iPoint))
+        % end
     end
 
     function addPatch(points, material)

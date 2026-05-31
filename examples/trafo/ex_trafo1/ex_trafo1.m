@@ -12,7 +12,7 @@ addpath(genpath("../../../"));
 % https://ieeexplore.ieee.org/document/5350685
 
 %% Geometry Definition
-[srf, regions, boundaries] = GEO_Transformer1(preview=false);
+[srf, regions, boundaries] = GEO_Transformer_1(preview=false);
 
 %% Numerical Discretization
 TrafoSim = IGA_RegionMagnetic([3, 3], [2, 2], 0.1);
@@ -27,7 +27,7 @@ IronInf.setConductivity(0);
 Iron = MAT_Magnetic(TrafoSim, 2, "PlotColor", [0.4,0.4,0.4]);
 B = linspace(0,10,1000);
 H = 100*(B/2).^2;
-Iron.loadHBdata(B, H, false);
+Iron.loadBHdata(B, H, false);
 
 Iron.setLinear(false);
 

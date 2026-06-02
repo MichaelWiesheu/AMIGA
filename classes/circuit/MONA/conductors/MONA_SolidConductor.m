@@ -150,17 +150,23 @@ classdef MONA_SolidConductor < MONA_Element & CircuitInterface
         function plotSolution(obj)
             figure()
             sgtitle(obj.Name)
-            subplot(2,1,1)
+            subplot(3,1,1)
             plot(obj.Solution.Time, obj.Solution.Voltage, "Color", TUDa_getColor("1b"), LineWidth=1.5)
             ylabel("Voltage (V)")
             xlabel("Time (s)")
             title("Voltage")
             grid on
-            subplot(2,1,2)
+            subplot(3,1,2)
             plot(obj.Solution.Time, obj.Solution.Current, "Color", TUDa_getColor("1b"), LineWidth=1.5)
             ylabel("Current (A)")
             xlabel("Time (s)")
             title("Current")
+            grid on
+            subplot(3,1,3)
+            plot(obj.Solution.Time, obj.Solution.PowerLoss, "Color", TUDa_getColor("1b"), LineWidth=1.5)
+            ylabel("Power (W)")
+            xlabel("Time (s)")
+            title("Power Loss")
             grid on
         end
     end

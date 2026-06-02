@@ -22,9 +22,12 @@ IGA_BCantiPeriodic(RotorField, 3, 4);
 
 %% Rotor Circuit
 % estimated end ring values
-Rring = 0.8e-6;
-Radd = 5e-6;
-Lring = 3e-8; 
+% Rring = 0.8e-6;
+% Radd = 5e-6;
+% Lring = 3e-8; 
+Rring = 1e-6;
+Radd = 4e-6;
+Lring = 3.5e-8; 
 
 RotorCircuit = MNA();
 RotorCircuit.addNodes(1:35);
@@ -76,7 +79,7 @@ IGA_BCantiPeriodic(StatorField, 3, 4);
 
 %% Stator Circuit
 sineWave = @(Vpeak, omega, phi) @(t) Vpeak* sin(omega*t + phi);
-Vmax = 320/4;
+Vmax = 325/4;
 Rst = 2.329852/4;
 Lst = 1e-7;
 omega = 2*pi*50;
@@ -139,7 +142,7 @@ Stator.addElement(PhaseW);
 load = @(t) 0;
 inertia = 0.039;
 
-Coupling = ROT_HarmonicMortaring(RotorField, 2, StatorField, 2, "LoadFunction", load, "Inertia", inertia);
+Coupling = ROT_HarmonicMortaring(RotorField, 2, StatorField, 2, "LoadFunction", load, "Inertia", inertia, "FrictionCoefficient", 0);
 Coupling.setHarmonics("automatic", "SymmetryType", "antiperiodic");
 
 %% Full Simulation
@@ -159,7 +162,7 @@ for iBar = 1:7
 end
 
 %% Transient Simulation of Motor Startup (takes some time)
-tSpan = [0, 0.25];
+tSpan = [0, 0.025];
 opts.Step = 5e-4;
 MotorSim.solveTransient(tSpan, [], @odeIE_sys, opts);
 

@@ -1,4 +1,32 @@
+% GEO_CONstator_1: stator geometry with concentrated windings
+%
+%   [srf, regions, boundaries, params] = GEO_CONstator_1(params);
+%
+% INPUT:
+%
+%   params:          name-value pairs for parameters
+%
+% OUTPUT:
+%
+%   srf:             struct array containing NURBS information for each patch
+%   regions:         struct with region names and corresponding region numbers
+%   boundaries:      struct with boundary names, again containing a struct with patch nummers and respective sides
+%   params:          struct with summarized parameters used for the geometry
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
 
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 function [srf, regions, boundaries, params] = GEO_CONstator_2(params)
     arguments

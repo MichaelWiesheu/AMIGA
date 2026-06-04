@@ -43,10 +43,12 @@ classdef IGA_RegionThermal < IGA_Region
         end
 
 
-        function postprocess(obj, ts, ys, ysder)
+        function postprocess(obj, ts, ys, ysprime)
+            postprocess@IGA_Region(obj, ts, ys, ysprime);
+
             obj.Solution.Time = ts;
             obj.Solution.Temperature = ys;
-            obj.Solution.TemperaturePrime = ysder;
+            obj.Solution.TemperaturePrime = ysprime;
             if ~isempty(obj.EvaluationSpace)
                 obj.Solution.EvaluationT = postprocess_thermal(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "T");
             end

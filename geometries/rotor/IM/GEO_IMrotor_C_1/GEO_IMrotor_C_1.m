@@ -1,14 +1,42 @@
-% https://www.mathcha.io/editor/BY534Czkt6JsJ8Fx9BY0gCVrPq8XtVplvWoFJEmk54
+% GEO_IMrotor_C_1: rotor squirrel cage with C-type bars
+%
+%   [srf, regions, boundaries, params] = GEO_IMrotor_C_1(params);
+%
+% INPUT:
+%
+%   params:          name-value pairs for parameters
+%
+% OUTPUT:
+%
+%   srf:             struct array containing NURBS information for each patch
+%   regions:         struct with region names and corresponding region numbers
+%   boundaries:      struct with boundary names, again containing a struct with patch nummers and respective sides
+%   params:          struct with summarized parameters used for the geometry
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 function [srf, regions, boundaries, params] = GEO_IMrotor_C_1(params)
     arguments
         params.preview (1,1) logical = true;
         params.Symmetry = 4;
-        params.BARS = 28;              % Number of Rotor Bars
+        params.BARS = 28;               % Number of Rotor Bars
         
-        params.RAG = 62.75e-3;         % Radius Air Gap
-        params.RRI = 20e-3;            % Rotor Radius Inner
-        params.RRO = 62.5e-3;          % Rotor Radius Outer
+        params.RAG = 62.6e-3;           % Radius Air Gap
+        params.RRI = 20e-3;             % Rotor Radius Inner
+        params.RRO = 62.4e-3;           % Rotor Radius Outer
         
         params.RR1 = 41.49e-3;          % Rotor Radius 1
         params.RR2 = 51.48e-3;          % Rotor Radius 2

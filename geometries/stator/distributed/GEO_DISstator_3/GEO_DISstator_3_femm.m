@@ -1,4 +1,30 @@
-% 
+% GEO_DISstator_3_femm: equivalent FEMM implementation to GEO_DISstator_3. Creates the geometry in 
+% FEMM and saves the ans file. Requires OctaveFEMM in path, see femm.info.
+%
+%   [params, magnetization] = GEO_DISstator_3_femm(params);
+%
+% INPUT:
+%
+%   params:          name-value pairs for parameters
+%
+% OUTPUT:
+%
+%   params:          struct with summarized parameters used for the geometry
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 function params = GEO_DISstator_3_femm(params)
     arguments
@@ -149,7 +175,6 @@ function params = GEO_DISstator_3_femm(params)
     mi_analyze(0);
     mytimer("FEMM-Solve", "stop");
 
-    % keyboard
     closefemm();
 
     mytimer("FEMM", "stop"); 

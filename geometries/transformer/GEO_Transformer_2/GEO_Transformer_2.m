@@ -1,70 +1,142 @@
-% TBD is this COMPUMAG TEAM benchmark ?
 function [srf, regions, boundaries, params] = GEO_Transformer_2(params)
     arguments
-        params.preview (1,1) logical = true;
-        params.L1 = 30e-3;
-        params.L2 = 21e-3;
-        params.L3 = 63e-3;
-        params.L4 = 54e-3;
-        params.H1 = 105e-3;
-        params.H2 = 120e-3;
-        params.H3 = 150e-3;
-        params.H4 = 225e-3;
+        params.preview (1,1) logical  = true;
+        params.W1 = 1e-2;
+        params.W2 = 1e-2;
+        params.H1 = 2e-2;
+        params.H2 = 1e-2;
+        params.WindingWidth = 0.4e-2;
+        params.AirGap = 0.05e-2;
+        params.WindingHeight = 1.8e-2;
     end
     
-    L1 = params.L1; L2 = params.L2; L3 = params.L3; L4 = params.L4;
-    H1 = params.H1; H2 = params.H2; H3 = params.H3; H4 = params.H4;
+    regions.Iron = [];
+    regions.Air = [];
+    regions.Phase1in = [];
+    regions.Phase1out = [];
+    regions.Phase2in = [];
+    regions.Phase2out = [];
+    % Overwrite default parameter values
+
+    AirGapTop = (params.H1 - params.WindingHeight) /2;
 
     n_patches = 0;
 
-    widths = [0,L4,L2,L1,L2,L3,L2,L1,L2,L3,L2,L1,L2,L4];
-    cumWidths = cumsum(widths);
-    cumWidths = cumWidths - cumWidths(end)/2; % center
-    heights = [0,H1,H2-H1,H3-H2,H4-H3];
-    cumHeights = cumsum(heights);
+    % Points bottom 1
+    point{1} = [0, 0];
+    point{end+1} = [params.W1, 0];
+    point{end+1} = [params.W1 + params.W2/3, 0];
+    point{end+1} = [params.W1 + 2*params.W2/3, 0];
+    point{end+1} = [params.W1 + params.W2, 0];
+    point{end+1} = [2*params.W1 + params.W2, 0];
+    % Points bottom 2
+    point{end+1} = [0, params.H2];
+    point{end+1} = [params.W1, params.H2];
+    point{end+1} = [params.W1 + params.W2/3, params.H2];
+    point{end+1} = [params.W1 + 2*params.W2/3, params.H2];
+    point{end+1} = [params.W1 + params.W2, params.H2];
+    point{end+1} = [2*params.W1 + params.W2, params.H2];
+    % Points top 1
+    point{end+1} = [0, params.H1+params.H2];
+    point{end+1} = [params.W1, params.H1+params.H2];
+    point{end+1} = [params.W1 + params.W2/3, params.H1+params.H2];
+    point{end+1} = [params.W1 + 2*params.W2/3, params.H1+params.H2];
+    point{end+1} = [params.W1 + params.W2, params.H1+params.H2];
+    point{end+1} = [2*params.W1 + params.W2, params.H1+params.H2];
+    % Points top 2
+    point{end+1} = [0, params.H1+2*params.H2];
+    point{end+1} = [params.W1, params.H1+2*params.H2];
+    point{end+1} = [params.W1 + params.W2/3, params.H1+2*params.H2];
+    point{end+1} = [params.W1 + 2*params.W2/3, params.H1+2*params.H2];
+    point{end+1} = [params.W1 + params.W2, params.H1+2*params.H2];
+    point{end+1} = [2*params.W1 + params.W2, params.H1+2*params.H2];
+    % Points windings
+    point{end+1} = [params.W1+params.AirGap, params.H2+AirGapTop];
+    point{end+1} = [params.W1+params.AirGap, params.H1+params.H2-AirGapTop];
+    point{end+1} = [params.W1+params.AirGap+params.WindingWidth, params.H2+AirGapTop];
+    point{end+1} = [params.W1+params.AirGap+params.WindingWidth, params.H1+params.H2-AirGapTop];
+    point{end+1} = [params.W1+params.W2-params.AirGap, params.H2+AirGapTop];
+    point{end+1} = [params.W1+params.W2-params.AirGap, params.H1+params.H2-AirGapTop];
+    point{end+1} = [params.W1+params.W2-params.AirGap-params.WindingWidth, params.H2+AirGapTop];
+    point{end+1} = [params.W1+params.W2-params.AirGap-params.WindingWidth, params.H1+params.H2-AirGapTop];
     
-    for Hs = 1:numel(heights)
-        for Ws = 1:numel(widths)
-            point{Ws+(Hs-1)*numel(widths)} = [cumWidths(Ws), cumHeights(Hs)];
-        end
+    % Points windings outer left
+    point{end+1} = [-params.AirGap, params.H2+AirGapTop];
+    point{end+1} = [-params.AirGap, params.H1+params.H2-AirGapTop];
+    point{end+1} = [-params.WindingWidth-params.AirGap, 0];
+    point{end+1} = [-params.WindingWidth-params.AirGap, params.H2];
+    point{end+1} = [-params.WindingWidth-params.AirGap, params.H2+AirGapTop];
+    point{end+1} = [-params.WindingWidth-params.AirGap, params.H1+params.H2-AirGapTop];
+    point{end+1} = [-params.WindingWidth-params.AirGap, params.H1+params.H2];
+    point{end+1} = [-params.WindingWidth-params.AirGap, params.H1+2*params.H2];
+    % Points windings outer right
+    point{end+1} = [2*params.W1+1*params.W2+params.AirGap, params.H2+AirGapTop];
+    point{end+1} = [2*params.W1+1*params.W2+params.AirGap, params.H1+params.H2-AirGapTop];
+    point{end+1} = [2*params.W1+1*params.W2+params.WindingWidth+params.AirGap, 0];
+    point{end+1} = [2*params.W1+1*params.W2+params.WindingWidth+params.AirGap, params.H2];
+    point{end+1} = [2*params.W1+1*params.W2+params.WindingWidth+params.AirGap, params.H2+AirGapTop];
+    point{end+1} = [2*params.W1+1*params.W2+params.WindingWidth+params.AirGap, params.H1+params.H2-AirGapTop];
+    point{end+1} = [2*params.W1+1*params.W2+params.WindingWidth+params.AirGap, params.H1+params.H2];
+    point{end+1} = [2*params.W1+1*params.W2+params.WindingWidth+params.AirGap, params.H1+2*params.H2];
+
+    % Bottom iron
+    srf(1) = nrb4surf(point{1}, point{2}, point{7}, point{8});
+    n_patches = n_patches + 1;
+    regions.Iron = [regions.Iron, n_patches];    
+    for p = 1:4
+        addPatch([1+p,2+p,7+p,8+p], 'Iron')
     end
-
-    temp = struct ('form', '', 'dim', 4, 'number', [], 'coefs', [], ...
-               'knots', [], 'order', []);
-    srf = temp([]);
-
-    for Hs = 1:numel(heights)-1
-        for Ws = 1:numel(widths)-1
-            addPatch([Ws+(Hs-1)*numel(widths), Ws+1+(Hs-1)*numel(widths), ...
-                Ws+(Hs)*numel(widths), Ws+1+(Hs)*numel(widths)])
-        end
+    % Center iron
+    addPatch([7,8,13,14], 'Iron')
+    addPatch([11,12,17,18], 'Iron')
+    for p = 1:5
+        addPatch([12+p,13+p,18+p,19+p], 'Iron')
     end
- 
-    % Patch definitions
-    regions.Iron = [3,7,11,16,20,24,29:37];
-    regions.Air = [1,5,9,13,14,15,17:19,21:23,25,26,27,28,38,39,40:52];
-    regions.Phase1up = [2];
-    regions.Phase1down = [4];
-    regions.Phase2up = [6];
-    regions.Phase2down = [8];
-    regions.Phase3up = [10];
-    regions.Phase3down = [12];
+    % AIR left trafo
+    addPatch([35,1,36,7], 'Air')
+    addPatch([36,7,37,33], 'Air')
+    addPatch([38,34,39,13], 'Air')
+    addPatch([39,13,40,19], 'Air')
+    addPatch([33,7,34,13], 'Air')
 
-    % regions.Windings = [2,4,6,8,10,12];
+    % Air center trafo
+    addPatch([8,9,25,27], 'Air')
+    addPatch([26,28,14,15], 'Air')
+    addPatch([9,10,27,31], 'Air')
+    addPatch([27,31,28,32], 'Air')
+    addPatch([28,32,15,16], 'Air')
+    addPatch([10,11,31,29], 'Air')
+    addPatch([32,30,16,17], 'Air')
+    addPatch([8,25,14,26], 'Air')
+    addPatch([29,11,30,17], 'Air')
 
-    boundaries.Dirichlet.patches = [1,13,14,26,27,39,40,40:52,52];
-    boundaries.Dirichlet.sides = [1,2,1,2,1,2,1,repmat(4,1,13),2];
+    % Air right trafo
+    addPatch([6,43,12,44], 'Air')
+    addPatch([12,44,41,45], 'Air')
+    addPatch([42,46,18,47], 'Air')
+    addPatch([18,47,24,48], 'Air')
+    addPatch([12,41,18,42], 'Air')
+     
+    % Windings
+    addPatch([37,33,38,34], 'Phase1in')
+    addPatch([25,27,26,28], 'Phase1out')
+    addPatch([31,29,32,30], 'Phase2in')
+    addPatch([41,45,42,46], 'Phase2out')
+
+    boundaries.Dirichlet.patches = [1,2,3,4,5,8,9,10,11,12,13,13,14,15,16,16,27,27,28,29,30,30,32,35];
+    boundaries.Dirichlet.sides = [3,3,3,3,3,4,4,4,4,4,1,3,1,1,1,4,2,3,2,2,2,4,1,2];
     
     if (params.preview)
-        preview_nurbs(srf, regions)
-        % for iPoint = 1:numel(point)
-        %     scatter(point{iPoint}(1),point{iPoint}(2), "black", "filled");
-        %     text(point{iPoint}(1)+0.001,point{iPoint}(2), string(iPoint))
-        % end
+        preview_nurbs(srf, regions);
+        for iPoint = 1:numel(point)
+            scatter(point{iPoint}(1),point{iPoint}(2), "black", "filled");
+            text(point{iPoint}(1)+0.001,point{iPoint}(2), string(iPoint))
+        end
     end
 
-    function addPatch(points)
-        srf(end+1) = nrb4surf(point{points(1)}, point{points(2)}, point{points(3)}, point{points(4)});
+    function addPatch(points, material)
+        srf(end+1) = nrb4surf(point{points(1)},point{points(2)},point{points(3)},point{points(4)});
         n_patches = n_patches + 1;
+        regions.(material) = [regions.(material), n_patches];
     end
 end

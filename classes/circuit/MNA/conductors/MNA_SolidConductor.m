@@ -135,15 +135,15 @@ classdef MNA_SolidConductor < MNA_Element & CircuitInterface
 
         function Pv = getLossDensity(obj, t, x, ~, AzPrime, reg)
             if isscalar(obj.Solution.Time)
-                deltaPhi = obj.Solution.Voltage / obj.ParentRegion.Length;
+                deltaPhi = -obj.Solution.Voltage / obj.ParentRegion.Length;
             else
-                deltaPhi = interp1(obj.Solution.Time, obj.Solution.Voltage, t) / obj.ParentRegion.Length;
+                deltaPhi = -interp1(obj.Solution.Time, obj.Solution.Voltage, t) / obj.ParentRegion.Length;
             end
             % find correct phase
             for iPhase = 1:numel(obj.Phases)
                 if ismember(reg, obj.Phases(iPhase).Regions)
                     direction = obj.Phases(iPhase).Direction;
-                    Pv = direction*obj.Conductivity*(-AzPrime + deltaPhi).^2;
+                    Pv = direction*obj.Conductivity*(-AzPrime - deltaPhi).^2;
                     break;
                 end
             end

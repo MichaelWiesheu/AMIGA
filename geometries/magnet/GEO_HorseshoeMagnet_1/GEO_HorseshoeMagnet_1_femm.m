@@ -1,4 +1,4 @@
-function params = GEO_HorseshoeMagnet_femm(params)
+function params = GEO_HorseshoeMagnet_1_femm(params)
     arguments
         params.preview (1,1) logical = true;
         params.AirPadding = 2e-2;

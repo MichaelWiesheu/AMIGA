@@ -183,6 +183,10 @@ classdef EQS_Element < handle
         end
 
         function setFundamentalFrequency(obj, f)
+            if f == 0
+                f = 1e-10;
+                warning("Fundamental frequency set to 1e-10 because of undefined integration of nonlinear terms for 0");
+            end
             obj.FundamentalFrequency = f;
         end
 

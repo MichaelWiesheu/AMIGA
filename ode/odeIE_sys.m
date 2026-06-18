@@ -35,9 +35,25 @@ function solODE = odeIE_sys(func, tspan, y0red, opts)
 
     t0 = t(1);
     y0 = opts.System.reconstructSolution(t0, y0red);
-    [Mnonlin, Mlin] = opts.System.MassMatrix(t0, y0);
-    [Knonlin, Klin] = opts.System.StiffnessMatrix(t0, y0);
-    [Fnonlin, Flin] = opts.System.ForceVector(t0, y0);
+    if isfield(opts, "Mlin")
+        Mlin = opts.Mlin;
+        Mnonlin = opts.System.MassMatrix(t0, y0);
+    else
+        [Mnonlin, Mlin] = opts.System.MassMatrix(t0, y0);
+    end
+    if isfield(opts, "Klin")
+        Klin = opts.Klin;
+        Knonlin = opts.System.StiffnessMatrix(t0, y0);
+    else
+        [Knonlin, Klin] = opts.System.StiffnessMatrix(t0, y0);
+    end
+    if isfield(opts, "Flin")
+        Flin = opts.Flin;
+        Fnonlin = opts.System.ForceVector(t0, y0);
+    else
+        [Fnonlin, Flin] = opts.System.ForceVector(t0, y0);
+    end
+    
     [G, H] = opts.System.getBCmatrices();
     [R, K] = opts.System.getBCindices();
     % ONLY LINEAR MASS MATRICES FOR NOW!!

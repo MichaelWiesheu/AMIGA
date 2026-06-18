@@ -19,7 +19,7 @@ classdef EXC < handle
                 material MAT
                 regionNumbers = material.RegionNumbers;
             end
-            assert(all(ismember(regionNumbers, material.RegionNumbers)), "You are setting the excitation for a region, which is not defined the given material!");
+            assert(all(ismember(regionNumbers, material.RegionNumbers)), "You are setting the excitation for a region, which is not defined for the given material!");
             if isempty(obj.ParentMaterial) 
                 obj.ParentMaterial = material;
                 obj.ParentRegion = material.Region;

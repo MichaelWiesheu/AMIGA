@@ -182,6 +182,15 @@ classdef EQS_Element < handle
             ysred = ys(obj.K, :);
         end
 
+        function resetLinearCache(obj)
+            obj.Klin = [];
+            obj.Flin = [];
+            obj.Mlin = [];
+            obj.LinearStiffnessMatrixReduced = [];
+            obj.LinearMassMatrixReduced = [];
+            obj.LinearForceVectorReduced = [];
+        end
+
         function setFundamentalFrequency(obj, f)
             if f == 0
                 f = 1e-10;

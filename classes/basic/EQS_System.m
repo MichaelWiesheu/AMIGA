@@ -636,6 +636,18 @@ classdef  EQS_System < EQS_Element
             b = b(dofsR, 1);
             db = db(dofsR, 1);
         end
+        
+        function resetLinearCache(obj)
+            obj.Klin = [];
+            obj.Flin = [];
+            obj.Mlin = [];
+            obj.LinearStiffnessMatrixReduced = [];
+            obj.LinearMassMatrixReduced = [];
+            obj.LinearForceVectorReduced = [];
+            for iEl = 1:numel(obj.Elements)
+                obj.Elements(iEl).Element.resetLinearCache();
+            end
+        end
 
         function extDofs = getExternalDOFs(obj, element)
             extDofs = [];

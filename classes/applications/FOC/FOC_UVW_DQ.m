@@ -1,6 +1,6 @@
 classdef FOC_UVW_DQ < EQS_Element
     properties (Access = public)
-        DQelement;
+        UVWelement;
         Rotation;
         ZeroPhase = deg2rad(15);
         % ZeroPhase = 0;
@@ -21,7 +21,7 @@ classdef FOC_UVW_DQ < EQS_Element
             obj.Rotation = rotation;
             thetaDOF = obj.Rotation.NumberDOF-1;
             obj.addExternalElement(rotation, thetaDOF);
-            obj.DQelement = UVWelement;
+            obj.UVWelement = UVWelement;
             obj.uDOF = 1;
             obj.vDOF = 2;
             obj.wDOF = 3;

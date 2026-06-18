@@ -138,8 +138,9 @@ classdef  OPT_System_2nd < OPT_System & OPT_Element_2nd
                 Lxyi = double(sptenmat(LxyBC(:, :, iResponse), 1));
                 Lxxi = Lxx(:, :, iResponse);
                 % Auxiliary adjoint equation
-                dzdx = -Jac_dec'\(Lxyi' + Lyyi*dydx);
-                Hr(iResponse, :, :) = Lxxi + Lxyi*dydx + dedxBC'*dzdx;
+                % dzdx = -Jac_dec'\(Lxyi' + Lyyi*dydx);
+                % Hr(iResponse, :, :) = Lxxi + Lxyi*dydx + dedxBC'*dzdx;
+                Hr(iResponse, :, :) = Lxxi + Lxyi*dydx + dydx'*Lxyi' + dydx'*Lyyi*dydx;
             end
             mytimer("SecondOrder-Hessian", "stop")
             mytimer("SecondOrder", "stop")

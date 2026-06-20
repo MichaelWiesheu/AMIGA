@@ -63,28 +63,29 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
         function r = responses(obj, t, x, y)
             r = zeros(obj.NumberOptimizationResponses, 1);
 
-            a2 = y(obj.a2DOFs);
+            a1 = y(obj.a1DOFs);
             lambda = y(obj.couplingDOFs);
 
             indTorque = findStructName(obj.OptimizationResponses, "Torque");
             if ~isempty(indTorque)
                 nu0 = obj.MaterialParameter;
-                r(indTorque) = -nu0*a2'*obj.CouplingInterface2.CouplingMatrixDer*lambda*obj.Region2.Length*obj.Region2.Symmetry;
+                r(indTorque) = nu0*a1'*obj.CouplingInterface1.CouplingMatrixDer*lambda*obj.Region1.Length*obj.Region1.Symmetry;
             end
         end
 
         function drdy = partial_r_partial_y(obj, t, x, y)
             drdy = sparse(obj.NumberOptimizationResponses, obj.NumberDOF + obj.NumberDOFext);
 
-            a2 = y(obj.a2DOFs);
+            a1 = y(obj.a1DOFs);
             lambda = y(obj.couplingDOFs);
 
             indTorque = findStructName(obj.OptimizationResponses, "Torque");
             if ~isempty(indTorque)
                 nu0 = obj.MaterialParameter;
-                drdy(indTorque, :) = -nu0*[sparse(obj.Region1.NumberDOF, 1); ...
-                    obj.CouplingInterface2.CouplingMatrixDer*lambda; ...
-                    obj.CouplingInterface2.CouplingMatrixDer'*a2] *obj.Region2.Length*obj.Region2.Symmetry;
+                drdy(indTorque, :) = nu0*obj.Region1.Length*obj.Region1.Symmetry*...
+                    [obj.CouplingInterface1.CouplingMatrixDer*lambda; ...
+                    zeros(obj.Region2.NumberDOF, 1); ...
+                    obj.CouplingInterface1.CouplingMatrixDer'*a1] ;
             end
         end
 
@@ -94,18 +95,18 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
             indTorque = findStructName(obj.OptimizationResponses, "Torque");
             indAngle = findStructName(obj.OptimizationParameters, "RotationAngle");
             if ~isempty(indTorque) && ~isempty(indAngle)
-                a2 = y(obj.a2DOFs);
+                a1 = y(obj.a1DOFs);
                 lambda = y(obj.couplingDOFs);
                 nu0 = obj.MaterialParameter;
-                drdx(indTorque,indAngle) = -nu0*a2'*obj.CouplingInterface2.CouplingMatrixDer2*lambda*obj.Region2.Length*obj.Region2.Symmetry;
+                drdx(indTorque,indAngle) = nu0*a1'*obj.CouplingInterface1.CouplingMatrixDer2*lambda*obj.Region1.Length*obj.Region1.Symmetry;
             end
             indRadius = findStructName(obj.OptimizationParameters, obj.RadiusName);
             if ~isempty(indTorque) && ~isempty(indRadius)
-                a2 = y(obj.a2DOFs);
+                a1 = y(obj.a1DOFs);
                 lambda = y(obj.couplingDOFs);
                 nu0 = obj.MaterialParameter;
-                R = obj.CouplingInterface2.Radius;
-                drdx(indTorque,indRadius) = -1/R*nu0*a2'*obj.CouplingInterface2.CouplingMatrixDer*lambda*obj.Region2.Length*obj.Region2.Symmetry;
+                R = obj.CouplingInterface1.Radius;
+                drdx(indTorque,indRadius) = 1/R*nu0*a1'*obj.CouplingInterface1.CouplingMatrixDer*lambda*obj.Region1.Length*obj.Region1.Symmetry;
             end
         end
 
@@ -113,10 +114,10 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
             dedx = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberOptimizationParameters);
             indAngle = findStructName(obj.OptimizationParameters, "RotationAngle");
             if  ~isempty(indAngle)
-                a2 = y(obj.a2DOFs);
+                a1 = y(obj.a1DOFs);
                 lambda = y(obj.couplingDOFs);
-                dedx(obj.a2DOFs, indAngle) = obj.Sgn2*obj.CouplingInterface2.CouplingMatrixDer * obj.MaterialParameter * obj.Region2.Length * lambda;
-                dedx(obj.couplingDOFs, indAngle) = obj.Sgn2*obj.CouplingInterface2.CouplingMatrixDer' * obj.MaterialParameter * obj.Region2.Length * a2;
+                dedx(obj.a1DOFs, indAngle) = obj.Sgn1*obj.CouplingInterface1.CouplingMatrixDer * obj.MaterialParameter * obj.Region1.Length * lambda;
+                dedx(obj.couplingDOFs, indAngle) = obj.Sgn1*obj.CouplingInterface1.CouplingMatrixDer' * obj.MaterialParameter * obj.Region1.Length * a1;
             end
 
             indRadius = findStructName(obj.OptimizationParameters, obj.RadiusName);
@@ -125,10 +126,10 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
                 a2 = y(obj.a2DOFs);
                 lambda = y(obj.couplingDOFs);
                 R = obj.CouplingInterface1.Radius;
-                dedx(obj.a2DOFs, indRadius) = 1/R*obj.Sgn2*obj.CouplingInterface2.CouplingMatrix * obj.MaterialParameter * obj.Region2.Length * lambda;
-                dedx(obj.couplingDOFs, indRadius) = 1/R*obj.Sgn2*obj.CouplingInterface2.CouplingMatrix' * obj.MaterialParameter * obj.Region2.Length * a2;
                 dedx(obj.a1DOFs, indRadius) = 1/R*obj.Sgn1*obj.CouplingInterface1.CouplingMatrix * obj.MaterialParameter * obj.Region1.Length * lambda;
-                dedx(obj.couplingDOFs, indRadius) = dedx(obj.couplingDOFs, indRadius) + 1/R*obj.Sgn1*obj.CouplingInterface1.CouplingMatrix' * obj.MaterialParameter * obj.Region1.Length * a1;
+                dedx(obj.a2DOFs, indRadius) = 1/R*obj.Sgn2*obj.CouplingInterface2.CouplingMatrix * obj.MaterialParameter * obj.Region2.Length * lambda;
+                dedx(obj.couplingDOFs, indRadius) = 1/R*obj.Sgn1*obj.CouplingInterface1.CouplingMatrix' * obj.MaterialParameter * obj.Region1.Length * a1 + ...
+                                                    1/R*obj.Sgn2*obj.CouplingInterface2.CouplingMatrix' * obj.MaterialParameter * obj.Region2.Length * a2;
             end
         end
 

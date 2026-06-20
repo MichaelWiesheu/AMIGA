@@ -253,7 +253,7 @@ classdef CPL_AirGapElement < EQS_Element
         end
 
         function setRotationAngle(obj, angleRad)
-            obj.CouplingInterface2.setRotationAngle(angleRad);
+            obj.CouplingInterface1.setRotationAngle(angleRad);
             % rotate region
             obj.Region1.RotationAngle = angleRad;
         end
@@ -272,13 +272,13 @@ classdef CPL_AirGapElement < EQS_Element
             
             % CouplingMatrix 2 may change with rotation angle
             Knonlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
-            Knonlin(obj.a2DOFs, obj.internalDOFs) = obj.CouplingInterface2.CouplingMatrix*obj.C2*obj.Region2.Length;
-            Knonlin(obj.internalDOFs, obj.a2DOFs) = obj.D2'*obj.CouplingInterface2.CouplingMatrix'*obj.Region2.Length;
+            Knonlin(obj.a1DOFs, obj.internalDOFs) = obj.CouplingInterface1.CouplingMatrix*obj.C1*obj.Region1.Length;
+            Knonlin(obj.internalDOFs, obj.a1DOFs) = obj.D1'*obj.CouplingInterface1.CouplingMatrix'*obj.Region1.Length;
 
             if nargout == 2
                 Klin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
-                Klin(obj.a1DOFs, obj.internalDOFs) = obj.CouplingInterface1.CouplingMatrix*obj.C1*obj.Region1.Length;
-                Klin(obj.internalDOFs, obj.a1DOFs) = obj.D1'*obj.CouplingInterface1.CouplingMatrix'*obj.Region1.Length;
+                Klin(obj.a2DOFs, obj.internalDOFs) = obj.CouplingInterface2.CouplingMatrix*obj.C2*obj.Region2.Length;
+                Klin(obj.internalDOFs, obj.a2DOFs) = obj.D2'*obj.CouplingInterface2.CouplingMatrix'*obj.Region2.Length;
                 Klin(obj.internalDOFs, obj.internalDOFs) = -obj.KF;
             end
         end
@@ -328,7 +328,7 @@ classdef CPL_AirGapElement < EQS_Element
             else
                 values = interp1(obj.Solution.Time, obj.Solution.Values', t)';
             end
-            figure;
+            figure(42);
 
             cosValues1 = values((mod(obj.HarmonicIndices, 4) == 1));
             sinValues1 = values((mod(obj.HarmonicIndices, 4) == 2));

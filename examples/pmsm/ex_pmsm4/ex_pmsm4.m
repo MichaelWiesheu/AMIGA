@@ -136,9 +136,8 @@ hold on
 angleShift = 180/12;    % rotor is shifted in comparison to reference
 plot(angles+angleShift, Torques);
 
-% a = readtable("loadless2.dat");
-a = readtable("load2.dat");
-plot(a.phi, a.M);
+resFEMAG = readtable("load2.dat");
+plot(resFEMAG.phi, resFEMAG.M);
 
 xlabel("Angle");
 ylabel("Torque (Nm)");
@@ -146,7 +145,7 @@ ylim([0, 4]);
 title("Torque");
 legend(["Matlab", "FEMAG"])
 
-assert (abs(mean(Torques) - mean(a.M)) < 0.01);
+assert (abs(mean(Torques) - mean(resFEMAG.M)) < 0.01);
 
 %% Transient simulation
 % nSteps = 40;

@@ -46,6 +46,7 @@ classdef CPL_AirGapElementRed < CPL_AirGapElement
             obj.Solution.Values = zeros(obj.NumberInt, numel(ts));
             art = ys(obj.a1DOFs, :);
             ast = ys(obj.a2DOFs, :);
+            obj.Region1.Solution.RotationAngle = zeros(1, numel(ts));
             for iValue = 1:numel(ts)
                 t = ts(iValue);
                 if ~isempty(obj.RotationFunction)

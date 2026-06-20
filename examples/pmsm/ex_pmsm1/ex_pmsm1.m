@@ -95,6 +95,7 @@ PhaseV.CircuitInterface.plotWindingCurrent();
 PhaseW.CircuitInterface.plotWindingCurrent();
 
 %% Magnetic Flux Density
+Motor.setRotationAngle(15, "deg");
 Motor.solveStatic();
 Motor.plotMagneticFluxDensity();
 

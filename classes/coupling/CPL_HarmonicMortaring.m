@@ -110,7 +110,7 @@ classdef CPL_HarmonicMortaring < EQS_Element
         end
 
         function setRotationAngle(obj, angleRad)
-            obj.CouplingInterface2.setRotationAngle(angleRad);
+            obj.CouplingInterface1.setRotationAngle(angleRad);
             % rotate region
             obj.Region1.RotationAngle = angleRad;
         end
@@ -128,12 +128,13 @@ classdef CPL_HarmonicMortaring < EQS_Element
             end
             % Nonlinear because matrix can change with rotation angle
             Knonlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
-            Knonlin(obj.a2DOFs, obj.couplingDOFs) = obj.Sgn2*obj.CouplingInterface2.CouplingMatrix * obj.MaterialParameter * obj.Region2.Length;
-            Knonlin(obj.couplingDOFs, obj.a2DOFs) = obj.Sgn2*obj.CouplingInterface2.CouplingMatrix' * obj.MaterialParameter * obj.Region2.Length;
+            Knonlin(obj.a1DOFs, obj.couplingDOFs) = obj.Sgn1*obj.CouplingInterface1.CouplingMatrix * obj.MaterialParameter * obj.Region1.Length;
+            Knonlin(obj.couplingDOFs, obj.a1DOFs) = obj.Sgn1*obj.CouplingInterface1.CouplingMatrix' * obj.MaterialParameter * obj.Region1.Length;
+
             if nargout == 2
                 Klin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
-                Klin(obj.a1DOFs, obj.couplingDOFs) = obj.Sgn1*obj.CouplingInterface1.CouplingMatrix * obj.MaterialParameter * obj.Region1.Length;
-                Klin(obj.couplingDOFs, obj.a1DOFs) = obj.Sgn1*obj.CouplingInterface1.CouplingMatrix' * obj.MaterialParameter * obj.Region1.Length;
+                Klin(obj.a2DOFs, obj.couplingDOFs) = obj.Sgn2*obj.CouplingInterface2.CouplingMatrix * obj.MaterialParameter * obj.Region2.Length;
+                Klin(obj.couplingDOFs, obj.a2DOFs) = obj.Sgn2*obj.CouplingInterface2.CouplingMatrix' * obj.MaterialParameter * obj.Region2.Length;
             end
         end
 
@@ -161,7 +162,7 @@ classdef CPL_HarmonicMortaring < EQS_Element
                     obj.setRotationAngle(obj.RotationFunction(t));
                     obj.Region1.Solution.RotationAngle(iT) = obj.RotationFunction(t);
                 end
-                obj.Solution.Torque(iT) = -obj.MaterialParameter*a2(:,iT)'*obj.CouplingInterface2.CouplingMatrixDer*obj.Solution.Values(:,iT)*obj.Region2.Length*obj.Region2.Symmetry;
+                obj.Solution.Torque(iT) = obj.MaterialParameter*a1(:,iT)'*obj.CouplingInterface1.CouplingMatrixDer*obj.Solution.Values(:,iT)*obj.Region1.Length*obj.Region1.Symmetry;
             end
         end
 
@@ -190,15 +191,15 @@ classdef CPL_HarmonicMortaring < EQS_Element
             end
             xlims = [min(obj.CouplingInterface1.HarmonicsAll)-1, max(obj.CouplingInterface1.HarmonicsAll)+1];
             subplot(2,1,1)
-            bar(obj.CouplingInterface1.HarmonicsSin, sinValues);
-            xticks(obj.CouplingInterface1.HarmonicsSin);
-            xlim(xlims);
-            title("Sin Values");
-            subplot(2,1,2)
             bar(obj.CouplingInterface1.HarmonicsCos, cosValues);
             xticks(obj.CouplingInterface1.HarmonicsCos);
             xlim(xlims);
             title("Cos Values");
+            subplot(2,1,2)
+            bar(obj.CouplingInterface1.HarmonicsSin, sinValues);
+            xticks(obj.CouplingInterface1.HarmonicsSin);
+            xlim(xlims);
+            title("Sin Values");
         end
     end
 end

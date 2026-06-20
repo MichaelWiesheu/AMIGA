@@ -162,7 +162,7 @@ for iBar = 1:7
 end
 
 %% Transient Simulation of Motor Startup (takes some time)
-tSpan = [0, 0.025];
+tSpan = [0, 0.25];
 opts.Step = 5e-4;
 MotorSim.solveTransient(tSpan, [], @odeIE_sys, opts);
 

@@ -57,48 +57,49 @@ classdef ROT_HarmonicMortaring < CPL_HarmonicMortaring
 
         function [Knonlin, Klin] = StiffnessMatrix(obj, t, y)
             % Nonlinear because matrix can change with rotation angle
-            if y(obj.thetaDOF) ~= obj.CouplingInterface2.RotationAngle
+            if y(obj.thetaDOF) ~= obj.CouplingInterface1.RotationAngle
                 obj.setRotationAngle(y(obj.thetaDOF));
             end
             Knonlin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
-            Knonlin(obj.a2DOFs, obj.couplingDOFs) = obj.Sgn2*obj.CouplingInterface2.CouplingMatrix *obj.MaterialParameter*obj.Region2.Length;
-            Knonlin(obj.couplingDOFs, obj.a2DOFs) = obj.Sgn2*obj.CouplingInterface2.CouplingMatrix'*obj.MaterialParameter*obj.Region2.Length;
+            Knonlin(obj.a1DOFs, obj.couplingDOFs) = obj.Sgn1*obj.CouplingInterface1.CouplingMatrix *obj.MaterialParameter*obj.Region1.Length;
+            Knonlin(obj.couplingDOFs, obj.a1DOFs) = obj.Sgn1*obj.CouplingInterface1.CouplingMatrix'*obj.MaterialParameter*obj.Region1.Length;
+                
             if nargout == 2
-                Klin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
-                Klin(obj.a1DOFs, obj.couplingDOFs) = obj.Sgn1*obj.CouplingInterface1.CouplingMatrix *obj.MaterialParameter*obj.Region1.Length;
-                Klin(obj.couplingDOFs, obj.a1DOFs) = obj.Sgn1*obj.CouplingInterface1.CouplingMatrix'*obj.MaterialParameter*obj.Region1.Length;
+                Klin = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);    
+                Klin(obj.a2DOFs, obj.couplingDOFs) = obj.Sgn2*obj.CouplingInterface2.CouplingMatrix *obj.MaterialParameter*obj.Region2.Length;
+                Klin(obj.couplingDOFs, obj.a2DOFs) = obj.Sgn2*obj.CouplingInterface2.CouplingMatrix'*obj.MaterialParameter*obj.Region2.Length;
                 Klin(obj.thetaDOF, obj.omegaDOF) = -1;
                 Klin(obj.omegaDOF, obj.omegaDOF) = obj.FrictionCoefficient;
             end
         end
 
         function [Fnonlin, Flin] = ForceVector(obj, t, y)
-            if y(obj.thetaDOF) ~= obj.CouplingInterface2.RotationAngle
+            if y(obj.thetaDOF) ~= obj.CouplingInterface1.RotationAngle
                 obj.setRotationAngle(y(obj.thetaDOF));
             end
-            Tem = - y(obj.a2DOFs)'*obj.CouplingInterface2.CouplingMatrixDer*y(obj.couplingDOFs)*obj.MaterialParameter*obj.Region2.Length*obj.Symmetry;
-            Fnonlin = sparse(obj.NumberDOFext+obj.NumberDOF, 1);
+            Tem = y(obj.a1DOFs)'*obj.CouplingInterface1.CouplingMatrixDer*y(obj.couplingDOFs)*obj.MaterialParameter*obj.Region1.Length*obj.Symmetry;
+            Fnonlin = zeros(obj.NumberDOFext+obj.NumberDOF, 1);
             Fnonlin(end) = - Tem + obj.LoadFunction(t);
             if nargout == 2
-                Flin = sparse(obj.NumberDOFext+obj.NumberDOF, 1);
+                Flin = zeros(obj.NumberDOFext+obj.NumberDOF, 1);
             end
         end
 
         function J = JacobianMatrix(obj, t, y)
-            if y(obj.thetaDOF) ~= obj.CouplingInterface2.RotationAngle
+            if y(obj.thetaDOF) ~= obj.CouplingInterface1.RotationAngle
                 obj.setRotationAngle(y(obj.thetaDOF));
             end
-            a2 = y(obj.a2DOFs);
+            a1 = y(obj.a1DOFs);
             lambda = y(obj.couplingDOFs);
-            Gstder = obj.CouplingInterface2.CouplingMatrixDer*obj.MaterialParameter*obj.Region2.Length;
-            Gstder2 = obj.CouplingInterface2.CouplingMatrixDer2*obj.MaterialParameter*obj.Region2.Length;
+            Grtder = obj.CouplingInterface1.CouplingMatrixDer*obj.MaterialParameter*obj.Region1.Length;
+            Grtder2 = obj.CouplingInterface1.CouplingMatrixDer2*obj.MaterialParameter*obj.Region1.Length;
 
             J = sparse(obj.NumberDOFext+obj.NumberDOF, obj.NumberDOFext+obj.NumberDOF);
-            J(obj.a2DOFs, obj.thetaDOF) =        obj.Sgn2*Gstder*lambda;
-            J(obj.couplingDOFs, obj.thetaDOF) =  obj.Sgn2*Gstder'*a2;
-            J(obj.omegaDOF, obj.a2DOFs) =        (Gstder*lambda)'*obj.Symmetry;
-            J(obj.omegaDOF, obj.couplingDOFs) =  a2'*Gstder*obj.Symmetry;
-            J(obj.omegaDOF, obj.thetaDOF) =      a2'*Gstder2*lambda*obj.Symmetry;
+            J(obj.a1DOFs, obj.thetaDOF) =        obj.Sgn1*Grtder*lambda;
+            J(obj.couplingDOFs, obj.thetaDOF) =  obj.Sgn1*Grtder'*a1;
+            J(obj.omegaDOF, obj.a1DOFs) =        -(Grtder*lambda)'*obj.Symmetry;
+            J(obj.omegaDOF, obj.couplingDOFs) =  -a1'*Grtder*obj.Symmetry;
+            J(obj.omegaDOF, obj.thetaDOF) =      -a1'*Grtder2*lambda*obj.Symmetry;
         end
 
         function postprocess(obj, ts, ys, ~)
@@ -119,7 +120,7 @@ classdef ROT_HarmonicMortaring < CPL_HarmonicMortaring
                 a2i = a2(:, iVal);
                 lambdai = obj.Solution.Values(:, iVal);
                 obj.setRotationAngle(obj.Solution.Theta(iVal));
-                obj.Solution.Torque(iVal) = -obj.MaterialParameter*a2i'*obj.CouplingInterface2.CouplingMatrixDer*lambdai*obj.Region2.Length*obj.Symmetry;
+                obj.Solution.Torque(iVal) = obj.MaterialParameter*a1i'*obj.CouplingInterface1.CouplingMatrixDer*lambdai*obj.Region1.Length*obj.Symmetry;
             end
         end
 

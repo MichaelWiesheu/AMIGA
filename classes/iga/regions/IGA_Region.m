@@ -804,10 +804,11 @@ classdef IGA_Region < EQS_System
             arguments
                 obj 
                 args.FontSize = 14; 
+                args.Color = "black";
             end
             for iBnd = 1:numel(obj.PatchBoundaries)
                 x = nrbeval(obj.Geometry(obj.PatchBoundaries(iBnd).patches).boundary(obj.PatchBoundaries(iBnd).faces).nurbs, 0.5);
-                text(x(1), x(2), num2str(iBnd), "HorizontalAlignment", "center", "VerticalAlignment", "middle", "FontSize", args.FontSize);
+                text(x(1), x(2), num2str(iBnd), "HorizontalAlignment", "center", "VerticalAlignment", "middle", "FontSize", args.FontSize, "Color", args.Color);
             end
         end
 
@@ -815,10 +816,12 @@ classdef IGA_Region < EQS_System
             arguments
                 obj 
                 args.FontSize = 14; 
+                args.Color = "black";
             end
+            
             for iInt = 1:numel(obj.PatchInterfaces)
                 x = nrbeval(obj.Geometry(obj.PatchInterfaces(iInt).patch1).boundary(obj.PatchInterfaces(iInt).side1).nurbs, 0.5);
-                text(x(1), x(2), num2str(iInt), "HorizontalAlignment", "center", "VerticalAlignment", "middle", "FontSize", args.FontSize);
+                text(x(1), x(2), num2str(iInt), "HorizontalAlignment", "center", "VerticalAlignment", "middle", "FontSize", args.FontSize, "Color", args.Color);
             end
         end
 

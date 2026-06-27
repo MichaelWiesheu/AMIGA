@@ -30,12 +30,10 @@ classdef IGA_RegionMechanical < IGA_Region
                 scalar_spaces_mech = cell (obj.Meshes.msh_patch{iPatch}.rdim, 1);
                 for idim = 1:obj.Meshes.msh_patch{iPatch}.rdim
                     scalar_spaces_mech{idim} = sp_bspline(knots, obj.FormFunctionDegree, obj.Meshes.msh_patch{iPatch});
-                    % scalar_spaces_mech{idim} = sp_nurbs(obj.Geometry(iPatch).nurbs, obj.Meshes.msh_patch{iPatch});
                 end
                 spaces{iPatch} = sp_vector(scalar_spaces_mech, obj.Meshes.msh_patch{iPatch});
 
                 obj.SpacesEval{iPatch}  = sp_precompute(spaces{iPatch}, obj.MeshesEval{iPatch}, 'value', true, 'gradient', true);
-                % obj.SpacesEval{iPatch} = reorder2Dspaces(obj.SpacesEval{iPatch});
                 progressbar(iPatch/obj.NumberPatches);
             end
             obj.Spaces  = sp_multipatch(spaces, obj.Meshes, obj.PatchInterfaces, obj.BoundaryInterfaces);
@@ -60,8 +58,6 @@ classdef IGA_RegionMechanical < IGA_Region
                 obj.Solution.EvaluationUy = postprocess_mechanical(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "DisplacementY");
                 obj.Solution.EvaluationStrain = postprocess_mechanical(obj.EvaluationSpace, ys(obj.EvaluationSpace.gnum, :), "Strain");
             end
-
-
         end
 
         function plotScalar(obj, value, t, args)
@@ -150,6 +146,8 @@ classdef IGA_RegionMechanical < IGA_Region
                 args.DisplacementScaling = 0;
                 args.cLimits = [-Inf, Inf];
             end
+            obj.checkRotationUpdate(t);
+            obj.checkPlotValues();
             obj.plotScalar("StressVonMises", t, "FlattenPlot", true, "DisplacementScaling", args.DisplacementScaling, "Scaling", 1e-6);
             hold on
             obj.plotBoundary(t, "FigureName", "StressVonMises", "ValueName", "StressVonMises", "ColorInterfaces", [1,1,1]*0.3, "DisplacementScaling", args.DisplacementScaling);
@@ -241,6 +239,10 @@ classdef IGA_RegionMechanical < IGA_Region
                 args.StoreName = "Geometry";
                 args.FocusFigure (1,1) logical = true;
                 args.DisplacementScaling = 0;
+            end
+            obj.checkRotationUpdate(t);
+            if args.DisplacementScaling ~= 0
+                obj.checkPlotValues();
             end
             
             obj.plotRegions(t, "FigureName", args.FigureName, "ValueName", args.ValueName, "StoreName", args.StoreName, "FocusFigure", args.FocusFigure, "DisplacementScaling", args.DisplacementScaling);

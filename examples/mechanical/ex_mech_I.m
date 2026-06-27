@@ -7,18 +7,24 @@ addpath(genpath("../../"))
 [srfRotor, regionsRotor, boundariesRotor, paramsRotor, mag] = GEO_IPMrotor_I_1(preview=false);
 
 %%
-% srfRotor = srfRotor([regionsRotor.Iron, regionsRotor.Magnet1, regionsRotor.Magnet2, regionsRotor.Magnet3, regionsRotor.Magnet4, regionsRotor.Magnet5, regionsRotor.Magnet6]);
-srfRotor = srfRotor([regionsRotor.Iron, regionsRotor.Magnet1]);
+srfMech = srfRotor([regionsRotor.Iron, regionsRotor.Magnet1]);
+[geometry, boundaries, interfaces] = mp_geo_load(srfMech);
+% fix connectivity for magnet -> add two more boundaries instead of common interface
+boundaries(21).nsides = 1;
+boundaries(21).patches = 9;
+boundaries(21).faces = 2;
+boundaries(22).nsides = 1;
+boundaries(22).patches = 11;
+boundaries(22).faces = 1;
+interfaces(11) = [];
+subdomains = [];
+save("srfMech.mat", "geometry", "boundaries", "interfaces", "subdomains");
 
 %%
-Rotor = IGA_RegionMechanical([2,2], [2,2], 0.1);
-% TBD right now, only hard coded internally working to moveInterfacesToBoundary
+Rotor = IGA_RegionMechanical([5,5], [3,3], 0.1);
 regions.Iron = 1:10;
 regions.Magnet = 11;
-Rotor.importSurface(srfRotor, regions)
-% Rotor.moveInterfaceToBoundary(11)
-% Rotor.generateMeshes();
-% Rotor.generateSpaces();
+Rotor.importSurface('srfMech.mat', regions)
 
 %%
 Rotor.resetMaterials();
@@ -31,19 +37,21 @@ Rotor.resetBoundaryConditions();
 BCdirichlet = IGA_BCdirichlet(Rotor, 16);
 BCperiodicNormal = IGA_BCperiodicNormal(Rotor, [17,12], [14,1]);
 
-% BCdirichlet = IGA_BCdirichlet(Rotor, [13,27,41,55,69,83]);
-
 %%
 IronCore.resetExcitations();
 Magnet.resetExcitations();
 
-EXC_CentrifugalForce(IronCore, 1, 15000);
-EXC_CentrifugalForce(Magnet, 2, 15000);
+n = 15000;
+omega = 2*pi*n/60;
+EXC_CentrifugalForce(IronCore, 1, omega);
+EXC_CentrifugalForce(Magnet, 2, omega);
 
 %%
 Rotor.solveStatic();
 
 %%
-Rotor.plotScalar("Displacement", 0, "DisplacementScaling", 1)
-% Rotor.plotScalar("Displacement", 0, "FigureName", "Displacement", "ValueName", "Test");
+Rotor.plotScalar("Displacement", 0, "DisplacementScaling", 100);
+
+%%
+Rotor.plotStressVonMises("cLimits", [0, 200], "DisplacementScaling", 100);
 

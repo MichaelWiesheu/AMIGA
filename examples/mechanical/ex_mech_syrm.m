@@ -5,7 +5,7 @@ addpath(genpath("../../"))
 
 %% Mechanical 
 % Geometry
-[srfRotor, regionsRotor, boundariesRotor, paramsRotor] = GEO_SyRMrotor_2(preview=false, BN=4, WOB=1e-3, CW=2e-3, BW=2e-3);
+[srfRotor, regionsRotor, boundariesRotor, paramsRotor] = GEO_SyRMrotor_2(preview=false, BN=4, WOB=1e-3, CW=2.5e-3, BW=3e-3, R1=4e-4, R2=5e-4);
 % Discretization
 RotorMech = IGA_RegionMechanical([5,5], [2,2], 0.1);
 RotorMech.importSurface(srfRotor, regionsRotor, boundariesRotor);

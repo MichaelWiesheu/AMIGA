@@ -22,12 +22,9 @@ IGA_BCantiPeriodic(RotorField, 3, 4);
 
 %% Rotor Circuit
 % estimated end ring values
-% Rring = 0.8e-6;
-% Radd = 5e-6;
-% Lring = 3e-8; 
-Rring = 1e-6;
-Radd = 4e-6;
-Lring = 3.5e-8; 
+Rring = 0.6e-6;
+Rbar = 4e-6;
+Lring = 2.7e-8;
 
 RotorCircuit = MNA();
 RotorCircuit.addNodes(1:35);
@@ -36,14 +33,14 @@ for iBar = 1:6
     RotorCircuit.addElement(MNA_Inductor(Lring), [5*(iBar-1)+4, 5*(iBar-1)+6]);    % Upper ring
     RotorCircuit.addElement(MNA_Resistor(Rring), [5*(iBar-1)+3, 5*(iBar-1)+5]);    % Lower ring
     RotorCircuit.addElement(MNA_Inductor(Lring), [5*(iBar-1)+5, 5*(iBar-1)+8]);    % Upper ring
-    RotorCircuit.addElement(MNA_Resistor(Radd),  [5*(iBar-1)+2, 5*(iBar-1)+3]);    % Additional resistance
+    RotorCircuit.addElement(MNA_Resistor(Rbar),  [5*(iBar-1)+2, 5*(iBar-1)+3]);    % Additional resistance
 end
 % close ring
 RotorCircuit.addElement(MNA_Resistor(Rring), [31, 34]);
 RotorCircuit.addElement(MNA_Inductor(Lring), [34, 3]);
 RotorCircuit.addElement(MNA_Resistor(Rring), [33, 35]);
 RotorCircuit.addElement(MNA_Inductor(Lring), [35, 1]);
-RotorCircuit.addElement(MNA_Resistor(Radd),  [32, 33]);
+RotorCircuit.addElement(MNA_Resistor(Rbar),  [32, 33]);
 
 BarPatches = [4:8,11,14,17];
 for iBar = 1:7

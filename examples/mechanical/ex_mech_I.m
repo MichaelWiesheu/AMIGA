@@ -50,8 +50,8 @@ EXC_CentrifugalForce(Magnet, 2, omega);
 Rotor.solveStatic();
 
 %%
-Rotor.plotScalar("Displacement", 0, "DisplacementScaling", 100);
+Rotor.plotScalar("Displacement", 0, "DisplacementScaling", 1e2);
 
 %%
-Rotor.plotStressVonMises("cLimits", [0, 200], "DisplacementScaling", 100);
+Rotor.plotStressVonMises("cLimits", [0, 200], "DisplacementScaling", 1e2);
 

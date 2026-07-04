@@ -56,6 +56,7 @@ classdef MONA_Nodes < MONA_Element
         function nodesIndices = getNodeIndices(obj, nodeNumber)
             [~, ~, nodesIndices] = intersect(nodeNumber, obj.NodeNumbers, 'stable');
             nodesIndices = reshape(nodesIndices, 1, []);
+            assert(numel(nodeNumber) == numel(nodesIndices), 'MONA_Nodes: You are trying to access a node which has not been added!');
         end
 
         %%%%%%%% element equations: Nodes have no contribution

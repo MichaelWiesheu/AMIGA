@@ -181,7 +181,7 @@ classdef FEM_RegionMagnetic < FEM_Region
                         PlotValue = mat.getDemagnetization(Bx, By, xEval, yEval);
                 end
                 xRot = [xEval, yEval]*[cos(obj.PlotAngle), sin(obj.PlotAngle); -sin(obj.PlotAngle), cos(obj.PlotAngle)];
-                obj.PlotTool.setScalar(args.FigureName, args.ValueName, args.StoreName, region, "XData", xRot(:,1), ...
+                obj.PlotTool.setScalar(args.FigureName, args.ValueName, args.StoreName, region, "XData", xRot(:,1) + obj.PlotTranslation, ...
                     "YData", xRot(:,2), "ZData", PlotValue, "CData", PlotValue, "flat", args.FlattenPlot, "absolute", args.AbsoluteValues, "scaling", args.Scaling);
             end
 
@@ -247,7 +247,7 @@ classdef FEM_RegionMagnetic < FEM_Region
                         [PlotValueU, PlotValueV] = mat.getRemanence(xEval, yEval);
                 end
                 xRot = [xEval, yEval]*[cos(obj.PlotAngle), sin(obj.PlotAngle); -sin(obj.PlotAngle), cos(obj.PlotAngle)];
-                obj.PlotTool.setVector(args.FigureName, args.ValueName, args.StoreName, region, "XData", xRot(:,1), ...
+                obj.PlotTool.setVector(args.FigureName, args.ValueName, args.StoreName, region, "XData", xRot(:,1) + obj.PlotTranslation, ...
                     "YData", xRot(:,2), "UData", PlotValueU, "VData", PlotValueV, "Rotation", obj.RotationAngle);
             end
 
@@ -348,6 +348,7 @@ classdef FEM_RegionMagnetic < FEM_Region
                 end
                 
                 [xEval, yEval] = rotdata(xEval, yEval, obj.PlotAngle);
+                xEval = xEval + obj.PlotTranslation;
 
                 zEval = reshape(PlotValue, 3, [])';
                 v1 = [xEval(1,:)', yEval(1,:)', zEval(:,1)];

@@ -23,6 +23,7 @@ classdef FEM_Region < EQS_System
         PlotTool;
         RotationAngle = 0;      % current rotation angle of geometry
         PlotAngle = 0;          % angle when geometry was last plotted, if ~=RotationAngle, update plot points
+        Translation = 0, PlotTranslation = 0;      % current translation
     end
 
     methods (Abstract)
@@ -445,6 +446,9 @@ classdef FEM_Region < EQS_System
             maxVals = max(obj.Nodes, [], 1);
             xLength = maxVals(1) - minVals(1);
             yLength = maxVals(2) - minVals(2);
+            if xLength > 10 || yLength > 10
+                warning('FEM_Region: Your dimensions are larger than ten meter. Are you sure you did not forget a scaling factor when importing?');
+            end
             nx = ceil(sqrt(nVectors*xLength/yLength));
             ny = ceil(sqrt(nVectors*yLength/xLength));
             x = linspace(minVals(1) + xLength/(2*nx), maxVals(1) - xLength/(2*nx), nx);
@@ -549,6 +553,14 @@ classdef FEM_Region < EQS_System
                 obj.PlotAngle = obj.RotationAngle;
                 obj.NodesPlot = obj.Nodes*[cos(obj.PlotAngle), sin(obj.PlotAngle); -sin(obj.PlotAngle), cos(obj.PlotAngle)];
             end
+            if exist("t", "var") && isfield(obj.Solution, "Translation") && ~isscalar(obj.Solution.Translation)
+                obj.Translation = interp1(obj.Solution.Time, obj.Solution.Translation, t);
+            end
+            if obj.Translation ~= obj.PlotTranslation
+                obj.PlotTranslation = obj.Translation;
+                obj.NodesPlot(:,1) = obj.Nodes(:,1) + obj.Translation;
+            end
+
         end
     end
 end

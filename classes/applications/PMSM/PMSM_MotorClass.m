@@ -53,7 +53,8 @@ classdef PMSM_MotorClass < EQS_System
             arguments
                 obj 
                 t = 0;
-                args.nLevels = 20; 
+                args.nLevels = 20;
+                args.LineColor = "black";
             end
             if isscalar(obj.Solution.Time)
                 allValues = [obj.Rotor.Solution.Values; obj.Stator.Solution.Values];

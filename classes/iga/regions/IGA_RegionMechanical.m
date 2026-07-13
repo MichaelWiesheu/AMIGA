@@ -234,10 +234,10 @@ classdef IGA_RegionMechanical < IGA_Region
             arguments
                 obj
                 t = 0;
+                args.FocusFigure (1,1) logical = true;
                 args.FigureName = "Geometry";
                 args.ValueName = "Geometry";
                 args.StoreName = "Geometry";
-                args.FocusFigure (1,1) logical = true;
                 args.DisplacementScaling = 0;
             end
             obj.checkRotationUpdate(t);

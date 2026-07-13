@@ -5,7 +5,7 @@ addpath(genpath("../../../"));
 
 %% Rotor
 % Parameters
-paramsRotor.preview = false;
+paramsRotor.preview = true;
 paramsRotor.MA = 110;
 paramsRotor.RAG = 80.5e-3;
 paramsRotor.RRO = 80e-3;
@@ -17,6 +17,8 @@ paramsRotor.Symmetry = 8;
 tempParams = namedargs2cell(paramsRotor);
 % Geometry
 [srfRotor, regionsRotor, boundariesRotor, paramsRotor, magRotor] = GEO_IPMrotor_V_1(tempParams{:});
+
+%%
 % Discretization
 Rotor = IGA_RegionMagnetic([5, 5], [2,2], 0.12);
 Rotor.importSurface(srfRotor, regionsRotor, boundariesRotor);

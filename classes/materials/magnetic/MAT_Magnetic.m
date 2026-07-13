@@ -411,19 +411,9 @@ classdef MAT_Magnetic < MAT
             end
         end
 
-        function C = getCoenergyDensity(obj, Bx, By, x, y)
-            alpha = obj.MagnetizationDirection(x, y);
-            B = (Bx.^2 + By.^2).^0.5;
-            Bpar = Bx.*cos(alpha) + By.*sin(alpha);
-            % Bbot = -Bx.*sin(alpha) + By.*cos(alpha);
-            if obj.IsLinear
-                nu = obj.getReluctivity(B); 
-                % TBD FORMULA COENERGY WITH MAGNETS
-                C = 0.5.*nu.*(B.^2-obj.Remanence.^2) - obj.Coercivity.*(Bpar - obj.Remanence);
-            else
-                % TBD FORMULA COENERGY WITH MAGNETS or at least nonlinear without magnets
-                C = ppval(obj.HofBsplineInt, B) - ppval(obj.HofBsplineInt, obj.Remanence) - obj.Coercivity.*(Bpar - obj.Remanence);
-            end
+        function Ec = getCoenergyDensity(obj, Bx, By, x, y)
+            [Hx, Hy] = obj.getMagneticFieldStrength(Bx, By, x, y);
+            Ec = Hx.*Bx + Hy.*By - obj.getEnergyDensity(Bx, By, x, y);
         end
 
         function D = getDemagnetization(obj, Bx, By, x, y)

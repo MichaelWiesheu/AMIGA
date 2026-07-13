@@ -302,10 +302,14 @@ classdef IGA_Region < EQS_System
                 nrbRight = nrbextract(obj.Geometry(patchRight).nurbs, sideRight);
                 % check if mapping is reversed
                 tol = 1e-10;
-                if abs(vecnorm(nrbeval(nrbRight, 0)) - vecnorm(nrbeval(nrbLeft, 0))) < tol
+                pR1 = nrbeval(nrbRight, 0);
+                pL1 = nrbeval(nrbLeft, 0);
+                pL2 = nrbeval(nrbLeft, 1);
+                % radial symmetry || y-symmetry || x-symmetry
+                if abs(vecnorm(pR1) - vecnorm(pL1)) < tol || abs(pR1(1) - pL1(1)) < tol || abs(pR1(2) - pL1(2)) < tol
                     leftDofs = union(leftDofs, globalDOFsLeft, 'stable');
                     rightDofs = union(rightDofs, globalDOFsRight, 'stable');
-                elseif abs(vecnorm(nrbeval(nrbRight, 0)) - vecnorm(nrbeval(nrbLeft, 1))) < tol
+                elseif abs(vecnorm(pR1) - vecnorm(pL2)) < tol || abs(pR1(1) - pL2(1)) < tol || abs(pR1(2) - pL2(2)) < tol
                     leftDofs = union(leftDofs, globalDOFsLeft, 'stable');
                     rightDofs = union(rightDofs, flip(globalDOFsRight), 'stable');
                 else

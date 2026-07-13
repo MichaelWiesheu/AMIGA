@@ -346,9 +346,11 @@ classdef IGA_RegionMagnetic < IGA_Region
                 t (1,1) double = 0;
                 args.nLevels = 20;
                 args.LevelLimits = [];
+                args.LineColor = "black";
             end
             obj.plotGeometry(t, false, "FigureName", "MagneticPotentialLines", "ValueName", "MagneticPotentialLines", "StoreName", "Geometry");
-            obj.plotContour("MagneticVectorPotential", t, "FigureName", "MagneticPotentialLines", "filled", false, "nLevels", args.nLevels, "LevelLimits", args.LevelLimits);
+            obj.plotContour("MagneticVectorPotential", t, "FigureName", "MagneticPotentialLines", ...
+                "filled", false, "nLevels", args.nLevels, "LevelLimits", args.LevelLimits, "LineColor", args.LineColor);
         end
     end
 end

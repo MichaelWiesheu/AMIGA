@@ -70,8 +70,8 @@ classdef FOC_CurrentControl < EQS_Element
             obj.Solution.Time = ts;
             obj.Solution.IdRef = ys(1,:);
             obj.Solution.IqRef = ys(2,:);
-            obj.Solution.ErrD = ys(3,:);
-            obj.Solution.ErrQ = ys(4,:);
+            obj.Solution.ErrIntD = ys(3,:);
+            obj.Solution.ErrIntQ = ys(4,:);
             obj.Solution.VdRef = ys(5,:);
             obj.Solution.VqRef = ys(6,:);
         end
@@ -97,6 +97,15 @@ classdef FOC_CurrentControl < EQS_Element
             xlabel("Time (s)")
             legend(["Vd", "Vq"]);
             grid on
+
+            % subplot(3,3,1)
+            % hold on
+            % plot(obj.Solution.Time, obj.Solution.ErrIntD, "Color", TUDa_getColor("1b"), LineWidth=1.5);
+            % plot(obj.Solution.Time, obj.Solution.ErrIntQ, "Color", TUDa_getColor("3b"), LineWidth=1.5);
+            % ylabel("Error ")
+            % xlabel("Time (s)")
+            % legend(["Errd", "Errq"]);
+            % grid on
         end
     end
 end

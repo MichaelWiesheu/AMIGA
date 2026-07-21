@@ -914,11 +914,15 @@ classdef IGA_Region < EQS_System
                 args.PlotNumbers (1,1) logical = false;
                 args.Color = [0.5, 0.5, 0.5];
                 args.FontSize = 16;
+                args.Size = 30;
             end
             if ~isempty(obj.EvaluationMesh)
                 x = reshape(obj.EvaluationMesh.geo_map(1, :, :), 1, []);
                 y = reshape(obj.EvaluationMesh.geo_map(2, :, :), 1, []);
-                scatter(x, y, "filled", "MarkerFaceColor", args.Color);
+                xy =  [cos(obj.PlotAngle), -sin(obj.PlotAngle); sin(obj.PlotAngle), cos(obj.PlotAngle)]*[x;y];
+                x = xy(1,:); y = xy(2,:);
+
+                scatter(x, y, args.Size, "filled", "MarkerFaceColor", args.Color);
                 if args.PlotNumbers
                     text(x, y, " " + string(1:numel(x)), "HorizontalAlignment", "center", "VerticalAlignment", "middle", "FontSize", args.FontSize);
                 end

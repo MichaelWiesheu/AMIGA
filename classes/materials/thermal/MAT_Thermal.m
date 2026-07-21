@@ -64,12 +64,12 @@ classdef MAT_Thermal < MAT
             end
         end
 
-        function cp = setHeatCapacity(obj, cp)
-            obj.HeatCapacity = cp;
+        function setHeatCapacity(obj, cv)
+            obj.HeatCapacity = cv;
         end
 
-        function cp = getHeatCapacity(obj)
-            cp = obj.HeatCapacity;
+        function cv = getHeatCapacity(obj)
+            cv = obj.HeatCapacity;
         end
 
         function setConductivity(obj, kappa)

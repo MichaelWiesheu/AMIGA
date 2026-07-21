@@ -41,11 +41,11 @@ function solODE = odeIE(func, tspan, y0, opts)
 
         yk = solODE.y(:, ind_tk1-1);
         if isa(M, "function_handle")
-            solveFun = @(yk1) M(tk1,yk1)*(yk1-yk)/dT + func(tk1, yk1);
-            solveFunJac = @(yk1) M(tk1,yk1)/dT + Jac(tk1, yk1);
+            solveFun = @(yk1) M(tk1,yk1)*(yk1-yk)/dT - func(tk1, yk1);
+            solveFunJac = @(yk1) M(tk1,yk1)/dT - Jac(tk1, yk1);
         else
-            solveFun = @(yk1) M*(yk1-yk)/dT + func(tk1, yk1);
-            solveFunJac = @(yk1) M/dT + Jac(tk1, yk1);
+            solveFun = @(yk1) M*(yk1-yk)/dT - func(tk1, yk1);
+            solveFunJac = @(yk1) M/dT - Jac(tk1, yk1);
         end
 
         % solve = @(x) deal(solveFun(x), solveFunJac(x));

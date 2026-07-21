@@ -30,7 +30,7 @@ function [srf, regions, boundaries, params] = GEO_AFMstator(params)
     x3 = wst/2;
     x4 = x3 + params.PT;
     y4 = hs1 + params.PT;
-    x5 = x4 + wc
+    x5 = x4 + wc;
     x6 = x5+ params.BW0;
     y5 = y4 + dc;
     y6 = y5 + params.PT;
@@ -102,11 +102,11 @@ function [srf, regions, boundaries, params] = GEO_AFMstator(params)
     end
     
 
-    %srf = numel(srf);
+    nsrf = numel(srf);
     boundaries.Periodic1.patches = [1,2,3,4];
     %boundaries.Periodic1.sides = [3,3,3,3];
     boundaries.Periodic1.sides = [1,1,1,1];
-    boundaries.Periodic2.patches = [427,428,426,429];
+    boundaries.Periodic2.patches = nsrf - [5,4,6,3];
     boundaries.Periodic2.sides = [2,2,2,2];
 
     if (params.preview)

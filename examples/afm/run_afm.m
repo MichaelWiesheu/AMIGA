@@ -1,7 +1,7 @@
 clear all; close all; clc;
 restoredefaultpath;
 
-addpath(genpath("../../../amiga"));
+addpath(genpath("C:\Users\pagnozzi\Documents\matlab_AMIGA"));
 
 %% Rotor
 afm_rt();
@@ -10,8 +10,8 @@ Rotor.importGMSH_m(msh);
 % Materials
 Rotor.resetMaterials();
 RotorCore = MAT_M27(Rotor, 3, "LaminationThickness", 0.5e-3);
-Magnet1 = MAT_Magnetic(Rotor, 1, "MagnetizationDirection", pi/2, "Remanence", 1.0, "RelativePermeability", 1.05, "PlotColor", TUDa_getColor("3d"));
-Magnet2 = MAT_Magnetic(Rotor, 2, "MagnetizationDirection", -pi/2, "Remanence", 1.0, "RelativePermeability", 1.05, "PlotColor", TUDa_getColor("3d"));
+Magnet1 = MAT_Magnetic(Rotor, 1, "MagnetizationDirection", pi/2, "Remanence", 1.27, "RelativePermeability", 1.05, "PlotColor", TUDa_getColor("3d"));
+Magnet2 = MAT_Magnetic(Rotor, 2, "MagnetizationDirection", -pi/2, "Remanence", 1.27, "RelativePermeability", 1.05, "PlotColor", TUDa_getColor("3d"));
 RotorAir = MAT_Air(Rotor, 4);
 % Boundary Conditions
 Rotor.resetBoundaryConditions()

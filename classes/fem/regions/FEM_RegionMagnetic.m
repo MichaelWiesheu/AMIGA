@@ -1,7 +1,7 @@
 classdef FEM_RegionMagnetic < FEM_Region
 
     properties
-        PlotValuesNeedUpdate = true;
+        
     end
 
     methods

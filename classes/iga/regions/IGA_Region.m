@@ -10,8 +10,8 @@ classdef IGA_Region < EQS_System
         Length;                             % axial length
         Surface;                            % NURBS representation of single patches
         Geometry;                           % parametrization of the mapping to the physical domain and derivatives
-        PatchBoundaries;                         % information about the patches with an outer boundary
-        PatchInterfaces;                         % information about the connections between patches
+        PatchBoundaries;                    % information about the patches with an outer boundary
+        PatchInterfaces;                    % information about the connections between patches
         BoundaryInterfaces;                 % boundary information
         ControlPoints;                      % control points and weights
         NumberPatches;                      % patch counter
@@ -29,10 +29,11 @@ classdef IGA_Region < EQS_System
         Boundaries = struct('Name', {}, 'Patches', {}, 'Sides', {});
 
         % plotting
+        PlotTool;
         PlotResolution = [5, 5];
         RotationAngle = 0;      % current rotation angle of geometry
         PlotAngle = 0;          % angle when geometry was last plotted, if ~=RotationAngle, update plot points
-        PlotTool;
+        Translation = 0, PlotTranslation = 0;      % current translation
         PlotValuesNeedUpdate = true;
     end
 
@@ -388,7 +389,7 @@ classdef IGA_Region < EQS_System
                 plotPointsParam = {pointsX, pointsY};
                 obj.Geometry(iPatch).PlotPointsParam = plotPointsParam;
                 obj.Geometry(iPatch).PlotDimensions = [numel(pointsX), numel(pointsY)];
-                pnts = obj.getGeoPlotPoints(obj.Geometry(iPatch).nurbs, plotPointsParam, obj.PlotAngle);
+                pnts = obj.getGeoPlotPoints(obj.Geometry(iPatch).nurbs, plotPointsParam, obj.PlotAngle, obj.PlotTranslation);
                 obj.Geometry(iPatch).PlotPoints = pnts(:, 1);
                 % update interfaces
                 for iInt = 1:numel(obj.PatchInterfaces)
@@ -411,11 +412,11 @@ classdef IGA_Region < EQS_System
             end
         end
 
-        function updatePlotPoints(obj, rot)
+        function updatePlotPoints(obj, rot, xtran)
             for iPatch = 1:obj.NumberPatches
-                pnts = obj.getGeoPlotPoints(obj.Geometry(iPatch).nurbs, obj.Geometry(iPatch).PlotPointsParam, rot);
+                pnts = obj.getGeoPlotPoints(obj.Geometry(iPatch).nurbs, obj.Geometry(iPatch).PlotPointsParam, rot, xtran);
                 obj.Geometry(iPatch).PlotPoints = pnts(:, 1);
-                obj.Geometry(iPatch).PlotPointsVector = obj.getGeoPlotPoints(obj.Geometry(iPatch).nurbs, obj.Geometry(iPatch).PlotPointsVectorParam, rot);
+                obj.Geometry(iPatch).PlotPointsVector = obj.getGeoPlotPoints(obj.Geometry(iPatch).nurbs, obj.Geometry(iPatch).PlotPointsVectorParam, rot, xtran);
 
                 % update interfaces
                 for iInt = 1:numel(obj.PatchInterfaces)
@@ -454,7 +455,7 @@ classdef IGA_Region < EQS_System
                 % Points also directly on boundary
                 %paramPlotPoints = {linspace(0, 1, q1), linspace(0, 1, q2)};
                 obj.Geometry(iPatch).PlotPointsVectorParam = paramPlotPoints;
-                obj.Geometry(iPatch).PlotPointsVector = obj.getGeoPlotPoints(obj.Geometry(iPatch).nurbs, obj.Geometry(iPatch).PlotPointsVectorParam, obj.PlotAngle);
+                obj.Geometry(iPatch).PlotPointsVector = obj.getGeoPlotPoints(obj.Geometry(iPatch).nurbs, obj.Geometry(iPatch).PlotPointsVectorParam, obj.PlotAngle, obj.PlotTranslation);
                 obj.Geometry(iPatch).PlotDimensionsVector = size(obj.Geometry(iPatch).PlotPointsVector{1,1});
             end
         end
@@ -511,7 +512,7 @@ classdef IGA_Region < EQS_System
             end
             
             obj.plotRegions(t, "FigureName", args.FigureName, "ValueName", args.ValueName, "StoreName", args.StoreName, "FocusFigure", args.FocusFigure);
-            if (isstring(args.EdgeColor) && args.EdgeColor ~= "none") || (isfield(obj.PlotTool.LinesPlot, args.FigureName) && isfield(obj.PlotTool.LinesPlot.(args.FigureName), args.ValueName) && isfield(obj.PlotTool.LinesPlot.(args.FigureName).(args.ValueName) , "Mesh"))
+            if ~isstring(args.EdgeColor) || (isstring(args.EdgeColor) && args.EdgeColor ~= "none") || (isfield(obj.PlotTool.LinesPlot, args.FigureName) && isfield(obj.PlotTool.LinesPlot.(args.FigureName), args.ValueName) && isfield(obj.PlotTool.LinesPlot.(args.FigureName).(args.ValueName) , "Mesh"))
                 obj.plotMesh(t, "FigureName", args.FigureName, "ValueName", args.ValueName, "Color", args.EdgeColor);
             end
             
@@ -948,7 +949,7 @@ classdef IGA_Region < EQS_System
             progressbar('finished');
         end
 
-        function pnts = getGeoPlotPoints(~, nurbs, pts, rot)
+        function pnts = getGeoPlotPoints(~, nurbs, pts, rot, xtrans)
             if nargin <= 3
                 rot = 0;
             end
@@ -958,31 +959,31 @@ classdef IGA_Region < EQS_System
             F_geo = nrbeval(nurbs, {xpts, ypts});
             X = squeeze(F_geo(1, :, :))*cos(rot) - squeeze(F_geo(2, :, :))*sin(rot);
             Y = squeeze(F_geo(2, :, :))*cos(rot) + squeeze(F_geo(1, :, :))*sin(rot);
-            pnts{1, 1} = X;
+            pnts{1, 1} = X + xtrans;
             pnts{2, 1} = Y;
 
             bnd = nrbeval(nrbextract(nurbs, 1), ypts);
             X = bnd(1, :)*cos(rot) - bnd(2, :)*sin(rot);
             Y = bnd(2, :)*cos(rot) + bnd(1, :)*sin(rot);
-            pnts{1, 2} = X;
+            pnts{1, 2} = X + xtrans;
             pnts{2, 2} = Y;
 
             bnd = nrbeval(nrbextract(nurbs, 2), ypts);
             X = bnd(1, :)*cos(rot) - bnd(2, :)*sin(rot);
             Y = bnd(2, :)*cos(rot) + bnd(1, :)*sin(rot);
-            pnts{1, 3} = X;
+            pnts{1, 3} = X + xtrans;
             pnts{2, 3} = Y;
 
             bnd = nrbeval(nrbextract(nurbs, 3), xpts);
             X = bnd(1, :)*cos(rot) - bnd(2, :)*sin(rot);
             Y = bnd(2, :)*cos(rot) + bnd(1, :)*sin(rot);
-            pnts{1, 4} = X;
+            pnts{1, 4} = X + xtrans;
             pnts{2, 4} = Y;
 
             bnd = nrbeval(nrbextract(nurbs, 4), xpts);
             X = bnd(1, :)*cos(rot) - bnd(2, :)*sin(rot);
             Y = bnd(2, :)*cos(rot) + bnd(1, :)*sin(rot);
-            pnts{1, 5} = X;
+            pnts{1, 5} = X + xtrans;
             pnts{2, 5} = Y;
         end
 
@@ -1045,9 +1046,13 @@ classdef IGA_Region < EQS_System
             if exist("t", "var") && isfield(obj.Solution, "RotationAngle") && ~isscalar(obj.Solution.RotationAngle)
                 obj.RotationAngle = interp1(obj.Solution.Time, obj.Solution.RotationAngle, t);
             end
-            if obj.RotationAngle ~= obj.PlotAngle
-                obj.updatePlotPoints(obj.RotationAngle);
+            if exist("t", "var") && isfield(obj.Solution, "Translation") && ~isscalar(obj.Solution.Translation)
+                obj.Translation = interp1(obj.Solution.Time, obj.Solution.Translation, t);
+            end
+            if obj.RotationAngle ~= obj.PlotAngle || obj.Translation ~= obj.PlotTranslation
+                obj.updatePlotPoints(obj.RotationAngle, obj.Translation);
                 obj.PlotAngle = obj.RotationAngle;
+                obj.PlotTranslation = obj.Translation;
             end
         end
     end

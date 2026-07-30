@@ -81,7 +81,7 @@ classdef IGA_RegionMagnetic < IGA_Region
                     apatchPrime = interp1(obj.Solution.Time, obj.Solution.ValuesDer(dofs,:)', t)';
                 end
                 % evaluation always at unrotated geometry
-                pnts = obj.getGeoPlotPoints(obj.Geometry(patch).nurbs, obj.Geometry(patch).PlotPointsParam, 0);
+                pnts = obj.getGeoPlotPoints(obj.Geometry(patch).nurbs, obj.Geometry(patch).PlotPointsParam, 0, 0);
                 xEval = reshape(pnts{1,1}, [], 1); yEval = reshape(pnts{2,1}, [], 1);
                 % choose correct value
                 switch value
@@ -166,7 +166,7 @@ classdef IGA_RegionMagnetic < IGA_Region
                     apatchPrime = interp1(obj.Solution.Time, obj.Solution.ValuesDer(dofs,:)', t)';
                 end
                 % evaluation always at unrotated geometry
-                pnts = obj.getGeoPlotPoints(obj.Geometry(patch).nurbs, obj.Geometry(patch).PlotPointsParam, 0);
+                pnts = obj.getGeoPlotPoints(obj.Geometry(patch).nurbs, obj.Geometry(patch).PlotPointsParam, 0, 0);
                 xEval = reshape(pnts{1,1}, [], 1); yEval = reshape(pnts{2,1}, [], 1);
                 % choose correct value
                 switch value
@@ -268,7 +268,7 @@ classdef IGA_RegionMagnetic < IGA_Region
                     end
                 end
                 % evaluation always at unrotated geometry
-                pnts = obj.getGeoPlotPoints(obj.Geometry(patch).nurbs, obj.Geometry(patch).PlotPointsVectorParam, 0);
+                pnts = obj.getGeoPlotPoints(obj.Geometry(patch).nurbs, obj.Geometry(patch).PlotPointsVectorParam, 0, 0);
                 xEval = reshape(pnts{1,1}, [], 1); yEval = reshape(pnts{2,1}, [], 1);
                 % choose correct value
                 switch value

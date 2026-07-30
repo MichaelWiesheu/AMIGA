@@ -1,7 +1,7 @@
-clear all; close all; clc;
-restoredefaultpath
-
-addpath(genpath("../../../"));
+% clear all; close all; clc;
+% restoredefaultpath
+% 
+% addpath(genpath("../../../"));
 
 %% Rotor Field
 [srfRotor, regionsRotor, boundariesRotor, paramsRotor] = GEO_IMrotor_C_1(preview=false);

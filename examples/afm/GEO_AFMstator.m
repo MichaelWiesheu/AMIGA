@@ -104,7 +104,6 @@ function [srf, regions, boundaries, params] = GEO_AFMstator(params)
 
     nsrf = numel(srf);
     boundaries.Periodic1.patches = [1,2,3,4];
-    %boundaries.Periodic1.sides = [3,3,3,3];
     boundaries.Periodic1.sides = [1,1,1,1];
     boundaries.Periodic2.patches = nsrf - [5,4,6,3];
     boundaries.Periodic2.sides = [2,2,2,2];

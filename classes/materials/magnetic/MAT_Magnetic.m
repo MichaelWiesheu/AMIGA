@@ -293,7 +293,7 @@ classdef MAT_Magnetic < MAT
             obj.Solution.ValuesDer = yprime;
             
             % automatic postprocessing for energy/losses only for small problems
-            if numel(y) < 1e7 
+            if numel(y) < 5e7 
                 if obj.IsLaminatedZ
                     coeff = 1/12*obj.getConductivity()*obj.LaminationThickness^2;
                     obj.Solution.PowerLoss = - int_coeff_Bdot2(obj.Space, obj.Mesh, yprime, coeff, "length", obj.Region.Length);

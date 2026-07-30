@@ -5,9 +5,9 @@ classdef FEM_CouplingInterface_LIN < handle
         Region;                         % Region reference
         Boundaries;                     % Boundary numbers of region
         HarmonicsSin, HarmonicsCos;     % Used sin and cos values for coupling 
-        HarmonicsAll;                   % Union of sin/cos for efficient rotation evaluation
+        HarmonicsAll;                   % Union of sin/cos for efficient translation evaluation
         CouplingIndices;                % Indices for used sin/cos harmonics in all harmonics
-        ArcLength;                      % Interface Length
+        InterfaceLength;                % Interface Length
         % BoundarySpace;                  % not yet generally included: analytic formula   
         % BoundaryMesh;                   % not yet generally included: analytic formula       
         NumberBoundaryDOFs;             % Number of FEM dofs that are coupled
@@ -16,13 +16,13 @@ classdef FEM_CouplingInterface_LIN < handle
         CouplingMatrixFull;             % Unrotated Matrix of all sin/cos/sin/cos... harmonics
         CouplingMatrixInit;             % Unrotated Matrix of used sin/cos harmonics
         CouplingMatrix;                 % Rotated   Matrix of used sin/cos harmonics
-        CouplingMatrixDer;              % Derivative of CouplingMatrix w.r.t rotation angle
-        CouplingMatrixDer2;             % Second derivative of CouplingMatrix w.r.t rotation angle
+        CouplingMatrixDer;              % Derivative of CouplingMatrix w.r.t translation
+        CouplingMatrixDer2;             % Second derivative of CouplingMatrix w.r.t translation
 
-        Translation = 0;              % Angle shift for evaluation
-        TranslationMatrix;                 % Matrix to gain CouplingMatrix from CouplingMatrixInit
-        TranslationMatrixDer;              % Derivative of RotationMatrix w.r.t rotation angle
-        TranslationMatrixDer2;             % Second derivative of RotationMatrix w.r.t rotation angle
+        Translation = 0;                % translation shift for evaluation
+        TranslationMatrix;              % Matrix to gain CouplingMatrix from CouplingMatrixInit
+        TranslationMatrixDer;           % Derivative of TranslationMatrix w.r.t translation
+        TranslationMatrixDer2;          % Second derivative of TranslationMatrix w.r.t translation
     end
 
     methods (Access = public)
@@ -37,14 +37,14 @@ classdef FEM_CouplingInterface_LIN < handle
             nodeY = obj.Region.Nodes(obj.Boundaries.dofs, 2);
             obj.Ypos = mean(nodeY);
             if any(abs(nodeY-obj.Ypos) > 1e-5)
-                warning('FEM_CouplingInterface_LIN:Ypos', 'Coupling Interface Warning: Nodes might not lie on a circle! \t Min Radius: %.5f \t Max Radius: %.5f \n', min(nodeY), max(nodeY));
+                warning('FEM_CouplingInterface_LIN:Ypos', 'Nodes Ypos might not be the same! \t Min Ypos: %.5f \t Max Ypos: %.5f \n', min(nodeY), max(nodeY));
             end
 
-            obj.ArcLength = 0;
+            obj.InterfaceLength = 0;
             for iLine = 1:size(obj.Boundaries.lines, 1)
                 % Length between two successive nodes
                 L12 = vecnorm(obj.Region.Nodes(obj.Boundaries.lines(iLine, 2), :) - obj.Region.Nodes(obj.Boundaries.lines(iLine, 1), :));
-                obj.ArcLength = obj.ArcLength + L12;
+                obj.InterfaceLength = obj.InterfaceLength + L12;
             end
         end
 
@@ -68,7 +68,7 @@ classdef FEM_CouplingInterface_LIN < handle
             x2 = max(px1, px2);
 
             % integration:
-            nxl = obj.HarmonicsAll*2*pi/obj.ArcLength;
+            nxl = obj.HarmonicsAll*2*pi/obj.InterfaceLength;
             N = numel(nxl);
             intN1sin_nt = (-nxl.*(x1-x2).*cos(nxl.*x2) + sin(nxl.*x1) - sin(nxl.*x2))./(nxl.^2.*(x1-x2));
             intN2sin_nt = (nxl.*(x1-x2).*cos(nxl.*x1) - sin(nxl.*x1) + sin(nxl.*x2))./(nxl.^2.*(x1-x2));
@@ -101,7 +101,7 @@ classdef FEM_CouplingInterface_LIN < handle
             obj.Translation = translation;
 
             nHarm = numel(obj.HarmonicsAll);
-            nxl = obj.HarmonicsAll*2*pi/obj.ArcLength;
+            nxl = obj.HarmonicsAll*2*pi/obj.InterfaceLength;
             rows = [1:2:nHarm*2, 1:2:nHarm*2, 2:2:nHarm*2, 2:2:nHarm*2];
             cols = [1:2:nHarm*2, 2:2:nHarm*2, 1:2:nHarm*2, 2:2:nHarm*2];
             vals = [cos(nxl.*obj.Translation), sin(nxl.*obj.Translation), ...

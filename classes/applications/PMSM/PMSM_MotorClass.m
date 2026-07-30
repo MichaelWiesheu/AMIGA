@@ -65,8 +65,8 @@ classdef PMSM_MotorClass < EQS_System
             limits = [min(allValues), max(allValues)];
             limits = [min([limits, -limits]), max([limits, -limits])];
 
-            obj.Stator.plotMagneticPotentialLines(t, "nLevels", args.nLevels, "LevelLimits", limits);
             obj.Rotor.plotMagneticPotentialLines(t, "nLevels", args.nLevels, "LevelLimits", limits);
+            obj.Stator.plotMagneticPotentialLines(t, "nLevels", args.nLevels, "LevelLimits", limits);
         end
 
         function plotMagneticFluxDensity(obj, t, args)

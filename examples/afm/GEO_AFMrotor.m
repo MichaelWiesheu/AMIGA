@@ -30,6 +30,11 @@ function [srf, regions, boundaries, params] = GEO_AFMrotor(params)
     srf(11) = nrb4surf([x2, params.G/2 + aux], [x3, params.G/2 + aux], [x2, params.G/2 + aux + params.DM0], [x3,params.G/2 + aux + params.DM0]);
     srf(12) = nrb4surf([x2, params.G/2 + aux + params.DM0], [x3, params.G/2 + aux + params.DM0], [x2, params.G/2 + aux + params.DM0 + aux2], [x3,params.G/2 + aux + params.DM0 + aux2]);
     
+    srf(5) = nrbkntins(nrbdegelev(srf(5), [2,0]), {0.1:0.1:0.9, []});
+    srf(6) = nrbkntins(nrbdegelev(srf(6), [2,0]), {0.1:0.1:0.9, []});
+    srf(7) = nrbkntins(nrbdegelev(srf(7), [2,0]), {0.1:0.1:0.9, []});
+    srf(8) = nrbkntins(nrbdegelev(srf(8), [2,0]), {0.1:0.1:0.9, []});
+
     % Regions
     regionsInit.Air = [1,2,5,9,10];
     regionsInit.Iron = [3,4,8,11,12];

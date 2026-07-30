@@ -95,7 +95,7 @@ classdef IGA_RegionMechanical < IGA_Region
                     upatch = interp1(obj.Solution.Time, obj.Solution.Displacement(dofs,:)', t)';
                 end
                 % evaluation always at unrotated geometry
-                pnts = obj.getGeoPlotPoints(obj.Geometry(patchNr).nurbs, obj.Geometry(patchNr).PlotPointsParam, 0);
+                pnts = obj.getGeoPlotPoints(obj.Geometry(patchNr).nurbs, obj.Geometry(patchNr).PlotPointsParam, 0, 0);
                 xEval = reshape(pnts{1,1}, [], 1); yEval = reshape(pnts{2,1}, [], 1);
 
                 if args.DisplacementScaling ~= 0

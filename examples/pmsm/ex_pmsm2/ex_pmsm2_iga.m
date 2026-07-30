@@ -111,7 +111,7 @@ plot(angles, Torques2, "Color", TUDa_getColor("6d"), LineWidth=1);
 grid on
 xlabel("Rotation angle (deg)")
 ylabel("Torque (Nm)")
-set(gca, "FontSize",12)
+set(gca, "FontSize", 12)
 xlim([0,30])
 ylim([0,3]);
 % 

@@ -11,9 +11,9 @@ classdef CPL_HarmonicMortaring_LIN < EQS_Element
     methods
         function obj = CPL_HarmonicMortaring_LIN(region1, sides1, region2, sides2, args)
             arguments
-                region1 {mustBeA(region1, {'FEM_Region'})};
+                region1 {mustBeA(region1, {'FEM_Region', 'IGA_Region'})};
                 sides1 (1,:) double;
-                region2 {mustBeA(region2, {'FEM_Region'})};
+                region2 {mustBeA(region2, {'FEM_Region', 'IGA_Region'})};
                 sides2 (1,:) double;
                 args.MaterialParameter = 1/(4*pi*1e-7);
                 args.nGaussPoints = [];
@@ -21,16 +21,16 @@ classdef CPL_HarmonicMortaring_LIN < EQS_Element
             end
 
             obj.MaterialParameter = args.MaterialParameter;
-            % if isa(region1, "IGA_Region")
-            %     obj.CouplingInterface1 = IGA_CouplingInterface(region1, region1.getBoundaryPatchNumbers(sides1), args.nGaussPoints);
-            % else
-            obj.CouplingInterface1 = FEM_CouplingInterface_LIN(region1, sides1);
-            % end
-            % if isa(region2, "IGA_Region")
-                % obj.CouplingInterface2 = IGA_CouplingInterface(region2, region2.getBoundaryPatchNumbers(sides2), args.nGaussPoints);
-            % else
-            obj.CouplingInterface2 = FEM_CouplingInterface_LIN(region2, sides2);
-            % end
+            if isa(region1, "IGA_Region")
+                obj.CouplingInterface1 = IGA_CouplingInterface_LIN(region1, region1.getBoundaryPatchNumbers(sides1), args.nGaussPoints);
+            else
+                obj.CouplingInterface1 = FEM_CouplingInterface_LIN(region1, sides1);
+            end
+            if isa(region2, "IGA_Region")
+                obj.CouplingInterface2 = IGA_CouplingInterface_LIN(region2, region2.getBoundaryPatchNumbers(sides2), args.nGaussPoints);
+            else
+                obj.CouplingInterface2 = FEM_CouplingInterface_LIN(region2, sides2);
+            end
             
             if abs(obj.CouplingInterface1.Ypos - obj.CouplingInterface2.Ypos) > args.tolerance
                 warning('CPL_HarmonicMortaring_LIN: y-position of coupling interfaces are different! \t Radius 1: %.10g \t Radius 2: %.10g \t Difference: %.10g \n', obj.CouplingInterface1.Ypos, obj.CouplingInterface2.Ypos, abs(obj.CouplingInterface1.Ypos - obj.CouplingInterface2.Ypos));
@@ -39,11 +39,11 @@ classdef CPL_HarmonicMortaring_LIN < EQS_Element
             p1 = region1.getRegionCenter(1, true);
             p2 = region2.getRegionCenter(1, true);
             if p1(2) < p2(2)
-                obj.Sgn1 = -1;
-                obj.Sgn2 = 1;
-            elseif p1(2) > p2(2)
                 obj.Sgn1 = 1;
                 obj.Sgn2 = -1;
+            elseif p1(2) > p2(2)
+                obj.Sgn1 = -1;
+                obj.Sgn2 = 1;
             else
                 warning('CPL_HarmonicMortaring_LIN: Could not automatically detect lower and upper regions!');
             end
@@ -82,7 +82,7 @@ classdef CPL_HarmonicMortaring_LIN < EQS_Element
                 if args.SymmetryType == "periodic"
                     harmonics = 1:nharm;
                 elseif args.SymmetryType == "antiperiodic"
-                    harmonics = 0.5:0.5:0.5*nharm;
+                    harmonics = 0.5:1:0.5*nharm;
                 else
                     harmonics = 1:nharm;
                 end

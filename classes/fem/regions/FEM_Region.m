@@ -18,12 +18,11 @@ classdef FEM_Region < EQS_System
         Regions = struct('Name', {}, 'SubRegions', {}, 'Material', {});
 
         % plotting
-        UpdateGeometryPlot = true;          % check if plot needs update
-
         PlotTool;
         RotationAngle = 0;      % current rotation angle of geometry
         PlotAngle = 0;          % angle when geometry was last plotted, if ~=RotationAngle, update plot points
         Translation = 0, PlotTranslation = 0;      % current translation
+        PlotValuesNeedUpdate = true;
     end
 
     methods (Abstract)
@@ -560,7 +559,6 @@ classdef FEM_Region < EQS_System
                 obj.PlotTranslation = obj.Translation;
                 obj.NodesPlot(:,1) = obj.Nodes(:,1) + obj.Translation;
             end
-
         end
     end
 end

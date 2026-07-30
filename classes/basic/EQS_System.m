@@ -36,9 +36,9 @@ classdef  EQS_System < EQS_Element
         function [y0, Jac] = solveStatic(obj, t, y0, args)
             arguments
                 obj 
-                t = 0;
-                y0 = zeros(obj.NumberDOF, 1);
-                args.Verbose = true;
+                t (1, 1) double = 0;
+                y0 (:, 1) double = zeros(obj.NumberDOF, 1);
+                args.Verbose (1, 1) logical = true;
             end
             if numel(y0) ~= obj.NumberDOF
                 error("Give an initial condition of the size of number of DOFs");
@@ -150,12 +150,11 @@ classdef  EQS_System < EQS_Element
             obj.tSpan = tSpan;
             % Matlab style is M*y_dot = f(y,t), so negative for compatibility to F = M*y_dot + K*y + b = 0
             obj.TimeSolution = solver(@(t, y) -obj.solverFunction(t, y), tSpan, y0, standardOptions);
-            % TBD consistent derivative information for self written solvers
+            
             if strcmp(obj.TimeSolution.solver, 'odeIE') || strcmp(obj.TimeSolution.solver, 'odeTRA') || strcmp(obj.TimeSolution.solver, 'odeMID')
                 yred = obj.TimeSolution.y;
-                dT = diff(obj.TimeSolution.x);
-                yredprime = [zeros(size(obj.TimeSolution.y, 1), 1), diff(obj.TimeSolution.y, 1, 2)./dT];
-                % yredprime = gradient(obj.TimeSolution.y)./gradient(obj.TimeSolution.x);
+                % TBD consistent derivative information for self written solvers
+                yredprime = gradient(obj.TimeSolution.y)./gradient(obj.TimeSolution.x);
             else
                 [yred, yredprime] = deval(obj.TimeSolution, obj.TimeSolution.x);
             end

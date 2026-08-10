@@ -70,7 +70,7 @@ classdef IGA_CouplingInterface < handle
             % check that coupling boundary is a circle
             meshRadius = (obj.BoundaryMesh.geo_map(1, :, :).^2 + obj.BoundaryMesh.geo_map(2, :, :).^2).^0.5;
             if any(abs(meshRadius-obj.Radius) > 1e-10)
-                warning('IGA_CouplingInterface:Radius', 'Coupling Interface Warning: Nodes might not lie on a circle! \t Min Radius: %.5f \t Max Radius: %.5f \n', min(nodeRadius, [], "all"), max(nodeRadius, [], "all"));
+                warning('IGA_CouplingInterface:Radius', 'Coupling Interface Warning: Nodes might not lie on a circle! \t Min Radius: %.5f \t Max Radius: %.5f \n', min(meshRadius, [], "all"), max(meshRadius, [], "all"));
             end
         end
 

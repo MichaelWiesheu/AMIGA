@@ -4,6 +4,7 @@ function c = GEO_SyRMrotor_2_constr(params)
         params.preview (1, 1) logical = true;
         params.POLES = 4;
         params.Symmetry = 4;
+        params.FixAG (1,1) logical = true;
         
         params.RAG = 50.5e-3;                       % Radius Air Gap
         params.RRI = 25e-3;                         % Rotor Radius Inner

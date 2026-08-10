@@ -77,6 +77,7 @@ classdef MAT_Mechanical < MAT
 
         function postprocess(obj, t, y, yprime)
             obj.Solution.Time = t;
+            obj.Solution.Values = y;
         end
 
         function fitSEspline(obj)

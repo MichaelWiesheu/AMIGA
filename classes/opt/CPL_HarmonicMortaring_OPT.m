@@ -32,6 +32,11 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
             if isa(obj.Region1, "IGA_Region_OPT")
                 ControlPoints1 = obj.CouplingInterface1.getCouplingControlPoints();
                 if any(ControlPoints1 ~= obj.ControlPointsSide1, "all")
+                    angles1 = atan2(ControlPoints1(:,2), ControlPoints1(:,1));
+                    angles2 = atan2(obj.ControlPointsSide1(:,2), obj.ControlPointsSide1(:,1));
+                    if any(abs(angles2-angles1) > 1e-10)
+                        warning('CPL_HarmonicMortaring_OPT: The coupling interface 1 changed its mapping! This might result in wrong gradients!');
+                    end
                     mytimer("Coupling-Update1", "start");
                     nNodes = size(obj.CouplingInterface1.BoundarySpace.shape_functions, 1);
                     obj.CouplingInterface1.generateSpacesAndMeshes([nNodes, nNodes]);
@@ -43,6 +48,11 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
             if isa(obj.Region2, "IGA_Region_OPT")
                 ControlPoints2 = obj.CouplingInterface2.getCouplingControlPoints();
                 if any(ControlPoints2 ~= obj.ControlPointsSide2, "all")
+                    angles1 = atan2(ControlPoints2(:,2), ControlPoints2(:,1));
+                    angles2 = atan2(obj.ControlPointsSide2(:,2), obj.ControlPointsSide2(:,1));
+                    if any(abs(angles2-angles1) > 1e-10)
+                        warning('CPL_HarmonicMortaring_OPT: The coupling interface 2 changed its mapping! This might result in wrong gradients!');
+                    end
                     mytimer("Coupling-Update2", "start");
                     nNodes = size(obj.CouplingInterface2.BoundarySpace.shape_functions, 1);
                     obj.CouplingInterface2.generateSpacesAndMeshes([nNodes, nNodes]);

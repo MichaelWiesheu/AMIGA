@@ -47,7 +47,9 @@ classdef IGA_RegionMechanical < IGA_Region
             progressbar('finished');
         end
 
-        function postprocess(obj, ts, ys, ~)
+        function postprocess(obj, ts, ys, ysprime)
+            postprocess@IGA_Region(obj, ts, ys, ysprime);
+            
             obj.Solution.Time = ts;
             obj.Solution.Displacement = ys;
 

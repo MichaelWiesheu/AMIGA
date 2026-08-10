@@ -31,7 +31,7 @@ classdef OPT_Element < handle
              end
             pos = numel(obj.OptimizationParameters) + 1;
             if pos > 1
-                assert(~any(name == vertcat(obj.OptimizationParameters.Name)), "This parameter has already been added to the element!");
+                assert(~any(name == vertcat(obj.OptimizationParameters.Name)), 'This parameter (%s) has already been added to the element!', name);
             end
             assert(minVal~=maxVal, "The minimum and maximum values must be different for parameters that may change!");
             obj.OptimizationParameters(pos).Name = name;

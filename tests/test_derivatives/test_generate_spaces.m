@@ -4,9 +4,10 @@ function [space, mesh, space_geo, space_mp_geo] = test_generate_spaces(srf, args
         args.Subdivisions = [5,5];
         args.DegreeFunctions = [2,2];
         args.DegreeQuadrature = [3,3];
+        args.Tol = 1e-10;
     end
 
-    [geometry, Boundaries, Interfaces, ~, BoundaryInterfaces] = mp_geo_load(srf);
+    [geometry, Boundaries, Interfaces, ~, BoundaryInterfaces] = mp_geo_load(srf, args.Tol);
     NumberGeometries = numel(geometry);
     meshes = cell (1, NumberGeometries);
     spaces  = cell (1, NumberGeometries);

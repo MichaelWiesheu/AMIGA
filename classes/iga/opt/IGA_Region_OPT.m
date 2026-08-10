@@ -27,6 +27,11 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
         end
 
         function optimizationUpdate(obj, x)
+            arguments
+                obj 
+                x (:,1) double;
+                % args.FixNURBSWeights (1,1) logical = true;
+            end
             % check if model is already up to date
             if ~isempty(obj.lastx) && all(x == obj.lastx)
                 return
@@ -85,10 +90,17 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
                     % update surface with offsets
                     for iPatch  = 1:obj.SpacesGeo.npatch
                         ind_loc = obj.SpacesGeo.gnum{iPatch};
-                        srf(iPatch).coefs(1, :, :, :) = reshape(ControlPointsUpdate(ind_loc, 1).*ControlPointsUpdate(ind_loc, 4), srf(iPatch).number);
-                        srf(iPatch).coefs(2, :, :, :) = reshape(ControlPointsUpdate(ind_loc, 2).*ControlPointsUpdate(ind_loc, 4), srf(iPatch).number);
-                        srf(iPatch).coefs(3, :, :, :) = reshape(ControlPointsUpdate(ind_loc, 3).*ControlPointsUpdate(ind_loc, 4), srf(iPatch).number);
-                        srf(iPatch).coefs(4, :, :, :) = reshape(ControlPointsUpdate(ind_loc, 4), srf(iPatch).number);
+                        % if args.FixNURBSWeights
+                        %     srf(iPatch).coefs(1, :, :, :) = reshape(ControlPointsUpdate(ind_loc, 1).*ControlPointsUpdate(ind_loc, 4), srf(iPatch).number);
+                        %     srf(iPatch).coefs(2, :, :, :) = reshape(ControlPointsUpdate(ind_loc, 2).*ControlPointsUpdate(ind_loc, 4), srf(iPatch).number);
+                        %     srf(iPatch).coefs(3, :, :, :) = reshape(ControlPointsUpdate(ind_loc, 3).*ControlPointsUpdate(ind_loc, 4), srf(iPatch).number);
+                        %     srf(iPatch).coefs(4, :, :, :) = reshape(obj.ControlPoints(ind_loc, 4), srf(iPatch).number);
+                        % else
+                            srf(iPatch).coefs(1, :, :, :) = reshape(ControlPointsUpdate(ind_loc, 1).*ControlPointsUpdate(ind_loc, 4), srf(iPatch).number);
+                            srf(iPatch).coefs(2, :, :, :) = reshape(ControlPointsUpdate(ind_loc, 2).*ControlPointsUpdate(ind_loc, 4), srf(iPatch).number);
+                            srf(iPatch).coefs(3, :, :, :) = reshape(ControlPointsUpdate(ind_loc, 3).*ControlPointsUpdate(ind_loc, 4), srf(iPatch).number);
+                            srf(iPatch).coefs(4, :, :, :) = reshape(ControlPointsUpdate(ind_loc, 4), srf(iPatch).number);
+                        % end
                     end
                     
                     obj.importSurface(srf, regions, boundaries);
@@ -368,7 +380,9 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
             obj.optimizationUpdate(x);
             % set(gcf, "Name", "Geometry")
             obj.plotGeometry("FigureName", "Optimization Plot Function", "FocusFigure", false);
-            nrbexport(obj.Surface, obj.SaveDirectory + "/" + obj.Name+"Opt"+string(optimValues.iteration)+".txt")
+            if ~isempty(obj.GeometryFunction)
+                nrbexport(obj.Surface, obj.SaveDirectory + "/" + obj.Name+"Opt"+string(optimValues.iteration)+".txt")
+            end
             stop = false;
         end
 

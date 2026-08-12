@@ -4,7 +4,7 @@ function c = GEO_SyRMrotor_2_constr(params)
         params.preview (1, 1) logical = true;
         params.POLES = 4;
         params.Symmetry = 4;
-        params.FixAG (1,1) logical = true;
+        params.FixAG (1,1) logical = true;          % same AG mapping independent of parameters
         
         params.RAG = 50.5e-3;                       % Radius Air Gap
         params.RRI = 25e-3;                         % Rotor Radius Inner
@@ -113,8 +113,16 @@ function c = GEO_SyRMrotor_2_constr(params)
         point{11, iBarrier} = point{9, iBarrier} + [cos((a1+ashift+pi)/2), sin((a1+ashift+pi)/2)] * vecnorm(point{4, iBarrier} - point{9, iBarrier});
 
         point{12, iBarrier} = point{2, iBarrier}/vecnorm(point{2, iBarrier})*params.RRO;
-        point{13, iBarrier} = point{2, iBarrier}/vecnorm(point{2, iBarrier})*params.RAG;
-
+        if params.FixAG
+            % always same discretization
+            gamma = beta - beta/(2*params.BN+3) - beta/(2*params.BN+3)*(iBarrier-1)*2;
+            % point{12, iBarrier} = [cos(gamma), sin(gamma)]*params.RRO;
+            point{13, iBarrier} = [cos(gamma), sin(gamma)]*params.RAG;
+        else
+            % projection depending on barrier position
+            point{13, iBarrier} = point{2, iBarrier}/vecnorm(point{2, iBarrier})*params.RAG;
+        end
+        
         a1 = atan2(point{6, iBarrier}(2)-point{3, iBarrier}(2), point{6, iBarrier}(1)-point{3, iBarrier}(1));
         point{14, iBarrier} = point{3, iBarrier} + [cos((a1+pi)/2), sin((a1+pi)/2)] * vecnorm(point{6, iBarrier} - point{3, iBarrier});
 
@@ -163,14 +171,28 @@ function c = GEO_SyRMrotor_2_constr(params)
         point{31, iBarrier} = point{29, iBarrier} + [cos((a1+ashift+pi)/2), sin((a1+ashift+pi)/2)] * vecnorm(point{24, iBarrier} - point{29, iBarrier});
 
         point{32, iBarrier} = point{22, iBarrier}/vecnorm(point{22, iBarrier})*params.RRO;
-        point{33, iBarrier} = point{22, iBarrier}/vecnorm(point{22, iBarrier})*params.RAG;
+        if params.FixAG
+            % always same discretization
+            gamma = beta - beta/(2*params.BN+3)*iBarrier*2;
+            point{33, iBarrier} = [cos(gamma), sin(gamma)]*params.RAG;
+        else
+            % projection depending on barrier position
+            point{33, iBarrier} = point{22, iBarrier}/vecnorm(point{22, iBarrier})*params.RAG;
+        end
 
         a1 = atan2(point{26, iBarrier}(2)-point{23, iBarrier}(2), point{26, iBarrier}(1)-point{23, iBarrier}(1));
         point{34, iBarrier} = point{23, iBarrier} + [cos((a1+pi)/2), sin((a1+pi)/2)] * vecnorm(point{26, iBarrier} - point{23, iBarrier});
-
     end
-    
-    c(1) = point{21, iBarrier}(1) - point{27, iBarrier}(1) + 1e-5;
-    c(2) = sum(params.AngleBarrier) + sum(params.AngleCarrier) - 0.9*beta;
-    c(2) = c(2)*0.1;
+    % sum of angles < rotor angle
+    c(1) = 0.1*(sum(params.AngleBarrier) + sum(params.AngleCarrier) - 0.9*beta); 
+    % no overlapping fillets 
+    filletPadding = deg2rad(0.1);
+    for iBarrier = 1:params.BN
+        c(iBarrier+1) = atan2(point{25, iBarrier}(2), point{25, iBarrier}(1)) - atan2(point{5, iBarrier}(2), point{5, iBarrier}(1)) + filletPadding;
+    end
+    % no flipped curvature of carriers
+    carrierPadding = 1e-3;
+    for iBarrier = 1:params.BN
+        c(iBarrier+1+params.BN) = point{21, iBarrier}(1) - point{26, iBarrier}(1) + carrierPadding;
+    end
 end

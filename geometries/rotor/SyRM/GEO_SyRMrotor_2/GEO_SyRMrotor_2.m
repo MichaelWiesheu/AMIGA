@@ -152,7 +152,6 @@ function [srf, regions, boundaries, params] = GEO_SyRMrotor_2(params)
             point{13, iBarrier} = point{2, iBarrier}/vecnorm(point{2, iBarrier})*params.RAG;
         end
         
-         
         a1 = atan2(point{6, iBarrier}(2)-point{3, iBarrier}(2), point{6, iBarrier}(1)-point{3, iBarrier}(1));
         point{14, iBarrier} = point{3, iBarrier} + [cos((a1+pi)/2), sin((a1+pi)/2)] * vecnorm(point{6, iBarrier} - point{3, iBarrier});
 
@@ -212,7 +211,6 @@ function [srf, regions, boundaries, params] = GEO_SyRMrotor_2(params)
 
         a1 = atan2(point{26, iBarrier}(2)-point{23, iBarrier}(2), point{26, iBarrier}(1)-point{23, iBarrier}(1));
         point{34, iBarrier} = point{23, iBarrier} + [cos((a1+pi)/2), sin((a1+pi)/2)] * vecnorm(point{26, iBarrier} - point{23, iBarrier});
-
     end
 
     regions.Iron = [];
@@ -419,10 +417,10 @@ function [srf, regions, boundaries, params] = GEO_SyRMrotor_2(params)
     end
 
     % rotate by half segment
-    nsrf = numel(srf);
-    for iSrf = 1:nsrf
-        srf(iSrf) = nrbtform(srf(iSrf), vecrotz(beta));
-    end
+    % nsrf = numel(srf);
+    % for iSrf = 1:nsrf
+    %     srf(iSrf) = nrbtform(srf(iSrf), vecrotz(beta));
+    % end
 
     % fix weights to one
     % for iSrf = 1:nsrf
@@ -453,16 +451,16 @@ function [srf, regions, boundaries, params] = GEO_SyRMrotor_2(params)
 
     if (params.preview)
         preview_nurbs(srf, regions);
-        % hold on
-        % for iPoint = 1:numel(point)
-        %     if isempty(point{iPoint})
-        %         continue
-        %     end
-        %     scatter(point{iPoint}(1), point{iPoint}(2), "black", "filled");
-        %     text(point{iPoint}(1)+1e-4, point{iPoint}(2), string(iPoint))
-        % end
-        % view(2)
-        % axis equal
+        hold on
+        for iPoint = 1:numel(point)
+            if isempty(point{iPoint})
+                continue
+            end
+            scatter(point{iPoint}(1), point{iPoint}(2), "black", "filled");
+            text(point{iPoint}(1)+1e-4, point{iPoint}(2), string(iPoint))
+        end
+        view(2)
+        axis equal
     end
 end
 

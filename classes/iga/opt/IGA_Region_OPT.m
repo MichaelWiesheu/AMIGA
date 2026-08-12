@@ -282,7 +282,9 @@ classdef IGA_Region_OPT < OPT_System & IGA_Region
 
         function addGeometryConstraintFunction(obj, name, func)
             obj.GeometryConstraintFunction = func;
-            ndim = numel(func());
+            xStruct = obj.StandardParameters;
+            unpackedStruct = namedargs2cell(xStruct);
+            ndim = numel(func(unpackedStruct{:}));
             obj.GeometryConstraintName = name;
             for iDim = 1:ndim
                 obj.addOptimizationResponse(name+num2str(iDim));

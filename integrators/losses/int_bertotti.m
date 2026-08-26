@@ -43,7 +43,7 @@ function varargout = int_bertotti(spu, msh, deltaT, Az, args)
     Peddy = args.density*args.length * sum(jacdet.*args.keddy.*(f.*Bhat).^2, [2,3,4,5]);
     Pexcess = args.density*args.length * sum(jacdet.*args.kexcess.*(f.*Bhat).^1.5, [2,3,4,5]);
     
-    if nargout == 1
+    if nargout <= 1
         varargout{1} = Peddy + Physt + Pexcess;
     elseif nargout == 3
         varargout{1} = Physt;

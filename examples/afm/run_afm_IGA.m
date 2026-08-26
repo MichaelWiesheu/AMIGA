@@ -12,6 +12,7 @@ Rotor.resetMaterials();
 RotorAir = MAT_Air(Rotor, 1);
 RotorCore = MAT_M27(Rotor, 2, "LaminationThickness", 0.5e-3);
 RotorCore.setLinear(true);
+RotorCore.setConductivity(0);
 MagnetUp = MAT_Magnetic(Rotor, 3:2:12, "MagnetizationDirection", pi/2, "Remanence", 1.27, "RelativePermeability", 1.05, "PlotColor", TUDa_getColor("3d"));
 MagnetDown = MAT_Magnetic(Rotor, 4:2:12, "MagnetizationDirection", -pi/2, "Remanence", 1.27, "RelativePermeability", 1.05, "PlotColor", TUDa_getColor("3d"));
 % Boundary Conditions
@@ -28,6 +29,7 @@ Stator.resetMaterials();
 StatorAir = MAT_Air(Stator, 1);
 StatorCore = MAT_M27(Stator, 2, "LaminationThickness", 0.5e-3);
 StatorCore.setLinear(true);
+StatorCore.setConductivity(0);
 StatorWindings = MAT_Copper(Stator, 3:38);
 StatorWindings.setConductivity(0);
 % Boundary Conditions
@@ -126,3 +128,10 @@ hold on
 plot(times, F1)
 plot(times, F2)
 plot(times, F3)
+
+%%
+Coupling.TranlationFunction = @(t) omega*t/pp/(2*pi)* L;
+y0 = Motor.solveStatic(0, y0);
+opts.Step = T/20;
+opts.Step = times(2)-times(1);
+Motor.solveTransient([0,T], y0, @odeIE_sys, opts);

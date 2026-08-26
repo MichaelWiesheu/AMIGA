@@ -11,6 +11,7 @@ Rotor.importSurface(srfRotor, regionsRotor, boundariesRotor);
 Rotor.resetMaterials();
 RotorAir = MAT_Air(Rotor, 1);
 RotorCore = MAT_M27(Rotor, 2, "LaminationThickness", 0.5e-3);
+RotorCore.setLinear(true);
 MagnetUp = MAT_Magnetic(Rotor, 3:2:12, "MagnetizationDirection", pi/2, "Remanence", 1.27, "RelativePermeability", 1.05, "PlotColor", TUDa_getColor("3d"));
 MagnetDown = MAT_Magnetic(Rotor, 4:2:12, "MagnetizationDirection", -pi/2, "Remanence", 1.27, "RelativePermeability", 1.05, "PlotColor", TUDa_getColor("3d"));
 % Boundary Conditions
@@ -26,6 +27,7 @@ Stator.importSurface(srfStator, regionsStator, boundariesStator);
 Stator.resetMaterials();
 StatorAir = MAT_Air(Stator, 1);
 StatorCore = MAT_M27(Stator, 2, "LaminationThickness", 0.5e-3);
+StatorCore.setLinear(true);
 StatorWindings = MAT_Copper(Stator, 3:38);
 StatorWindings.setConductivity(0);
 % Boundary Conditions
@@ -77,15 +79,16 @@ phase0 = 0;
 I0 = 20;
 f = 50;
 omega = 2*pi*f;
+alpha0 = deg2rad(28.7);
 
 StatorWindings.resetExcitations();
-PhaseU = EXC_CurrentSine(StatorWindings, phaseDefU, I0, omega, 0, phase0, "NumberWindings", NumberWindings, "PlotColor", TUDa_getColor("9c"));
-PhaseV = EXC_CurrentSine(StatorWindings, phaseDefV, I0, omega,-2/3*pi, phase0, "NumberWindings", NumberWindings, "PlotColor", TUDa_getColor("4d"));
-PhaseW = EXC_CurrentSine(StatorWindings, phaseDefW, I0, omega, 2/3*pi, phase0, "NumberWindings", NumberWindings, "PlotColor", TUDa_getColor("1c"));
+PhaseU = EXC_Current(StatorWindings, phaseDefU, @(t) I0*cos(omega*t + alpha0) , "NumberWindings", NumberWindings, "PlotColor", TUDa_getColor("9c"));
+PhaseV = EXC_Current(StatorWindings, phaseDefV, @(t) I0*cos(omega*t - 2/3*pi + alpha0), "NumberWindings", NumberWindings, "PlotColor", TUDa_getColor("4d"));
+PhaseW = EXC_Current(StatorWindings, phaseDefW, @(t) I0*cos(omega*t + 2/3*pi + alpha0), "NumberWindings", NumberWindings, "PlotColor", TUDa_getColor("1c"));
 
 %% Coupling
 Coupling = CPL_HarmonicMortaring_LIN(Rotor, 2, Stator, 2);
-Coupling.setHarmonics("automatic", "SymmetryType", "periodic", "DofRatio", 0.8, "IncludeOffset", 1);
+Coupling.setHarmonics("automatic", "SymmetryType", "periodic", "IncludeOffset", 0);
 
 %%
 Motor = PMSM_MotorClass(Rotor, Stator, Coupling);
@@ -99,11 +102,20 @@ y0 = Motor.solveStatic();
 Motor.plotMagneticPotentialLines();
 
 %%
-trans = linspace(0, Coupling.CouplingInterface1.InterfaceLength/18/10, 20);
+L = Coupling.CouplingInterface1.InterfaceLength;
+T = 1/f;
+pp = 5;
+times = linspace(0, T, 18*3);
+F1 = zeros(size(times));
+F2 = zeros(size(times));
+F3 = zeros(size(times));
 
-for ti = 1:numel(trans)
-    Coupling.setTranslation(trans(ti));
-    y0 = Motor.solveStatic(0, y0);
+for ti = 1:numel(times)
+    t = times(ti);
+    theta = omega*t/pp;
+    disp_x = theta/(2*pi)* L;
+    Coupling.setTranslation(disp_x);
+    y0 = Motor.solveStatic(t, y0);
     F1(ti) = Coupling.Solution.Force;
     F2(ti) = Coupling.CouplingInterface1.calcForceMaxwellStress();
     F3(ti) = Coupling.CouplingInterface2.calcForceMaxwellStress();
@@ -111,6 +123,6 @@ end
 %%
 figure
 hold on
-plot(trans, F1)
-plot(trans, F2)
-plot(trans, F3)
+plot(times, F1)
+plot(times, F2)
+plot(times, F3)

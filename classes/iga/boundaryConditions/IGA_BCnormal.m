@@ -73,7 +73,7 @@ classdef IGA_BCnormal < IGA_BC & BC
             obj.CR = obj.C(:, obj.RemoveDOFs);
             obj.CK = obj.C(:, obj.KeepDOFs);
 
-            obj.PlotColor = TUDa_getColor("10a");
+            obj.PlotColor = TUDa_getColor("3c");
         end
 
         function [b, db]  = getBCvalues(obj, t)

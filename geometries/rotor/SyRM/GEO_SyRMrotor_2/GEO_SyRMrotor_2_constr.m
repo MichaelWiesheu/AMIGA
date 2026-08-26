@@ -97,36 +97,22 @@ function c = GEO_SyRMrotor_2_constr(params)
         n = n/vecnorm(n);
         point{7, iBarrier} = point{4, iBarrier} + params.R1(iBarrier)*n;
 
-        point{8, iBarrier} = point{1, iBarrier} + [1/3*params.BW(iBarrier), 0];
+        point{8, iBarrier} = point{1, iBarrier} + [1/4*params.BW(iBarrier), 0];
 
-        alpha = atan2(point{4, iBarrier}(2), point{4, iBarrier}(1)-point{8, iBarrier}(1));
-        L = vecnorm(point{4, iBarrier}-point{8, iBarrier});
-        R1 = L/(2*cos(alpha));
-        point{9, iBarrier} = point{8, iBarrier} + [R1, 0];
+        a1 = atan2(point{6, iBarrier}(2)-point{3, iBarrier}(2), point{6, iBarrier}(1)-point{3, iBarrier}(1));
+        point{9, iBarrier} = point{3, iBarrier} + [cos((a1+pi)/2), sin((a1+pi)/2)] * vecnorm(point{6, iBarrier} - point{3, iBarrier});
 
-        a1shift = atan2(point{7, iBarrier}(2)-point{3, iBarrier}(2), point{7, iBarrier}(1)-point{3, iBarrier}(1));
-        a2shift = atan2(point{6, iBarrier}(2)-point{3, iBarrier}(2), point{6, iBarrier}(1)-point{3, iBarrier}(1));
-        ashift = a2shift - a1shift;
-        a1 = atan2(point{4, iBarrier}(2)-point{9, iBarrier}(2), point{4, iBarrier}(1)-point{9, iBarrier}(1));
-        
-        point{10, iBarrier} = point{9, iBarrier} + [cos(a1+ashift), sin(a1+ashift)] * vecnorm(point{4, iBarrier} - point{9, iBarrier});
-        point{11, iBarrier} = point{9, iBarrier} + [cos((a1+ashift+pi)/2), sin((a1+ashift+pi)/2)] * vecnorm(point{4, iBarrier} - point{9, iBarrier});
-
-        point{12, iBarrier} = point{2, iBarrier}/vecnorm(point{2, iBarrier})*params.RRO;
+        point{10, iBarrier} = point{2, iBarrier}/vecnorm(point{2, iBarrier})*params.RRO;
         if params.FixAG
             % always same discretization
             gamma = beta - beta/(2*params.BN+3) - beta/(2*params.BN+3)*(iBarrier-1)*2;
-            % point{12, iBarrier} = [cos(gamma), sin(gamma)]*params.RRO;
-            point{13, iBarrier} = [cos(gamma), sin(gamma)]*params.RAG;
+            % point{10, iBarrier} = [cos(gamma), sin(gamma)]*params.RRO;
+            point{11, iBarrier} = [cos(gamma), sin(gamma)]*params.RAG;
         else
             % projection depending on barrier position
-            point{13, iBarrier} = point{2, iBarrier}/vecnorm(point{2, iBarrier})*params.RAG;
+            point{11, iBarrier} = point{2, iBarrier}/vecnorm(point{2, iBarrier})*params.RAG;
         end
         
-        a1 = atan2(point{6, iBarrier}(2)-point{3, iBarrier}(2), point{6, iBarrier}(1)-point{3, iBarrier}(1));
-        point{14, iBarrier} = point{3, iBarrier} + [cos((a1+pi)/2), sin((a1+pi)/2)] * vecnorm(point{6, iBarrier} - point{3, iBarrier});
-
-
         % circle 2 %%%%%%%%%%%%%%%%%%%%
         point{21, iBarrier} = [params.RRI + sum(params.CW(1:iBarrier)) + sum(params.BW(1:iBarrier)), 0];
         angle = beta - sum(params.AngleBarrier(1:iBarrier)) - sum(params.AngleCarrier(1:iBarrier));
@@ -154,44 +140,65 @@ function c = GEO_SyRMrotor_2_constr(params)
         n = n/vecnorm(n);
         point{27, iBarrier} = point{24, iBarrier} + params.R2(iBarrier)*n;
 
-        point{28, iBarrier} = point{1, iBarrier} + [2/3*params.BW(iBarrier), 0];
+        point{28, iBarrier} = point{1, iBarrier} + [3/4*params.BW(iBarrier), 0];
 
-        alpha = atan2(point{24, iBarrier}(2), point{24, iBarrier}(1)-point{28, iBarrier}(1));
-        L = vecnorm(point{24, iBarrier}-point{28, iBarrier});
+        a1 = atan2(point{26, iBarrier}(2)-point{23, iBarrier}(2), point{26, iBarrier}(1)-point{23, iBarrier}(1));
+        point{29, iBarrier} = point{23, iBarrier} + [cos((a1+pi)/2), sin((a1+pi)/2)] * vecnorm(point{26, iBarrier} - point{23, iBarrier});
+
+        point{30, iBarrier} = point{22, iBarrier}/vecnorm(point{22, iBarrier})*params.RRO;
+        if params.FixAG
+            % always same discretization
+            gamma = beta - beta/(2*params.BN+3)*iBarrier*2;
+            point{31, iBarrier} = [cos(gamma), sin(gamma)]*params.RAG;
+        else
+            % projection depending on barrier position
+            point{31, iBarrier} = point{22, iBarrier}/vecnorm(point{22, iBarrier})*params.RAG;
+        end
+
+        % inner points left
+        d = vecnormalize(point{4, iBarrier} - point{7, iBarrier})*vecnorm(point{7, iBarrier} - point{22, iBarrier})/4;
+        point{41, iBarrier} = point{7, iBarrier} + d;
+
+        alpha = atan2(point{41, iBarrier}(2), point{41, iBarrier}(1)-point{8, iBarrier}(1));
+        L = vecnorm(point{41, iBarrier}-point{8, iBarrier});
         R1 = L/(2*cos(alpha));
-        point{29, iBarrier} = point{28, iBarrier} + [R1, 0];
+        point{42, iBarrier} = point{8, iBarrier} + [R1, 0];
+
+        a1shift = atan2(point{7, iBarrier}(2)-point{3, iBarrier}(2), point{7, iBarrier}(1)-point{3, iBarrier}(1));
+        a2shift = atan2(point{6, iBarrier}(2)-point{3, iBarrier}(2), point{6, iBarrier}(1)-point{3, iBarrier}(1));
+        ashift = a2shift - a1shift;
+        a1 = atan2(point{41, iBarrier}(2)-point{42, iBarrier}(2), point{41, iBarrier}(1)-point{42, iBarrier}(1));
+        
+        point{43, iBarrier} = point{42, iBarrier} + [cos(a1+ashift), sin(a1+ashift)] * vecnorm(point{41, iBarrier} - point{42, iBarrier});
+        point{44, iBarrier} = point{42, iBarrier} + [cos((a1+ashift+pi)/2), sin((a1+ashift+pi)/2)] * vecnorm(point{41, iBarrier} - point{42, iBarrier});
+
+        % inner points right
+        d = vecnormalize(point{24, iBarrier} - point{27, iBarrier})*vecnorm(point{7, iBarrier} - point{22, iBarrier})/8;
+        point{51, iBarrier} = point{27, iBarrier} + d;
+
+        alpha = atan2(point{51, iBarrier}(2), point{51, iBarrier}(1)-point{28, iBarrier}(1));
+        L = vecnorm(point{51, iBarrier}-point{28, iBarrier});
+        R1 = L/(2*cos(alpha));
+        point{52, iBarrier} = point{28, iBarrier} + [R1, 0];
 
         a1shift = atan2(point{27, iBarrier}(2)-point{23, iBarrier}(2), point{27, iBarrier}(1)-point{23, iBarrier}(1));
         a2shift = atan2(point{26, iBarrier}(2)-point{23, iBarrier}(2), point{26, iBarrier}(1)-point{23, iBarrier}(1));
         ashift = a2shift - a1shift;
-        a1 = atan2(point{24, iBarrier}(2)-point{29, iBarrier}(2), point{24, iBarrier}(1)-point{29, iBarrier}(1));
+        a1 = atan2(point{51, iBarrier}(2)-point{52, iBarrier}(2), point{51, iBarrier}(1)-point{52, iBarrier}(1));
         
-        point{30, iBarrier} = point{29, iBarrier} + [cos(a1+ashift), sin(a1+ashift)] * vecnorm(point{24, iBarrier} - point{29, iBarrier});
-        
-        point{31, iBarrier} = point{29, iBarrier} + [cos((a1+ashift+pi)/2), sin((a1+ashift+pi)/2)] * vecnorm(point{24, iBarrier} - point{29, iBarrier});
-
-        point{32, iBarrier} = point{22, iBarrier}/vecnorm(point{22, iBarrier})*params.RRO;
-        if params.FixAG
-            % always same discretization
-            gamma = beta - beta/(2*params.BN+3)*iBarrier*2;
-            point{33, iBarrier} = [cos(gamma), sin(gamma)]*params.RAG;
-        else
-            % projection depending on barrier position
-            point{33, iBarrier} = point{22, iBarrier}/vecnorm(point{22, iBarrier})*params.RAG;
-        end
-
-        a1 = atan2(point{26, iBarrier}(2)-point{23, iBarrier}(2), point{26, iBarrier}(1)-point{23, iBarrier}(1));
-        point{34, iBarrier} = point{23, iBarrier} + [cos((a1+pi)/2), sin((a1+pi)/2)] * vecnorm(point{26, iBarrier} - point{23, iBarrier});
+        point{53, iBarrier} = point{52, iBarrier} + [cos(a1+ashift), sin(a1+ashift)] * vecnorm(point{51, iBarrier} - point{52, iBarrier});
+        point{54, iBarrier} = point{52, iBarrier} + [cos((a1+ashift+pi)/2), sin((a1+ashift+pi)/2)] * vecnorm(point{51, iBarrier} - point{52, iBarrier});
     end
+    
     % sum of angles < rotor angle
     c(1) = 0.1*(sum(params.AngleBarrier) + sum(params.AngleCarrier) - 0.9*beta); 
     % no overlapping fillets 
-    filletPadding = deg2rad(0.1);
+    filletPadding = deg2rad(1);
     for iBarrier = 1:params.BN
         c(iBarrier+1) = atan2(point{25, iBarrier}(2), point{25, iBarrier}(1)) - atan2(point{5, iBarrier}(2), point{5, iBarrier}(1)) + filletPadding;
     end
     % no flipped curvature of carriers
-    carrierPadding = 1e-3;
+    carrierPadding = 2e-4;
     for iBarrier = 1:params.BN
         c(iBarrier+1+params.BN) = point{21, iBarrier}(1) - point{26, iBarrier}(1) + carrierPadding;
     end

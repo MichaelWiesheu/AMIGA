@@ -126,36 +126,22 @@ function [srf, regions, boundaries, params] = GEO_SyRMrotor_2(params)
         n = n/vecnorm(n);
         point{7, iBarrier} = point{4, iBarrier} + params.R1(iBarrier)*n;
 
-        point{8, iBarrier} = point{1, iBarrier} + [1/3*params.BW(iBarrier), 0];
+        point{8, iBarrier} = point{1, iBarrier} + [1/4*params.BW(iBarrier), 0];
 
-        alpha = atan2(point{4, iBarrier}(2), point{4, iBarrier}(1)-point{8, iBarrier}(1));
-        L = vecnorm(point{4, iBarrier}-point{8, iBarrier});
-        R1 = L/(2*cos(alpha));
-        point{9, iBarrier} = point{8, iBarrier} + [R1, 0];
+        a1 = atan2(point{6, iBarrier}(2)-point{3, iBarrier}(2), point{6, iBarrier}(1)-point{3, iBarrier}(1));
+        point{9, iBarrier} = point{3, iBarrier} + [cos((a1+pi)/2), sin((a1+pi)/2)] * vecnorm(point{6, iBarrier} - point{3, iBarrier});
 
-        a1shift = atan2(point{7, iBarrier}(2)-point{3, iBarrier}(2), point{7, iBarrier}(1)-point{3, iBarrier}(1));
-        a2shift = atan2(point{6, iBarrier}(2)-point{3, iBarrier}(2), point{6, iBarrier}(1)-point{3, iBarrier}(1));
-        ashift = a2shift - a1shift;
-        a1 = atan2(point{4, iBarrier}(2)-point{9, iBarrier}(2), point{4, iBarrier}(1)-point{9, iBarrier}(1));
-        
-        point{10, iBarrier} = point{9, iBarrier} + [cos(a1+ashift), sin(a1+ashift)] * vecnorm(point{4, iBarrier} - point{9, iBarrier});
-        point{11, iBarrier} = point{9, iBarrier} + [cos((a1+ashift+pi)/2), sin((a1+ashift+pi)/2)] * vecnorm(point{4, iBarrier} - point{9, iBarrier});
-
-        point{12, iBarrier} = point{2, iBarrier}/vecnorm(point{2, iBarrier})*params.RRO;
+        point{10, iBarrier} = point{2, iBarrier}/vecnorm(point{2, iBarrier})*params.RRO;
         if params.FixAG
             % always same discretization
             gamma = beta - beta/(2*params.BN+3) - beta/(2*params.BN+3)*(iBarrier-1)*2;
-            % point{12, iBarrier} = [cos(gamma), sin(gamma)]*params.RRO;
-            point{13, iBarrier} = [cos(gamma), sin(gamma)]*params.RAG;
+            % point{10, iBarrier} = [cos(gamma), sin(gamma)]*params.RRO;
+            point{11, iBarrier} = [cos(gamma), sin(gamma)]*params.RAG;
         else
             % projection depending on barrier position
-            point{13, iBarrier} = point{2, iBarrier}/vecnorm(point{2, iBarrier})*params.RAG;
+            point{11, iBarrier} = point{2, iBarrier}/vecnorm(point{2, iBarrier})*params.RAG;
         end
         
-        a1 = atan2(point{6, iBarrier}(2)-point{3, iBarrier}(2), point{6, iBarrier}(1)-point{3, iBarrier}(1));
-        point{14, iBarrier} = point{3, iBarrier} + [cos((a1+pi)/2), sin((a1+pi)/2)] * vecnorm(point{6, iBarrier} - point{3, iBarrier});
-
-
         % circle 2 %%%%%%%%%%%%%%%%%%%%
         point{21, iBarrier} = [params.RRI + sum(params.CW(1:iBarrier)) + sum(params.BW(1:iBarrier)), 0];
         angle = beta - sum(params.AngleBarrier(1:iBarrier)) - sum(params.AngleCarrier(1:iBarrier));
@@ -183,34 +169,54 @@ function [srf, regions, boundaries, params] = GEO_SyRMrotor_2(params)
         n = n/vecnorm(n);
         point{27, iBarrier} = point{24, iBarrier} + params.R2(iBarrier)*n;
 
-        point{28, iBarrier} = point{1, iBarrier} + [2/3*params.BW(iBarrier), 0];
+        point{28, iBarrier} = point{1, iBarrier} + [3/4*params.BW(iBarrier), 0];
 
-        alpha = atan2(point{24, iBarrier}(2), point{24, iBarrier}(1)-point{28, iBarrier}(1));
-        L = vecnorm(point{24, iBarrier}-point{28, iBarrier});
+        a1 = atan2(point{26, iBarrier}(2)-point{23, iBarrier}(2), point{26, iBarrier}(1)-point{23, iBarrier}(1));
+        point{29, iBarrier} = point{23, iBarrier} + [cos((a1+pi)/2), sin((a1+pi)/2)] * vecnorm(point{26, iBarrier} - point{23, iBarrier});
+
+        point{30, iBarrier} = point{22, iBarrier}/vecnorm(point{22, iBarrier})*params.RRO;
+        if params.FixAG
+            % always same discretization
+            gamma = beta - beta/(2*params.BN+3)*iBarrier*2;
+            point{31, iBarrier} = [cos(gamma), sin(gamma)]*params.RAG;
+        else
+            % projection depending on barrier position
+            point{31, iBarrier} = point{22, iBarrier}/vecnorm(point{22, iBarrier})*params.RAG;
+        end
+
+        % inner points left
+        d = vecnormalize(point{4, iBarrier} - point{7, iBarrier})*vecnorm(point{7, iBarrier} - point{22, iBarrier})/4;
+        point{41, iBarrier} = point{7, iBarrier} + d;
+
+        alpha = atan2(point{41, iBarrier}(2), point{41, iBarrier}(1)-point{8, iBarrier}(1));
+        L = vecnorm(point{41, iBarrier}-point{8, iBarrier});
         R1 = L/(2*cos(alpha));
-        point{29, iBarrier} = point{28, iBarrier} + [R1, 0];
+        point{42, iBarrier} = point{8, iBarrier} + [R1, 0];
+
+        a1shift = atan2(point{7, iBarrier}(2)-point{3, iBarrier}(2), point{7, iBarrier}(1)-point{3, iBarrier}(1));
+        a2shift = atan2(point{6, iBarrier}(2)-point{3, iBarrier}(2), point{6, iBarrier}(1)-point{3, iBarrier}(1));
+        ashift = a2shift - a1shift;
+        a1 = atan2(point{41, iBarrier}(2)-point{42, iBarrier}(2), point{41, iBarrier}(1)-point{42, iBarrier}(1));
+        
+        point{43, iBarrier} = point{42, iBarrier} + [cos(a1+ashift), sin(a1+ashift)] * vecnorm(point{41, iBarrier} - point{42, iBarrier});
+        point{44, iBarrier} = point{42, iBarrier} + [cos((a1+ashift+pi)/2), sin((a1+ashift+pi)/2)] * vecnorm(point{41, iBarrier} - point{42, iBarrier});
+
+        % inner points right
+        d = vecnormalize(point{24, iBarrier} - point{27, iBarrier})*vecnorm(point{7, iBarrier} - point{22, iBarrier})/8;
+        point{51, iBarrier} = point{27, iBarrier} + d;
+
+        alpha = atan2(point{51, iBarrier}(2), point{51, iBarrier}(1)-point{28, iBarrier}(1));
+        L = vecnorm(point{51, iBarrier}-point{28, iBarrier});
+        R1 = L/(2*cos(alpha));
+        point{52, iBarrier} = point{28, iBarrier} + [R1, 0];
 
         a1shift = atan2(point{27, iBarrier}(2)-point{23, iBarrier}(2), point{27, iBarrier}(1)-point{23, iBarrier}(1));
         a2shift = atan2(point{26, iBarrier}(2)-point{23, iBarrier}(2), point{26, iBarrier}(1)-point{23, iBarrier}(1));
         ashift = a2shift - a1shift;
-        a1 = atan2(point{24, iBarrier}(2)-point{29, iBarrier}(2), point{24, iBarrier}(1)-point{29, iBarrier}(1));
+        a1 = atan2(point{51, iBarrier}(2)-point{52, iBarrier}(2), point{51, iBarrier}(1)-point{52, iBarrier}(1));
         
-        point{30, iBarrier} = point{29, iBarrier} + [cos(a1+ashift), sin(a1+ashift)] * vecnorm(point{24, iBarrier} - point{29, iBarrier});
-        
-        point{31, iBarrier} = point{29, iBarrier} + [cos((a1+ashift+pi)/2), sin((a1+ashift+pi)/2)] * vecnorm(point{24, iBarrier} - point{29, iBarrier});
-
-        point{32, iBarrier} = point{22, iBarrier}/vecnorm(point{22, iBarrier})*params.RRO;
-        if params.FixAG
-            % always same discretization
-            gamma = beta - beta/(2*params.BN+3)*iBarrier*2;
-            point{33, iBarrier} = [cos(gamma), sin(gamma)]*params.RAG;
-        else
-            % projection depending on barrier position
-            point{33, iBarrier} = point{22, iBarrier}/vecnorm(point{22, iBarrier})*params.RAG;
-        end
-
-        a1 = atan2(point{26, iBarrier}(2)-point{23, iBarrier}(2), point{26, iBarrier}(1)-point{23, iBarrier}(1));
-        point{34, iBarrier} = point{23, iBarrier} + [cos((a1+pi)/2), sin((a1+pi)/2)] * vecnorm(point{26, iBarrier} - point{23, iBarrier});
+        point{53, iBarrier} = point{52, iBarrier} + [cos(a1+ashift), sin(a1+ashift)] * vecnorm(point{51, iBarrier} - point{52, iBarrier});
+        point{54, iBarrier} = point{52, iBarrier} + [cos((a1+ashift+pi)/2), sin((a1+ashift+pi)/2)] * vecnorm(point{51, iBarrier} - point{52, iBarrier});
     end
 
     regions.Iron = [];
@@ -223,12 +229,12 @@ function [srf, regions, boundaries, params] = GEO_SyRMrotor_2(params)
     for iBarrier = 1:params.BN
         % flux barrier 1
         nrb1 = threePointCircle(point{7, iBarrier}, point{6, iBarrier}, point{4, iBarrier});
-        nrb2 = threePointCircle(point{6, iBarrier}, point{14, iBarrier}, point{3, iBarrier});
+        nrb2 = threePointCircle(point{6, iBarrier}, point{9, iBarrier}, point{3, iBarrier});
         nrbLeft = nrbglue(nrb1, nrb2, 2, 1);
         nrbLeft.knots = nrbLeft.knots / max(nrbLeft.knots);
 
-        nrb1 = threePointCircle(point{4, iBarrier}, point{10, iBarrier}, point{9, iBarrier});
-        nrb2 = threePointCircle(point{10, iBarrier}, point{11, iBarrier}, point{9, iBarrier});
+        nrb1 = threePointCircle(point{41, iBarrier}, point{43, iBarrier}, point{42, iBarrier});
+        nrb2 = threePointCircle(point{43, iBarrier}, point{44, iBarrier}, point{42, iBarrier});
         nrbRight = nrbglue(nrb1, nrb2, 2, 1);
         nrbRight.knots = nrbRight.knots / max(nrbRight.knots);
 
@@ -236,13 +242,13 @@ function [srf, regions, boundaries, params] = GEO_SyRMrotor_2(params)
 
         % flux barrier 2
         nrb1 = threePointCircle(point{26, iBarrier}, point{27, iBarrier}, point{24, iBarrier});
-        nrb2 = threePointCircle(point{26, iBarrier}, point{34, iBarrier}, point{23, iBarrier});
+        nrb2 = threePointCircle(point{26, iBarrier}, point{29, iBarrier}, point{23, iBarrier});
         nrbLeft = nrbglue(nrb1, nrb2, 1, 1);
         nrbLeft.knots = nrbLeft.knots / max(nrbLeft.knots);
         nrbLeft = nrbreverse(nrbLeft);
 
-        nrb1 = threePointCircle(point{24, iBarrier}, point{30, iBarrier}, point{29, iBarrier});
-        nrb2 = threePointCircle(point{30, iBarrier}, point{31, iBarrier}, point{29, iBarrier});
+        nrb1 = threePointCircle(point{51, iBarrier}, point{53, iBarrier}, point{52, iBarrier});
+        nrb2 = threePointCircle(point{53, iBarrier}, point{54, iBarrier}, point{52, iBarrier});
         nrbRight = nrbglue(nrb1, nrb2, 2, 1);
         nrbRight.knots = nrbRight.knots / max(nrbRight.knots);
         % nrbRight = nrbreverse(nrbRight);
@@ -255,40 +261,40 @@ function [srf, regions, boundaries, params] = GEO_SyRMrotor_2(params)
         nrb3 = threePointCircle(point{5, iBarrier}, point{7, iBarrier}, point{4, iBarrier});
         nrbRight = nrbglue(nrbglue(nrb1, nrb2, 2, 1), nrb3, 2, 1);
         nrbRight.knots = nrbRight.knots / max(nrbRight.knots);
-        nrbLeft = nrbline(point{24, iBarrier}, point{4, iBarrier});
+        nrbLeft = nrbline(point{51, iBarrier}, point{41, iBarrier});
         srf(3, iBarrier) = nrbruled(nrbLeft, nrbRight);
 
         % flux barrier 4
         nrb1 = nrbextract(srf(1, iBarrier), 4);
         nrb2 = nrbextract(srf(2, iBarrier), 4);
         nrb3 = nrbextract(srf(3, iBarrier), 3);
-        nrb4 = nrbline(point{11, iBarrier}, point{31, iBarrier});
+        nrb4 = nrbline(point{44, iBarrier}, point{54, iBarrier});
         srf(4, iBarrier) = nrbcoons(nrb4, nrbreverse(nrb3), nrbreverse(nrb1), nrbreverse(nrb2));
 
         % flux barrier 5
-        nrb1 = threePointCircle(point{14, iBarrier}, point{1, iBarrier}, point{3, iBarrier});
-        nrb2 = threePointCircle(point{11, iBarrier}, point{8, iBarrier}, point{9, iBarrier});
+        nrb1 = threePointCircle(point{9, iBarrier}, point{1, iBarrier}, point{3, iBarrier});
+        nrb2 = threePointCircle(point{44, iBarrier}, point{8, iBarrier}, point{42, iBarrier});
         srf(5, iBarrier) = nrbruled(nrb1, nrb2);
 
         % flux barrier 6
-        nrb1 = threePointCircle(point{11, iBarrier}, point{8, iBarrier}, point{9, iBarrier});
-        nrb2 = threePointCircle(point{31, iBarrier}, point{28, iBarrier}, point{29, iBarrier});
+        nrb1 = threePointCircle(point{44, iBarrier}, point{8, iBarrier}, point{42, iBarrier});
+        nrb2 = threePointCircle(point{54, iBarrier}, point{28, iBarrier}, point{52, iBarrier});
         nrb3 = nrbextract(srf(4, iBarrier), 3);
         nrb4 = nrbline(point{8, iBarrier}, point{28, iBarrier});
         srf(6, iBarrier) = nrbcoons(nrb4, nrb3, nrbreverse(nrb1), nrbreverse(nrb2));
 
         % flux barrier 7
-        nrb1 = threePointCircle(point{31, iBarrier}, point{28, iBarrier}, point{29, iBarrier});
-        nrb2 = threePointCircle(point{34, iBarrier}, point{21, iBarrier}, point{23, iBarrier});
+        nrb1 = threePointCircle(point{54, iBarrier}, point{28, iBarrier}, point{52, iBarrier});
+        nrb2 = threePointCircle(point{29, iBarrier}, point{21, iBarrier}, point{23, iBarrier});
         srf(7, iBarrier) = nrbruled(nrb1, nrb2);
 
         % iron bridge 1
-        nrb1 = threePointCircle(point{32, iBarrier}, point{12, iBarrier}, [0,0]);
+        nrb1 = threePointCircle(point{30, iBarrier}, point{10, iBarrier}, [0,0]);
         nrb2 = nrbextract(srf(3, iBarrier), 4);
         srf(8, iBarrier) = nrbruled(nrb1, nrb2);
 
         % air  gap 1
-        nrb1 = threePointCircle(point{33, iBarrier}, point{13, iBarrier}, [0,0]);
+        nrb1 = threePointCircle(point{31, iBarrier}, point{11, iBarrier}, [0,0]);
         nrb2 = nrbextract(srf(8, iBarrier), 3);
         srf(9, iBarrier) = nrbruled(nrb1, nrb2);
 
@@ -314,13 +320,13 @@ function [srf, regions, boundaries, params] = GEO_SyRMrotor_2(params)
             srf(11, iBarrier) = nrbdegelev(srf(11, iBarrier), [0, 1+CRef]);
 
             % iron bridge 2
-            nrb1 = threePointCircle(point{12, iBarrier+1}, point{32, iBarrier}, [0,0]);
+            nrb1 = threePointCircle(point{10, iBarrier+1}, point{30, iBarrier}, [0,0]);
             nrb2 = nrbline(point{7, iBarrier+1}, point{27, iBarrier});
             srf(12, iBarrier) = nrbdegelev(nrbruled(nrb1, nrb2), [CRef, 0]);
 
             % air gap 2
-            nrb1 = threePointCircle(point{13, iBarrier+1}, point{33, iBarrier}, [0,0]);
-            nrb2 = threePointCircle(point{12, iBarrier+1}, point{32, iBarrier}, [0,0]);
+            nrb1 = threePointCircle(point{11, iBarrier+1}, point{31, iBarrier}, [0,0]);
+            nrb2 = threePointCircle(point{10, iBarrier+1}, point{30, iBarrier}, [0,0]);
             srf(13, iBarrier) = nrbdegelev(nrbruled(nrb1, nrb2), [CRef, 0]);
 
             regions.Air = [regions.Air, nBarrierPatches*(iBarrier-1)+13];
@@ -334,7 +340,7 @@ function [srf, regions, boundaries, params] = GEO_SyRMrotor_2(params)
     a1 = atan2(point{26, iBarrier}(2), point{26, iBarrier}(1));
     p1Mid = [cos(a1/2), sin(a1/2)]* params.RRO;
     if params.FixAG
-        a2 = atan2(point{33, iBarrier}(2), point{33, iBarrier}(1));
+        a2 = atan2(point{31, iBarrier}(2), point{31, iBarrier}(1));
         p1Out = [cos(a2/2), sin(a2/2)]* params.RAG;
     else
         p1Out = [cos(a1/2), sin(a1/2)]* params.RAG;
@@ -342,7 +348,7 @@ function [srf, regions, boundaries, params] = GEO_SyRMrotor_2(params)
     p2Mid = [params.RRO, 0];
     p2Out = [params.RAG, 0];
 
-    nrb1 = threePointCircle(p1Mid, point{32, iBarrier}, [0,0]);
+    nrb1 = threePointCircle(p1Mid, point{30, iBarrier}, [0,0]);
     nrb2 = nrbreverse(nrbextract(srf(2, iBarrier), 3));
     srf(10, iBarrier) = nrbruled(nrb1, nrb2);
 
@@ -350,7 +356,7 @@ function [srf, regions, boundaries, params] = GEO_SyRMrotor_2(params)
     nrb2 = nrbreverse(nrbextract(srf(7, iBarrier), 4));
     srf(11, iBarrier) = nrbruled(nrb1, nrb2);
 
-    nrb1 = threePointCircle(p1Out, point{33, iBarrier}, [0,0]);
+    nrb1 = threePointCircle(p1Out, point{31, iBarrier}, [0,0]);
     nrb2 = nrbextract(srf(10, iBarrier), 3);
     srf(12, iBarrier) = nrbruled(nrb1, nrb2);
 
@@ -376,13 +382,13 @@ function [srf, regions, boundaries, params] = GEO_SyRMrotor_2(params)
     srf(end+1) = nrbdegelev(nrb, [0, CRef]);
 
     p1 = [cos(beta), sin(beta)]*params.RRO;
-    nrb1 = threePointCircle(point{12,1}, p1, [0,0]);
+    nrb1 = threePointCircle(point{10,1}, p1, [0,0]);
     nrb2 = nrbreverse(nrbextract(srf(end), 1));
     srf(end+1) = nrbruled(nrb1, nrb2);
 
     % last air part
     p1 = [cos(beta), sin(beta)]*params.RAG;
-    nrb1 = threePointCircle(point{13,1}, p1, [0,0]);
+    nrb1 = threePointCircle(point{11,1}, p1, [0,0]);
     nrb2 = nrbextract(srf(end), 3);
     srf(end+1) = nrbruled(nrb1, nrb2);
 
@@ -417,10 +423,10 @@ function [srf, regions, boundaries, params] = GEO_SyRMrotor_2(params)
     end
 
     % rotate by half segment
-    % nsrf = numel(srf);
-    % for iSrf = 1:nsrf
-    %     srf(iSrf) = nrbtform(srf(iSrf), vecrotz(beta));
-    % end
+    nsrf = numel(srf);
+    for iSrf = 1:nsrf
+        srf(iSrf) = nrbtform(srf(iSrf), vecrotz(beta));
+    end
 
     % fix weights to one
     % for iSrf = 1:nsrf
@@ -451,16 +457,16 @@ function [srf, regions, boundaries, params] = GEO_SyRMrotor_2(params)
 
     if (params.preview)
         preview_nurbs(srf, regions);
-        hold on
-        for iPoint = 1:numel(point)
-            if isempty(point{iPoint})
-                continue
-            end
-            scatter(point{iPoint}(1), point{iPoint}(2), "black", "filled");
-            text(point{iPoint}(1)+1e-4, point{iPoint}(2), string(iPoint))
-        end
-        view(2)
-        axis equal
+        % hold on
+        % for iPoint = 1:numel(point)
+        %     if isempty(point{iPoint})
+        %         continue
+        %     end
+        %     scatter(point{iPoint}(1), point{iPoint}(2), "black", "filled");
+        %     text(point{iPoint}(1)+1e-4, point{iPoint}(2), string(iPoint))
+        % end
+        % view(2)
+        % axis equal
     end
 end
 

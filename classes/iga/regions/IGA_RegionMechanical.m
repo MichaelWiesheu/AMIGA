@@ -214,13 +214,16 @@ classdef IGA_RegionMechanical < IGA_Region
                 globalDOFsRight = obj.Spaces.boundary.dofs(localDOFsRight);
                 nrbRight = nrbextract(obj.Geometry(patchRight).nurbs, sideRight);
                 % check if mapping is reversed
-                tol = 1e-10;
-                if abs(vecnorm(nrbeval(nrbRight, 0)) - vecnorm(nrbeval(nrbLeft, 0))) < tol
+                tol = 1e-3;
+                pR1 = nrbeval(nrbRight, 0);
+                pL1 = nrbeval(nrbLeft, 0);
+                pL2 = nrbeval(nrbLeft, 1);
+                if abs(vecnorm(pR1) - vecnorm(pL1)) < tol || abs(pR1(1) - pL1(1)) < tol || abs(pR1(2) - pL1(2)) < tol || abs(atan2(pR1(2), pR1(1)) - atan2(pL1(2), pL1(1))) < tol
                     leftDOFsX = union(leftDOFsX, globalDOFsLeft(1:end/2), 'stable');
                     leftDOFsY = union(leftDOFsY, globalDOFsLeft((end/2)+1:end), 'stable');
                     rightDOFsX = union(rightDOFsX, globalDOFsRight(1:end/2), 'stable');
                     rightDOFsY = union(rightDOFsY, globalDOFsRight((end/2)+1:end), 'stable');
-                elseif abs(vecnorm(nrbeval(nrbRight, 0)) - vecnorm(nrbeval(nrbLeft, 1))) < tol
+                elseif abs(vecnorm(pR1) - vecnorm(pL2)) < tol || abs(pR1(1) - pL2(1)) < tol || abs(pR1(2) - pL2(2)) < tol || abs(atan2(pR1(2), pR1(1)) - atan2(pL2(2), pL2(1))) < tol
                     leftDOFsX = union(leftDOFsX, globalDOFsLeft(1:end/2), 'stable');
                     leftDOFsY = union(leftDOFsY, globalDOFsLeft((end/2)+1:end), 'stable');
                     rightDOFsX = union(rightDOFsX, flip(globalDOFsRight(1:end/2)), 'stable');

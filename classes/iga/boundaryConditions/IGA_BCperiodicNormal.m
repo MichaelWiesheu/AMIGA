@@ -25,7 +25,7 @@ classdef IGA_BCperiodicNormal < IGA_BC & BC_PeriodicNormal
             obj@BC_PeriodicNormal(parentElement, leftDOFsX, leftDOFsY, rightDOFsX, rightDOFsY, nLeft, nRight);
 
             obj.BoundaryPatchNumbers = union(boundaryPatchNumbersLeft, boundaryPatchNumbersRight);
-            obj.PlotColor = TUDa_getColor("11c");
+            obj.PlotColor = TUDa_getColor("7b");
         end
     end
 end

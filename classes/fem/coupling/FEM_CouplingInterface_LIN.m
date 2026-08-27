@@ -44,7 +44,7 @@ classdef FEM_CouplingInterface_LIN < handle
             for iLine = 1:size(obj.Boundaries.lines, 1)
                 % Length between two successive nodes
                 L12 = vecnorm(obj.Region.Nodes(obj.Boundaries.lines(iLine, 2), :) - obj.Region.Nodes(obj.Boundaries.lines(iLine, 1), :));
-                obj.InterfaceLength = obj.InterfaceLength + L12;
+                obj.InterfaceLength = obj.InterfaceLength + L12*obj.Region.Symmetry;
             end
         end
 

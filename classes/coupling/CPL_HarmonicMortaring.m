@@ -36,6 +36,9 @@ classdef CPL_HarmonicMortaring < EQS_Element
             if abs(obj.CouplingInterface1.Radius - obj.CouplingInterface2.Radius) > args.tolerance
                 warning('CPL_HarmonicMortaring: Radii of coupling circles are different! \t Radius 1: %.10g \t Radius 2: %.10g \t Difference: %.10g \n', obj.CouplingInterface1.Radius, obj.CouplingInterface2.Radius, abs(obj.CouplingInterface1.Radius - obj.CouplingInterface2.Radius));
             end
+            if region1.Symmetry ~= region2.Symmetry
+                warning('CPL_HarmonicMortaring: Symmetry of regions is not identical. Make sure this is intended');
+            end
             % check which region is outside and inside by comparing the first region
             if vecnorm(region1.getRegionCenter(1, true)) < vecnorm(region2.getRegionCenter(1, true))
                 obj.Sgn1 = -1;

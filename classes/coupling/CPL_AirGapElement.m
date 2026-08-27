@@ -48,6 +48,9 @@ classdef CPL_AirGapElement < EQS_Element
             if obj.AirGapThickness < args.tolerance
                 warning('CPL_AirGapElement: Radii of coupling circles are almost the same! \t Radius 1: %.10g \t Radius 2: %.10g \t Air Gap %.10g \n', obj.CouplingInterface1.Radius, obj.CouplingInterface2.Radius, obj.AirGapThickness);
             end
+            if region1.Symmetry ~= region2.Symmetry
+                warning('CPL_AirGapElement: Symmetry of regions is not identical. Make sure this is intended');
+            end
 
             % conditioning
             obj.ri = min(obj.CouplingInterface1.Radius, obj.CouplingInterface2.Radius);

@@ -65,7 +65,7 @@ classdef IGA_CouplingInterface_LIN < handle
             obj.BoundaryMesh = MESH_2D(MeshesEval);
             obj.BoundarySpace = SPACE_2D(SpacesEval, obj.Region.Spaces.gnum(patches), obj.Region.Spaces.ncomp);
             
-            obj.InterfaceLength = int_Omega(obj.BoundaryMesh);
+            obj.InterfaceLength = int_Omega(obj.BoundaryMesh)*obj.Region.Symmetry;
             obj.Ypos = obj.BoundaryMesh.geo_map(2, 1, 1);
 
             % check that coupling boundary is at y=const.

@@ -35,6 +35,9 @@ classdef CPL_HarmonicMortaring_LIN < EQS_Element
             if abs(obj.CouplingInterface1.Ypos - obj.CouplingInterface2.Ypos) > args.tolerance
                 warning('CPL_HarmonicMortaring_LIN: y-position of coupling interfaces are different! \t Radius 1: %.10g \t Radius 2: %.10g \t Difference: %.10g \n', obj.CouplingInterface1.Ypos, obj.CouplingInterface2.Ypos, abs(obj.CouplingInterface1.Ypos - obj.CouplingInterface2.Ypos));
             end
+            if region1.Symmetry ~= region2.Symmetry
+                warning('CPL_HarmonicMortaring_LIN: Symmetry of regions is not identical. Make sure this is intended');
+            end
             % check which region is upper and lower by comparing the first region
             p1 = region1.getRegionCenter(1, true);
             p2 = region2.getRegionCenter(1, true);
@@ -65,7 +68,7 @@ classdef CPL_HarmonicMortaring_LIN < EQS_Element
                 args.SinValues = [];
                 args.CosValues = [];
                 args.SymmetryType {mustBeMember(args.SymmetryType, ["periodic", "antiperiodic", "none"])} = "none";
-                % args.Symmetry = [];
+                args.Symmetry = [];
                 args.IncludeOffset (1,1) logical = false;
                 args.DofRatio = 0.6;
             end
@@ -73,17 +76,20 @@ classdef CPL_HarmonicMortaring_LIN < EQS_Element
                 sinValues = args.SinValues;
                 cosValues = args.CosValues;
             elseif type == "automatic"
-                % if isempty(args.Symmetry)
-                %     args.Symmetry = round(2*pi*obj.CouplingInterface1.Radius/obj.CouplingInterface1.ArcLength);
-                %     fprintf('CPL_HarmonicMortaring: Symmetry automatically set to %i. \n', args.Symmetry);
-                % end
+                if isempty(args.Symmetry)
+                    args.Symmetry = obj.Region1.Symmetry; % use symmetry defined by rotor
+                    fprintf('CPL_HarmonicMortaring: Symmetry automatically set to %i. \n', args.Symmetry);
+                end
                 maxDofs = args.DofRatio*min(obj.CouplingInterface1.NumberBoundaryDOFs, obj.CouplingInterface2.NumberBoundaryDOFs);
                 nharm = maxDofs/2;
                 if args.SymmetryType == "periodic"
-                    harmonics = 1:nharm;
+                    % harmonics = 1:nharm;
+                    harmonics = args.Symmetry:args.Symmetry:args.Symmetry*nharm;
                 elseif args.SymmetryType == "antiperiodic"
-                    harmonics = 0.5:1:0.5*nharm;
+                    % harmonics = 0.5:1:nharm;
+                    harmonics = args.Symmetry/2:args.Symmetry:args.Symmetry*nharm;
                 else
+                    % harmonics = 1:nharm;
                     harmonics = 1:nharm;
                 end
                 sinValues = harmonics;

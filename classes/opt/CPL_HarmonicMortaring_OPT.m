@@ -2,8 +2,8 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
 
     properties
         RadiusName
-        ControlPointsSide1;
-        ControlPointsSide2;
+        QuadPointsSide1;
+        QuadPointsSide2;
     end
 
     methods
@@ -20,44 +20,44 @@ classdef CPL_HarmonicMortaring_OPT < OPT_Element & CPL_HarmonicMortaring
             unpackedargs = namedargs2cell(args);
             obj@CPL_HarmonicMortaring(region1, sides1, region2, sides2, unpackedargs{:});
             if isa(obj.Region1, "IGA_Region_OPT")
-                obj.ControlPointsSide1 = obj.CouplingInterface1.getCouplingControlPoints();
+                obj.QuadPointsSide1 = obj.CouplingInterface1.BoundaryMesh.geo_map;
             end
             if isa(obj.Region2, "IGA_Region_OPT")
-                obj.ControlPointsSide2 = obj.CouplingInterface2.getCouplingControlPoints();
+                obj.QuadPointsSide2 = obj.CouplingInterface2.BoundaryMesh.geo_map;
             end
         end
 
         function optimizationUpdate(obj, x)
             mytimer("Coupling-Update", "start");
             if isa(obj.Region1, "IGA_Region_OPT")
-                ControlPoints1 = obj.CouplingInterface1.getCouplingControlPoints();
-                if any(ControlPoints1 ~= obj.ControlPointsSide1, "all")
-                    angles1 = atan2(ControlPoints1(:,2), ControlPoints1(:,1));
-                    angles2 = atan2(obj.ControlPointsSide1(:,2), obj.ControlPointsSide1(:,1));
+                QuadPoints1 = obj.CouplingInterface1.BoundaryMesh.geo_map;
+                if any(QuadPoints1 ~= obj.QuadPointsSide1, "all")
+                    angles1 = atan2(QuadPoints1(2,:,:), QuadPoints1(1,:,:));
+                    angles2 = atan2(obj.QuadPointsSide1(2,:,:), obj.QuadPointsSide1(1,:,:));
                     if any(abs(angles2-angles1) > 1e-10)
                         warning('CPL_HarmonicMortaring_OPT: The coupling interface 1 changed its mapping! This might result in wrong gradients!');
                     end
                     mytimer("Coupling-Update1", "start");
-                    nNodes = size(obj.CouplingInterface1.BoundarySpace.shape_functions, 1);
-                    obj.CouplingInterface1.generateSpacesAndMeshes([nNodes, nNodes]);
+                    nQuad = size(obj.CouplingInterface1.BoundarySpace.shape_functions, 1);
+                    obj.CouplingInterface1.generateSpacesAndMeshes([nQuad, nQuad]);
                     obj.CouplingInterface1.generateCouplingMatrices();
-                    obj.ControlPointsSide1 = ControlPoints1;
+                    obj.QuadPointsSide1 = QuadPoints1;
                     mytimer("Coupling-Update1", "stop");
                 end
             end
             if isa(obj.Region2, "IGA_Region_OPT")
-                ControlPoints2 = obj.CouplingInterface2.getCouplingControlPoints();
-                if any(ControlPoints2 ~= obj.ControlPointsSide2, "all")
-                    angles1 = atan2(ControlPoints2(:,2), ControlPoints2(:,1));
-                    angles2 = atan2(obj.ControlPointsSide2(:,2), obj.ControlPointsSide2(:,1));
+                QuadPoints2 = obj.CouplingInterface2.BoundaryMesh.geo_map;
+                if any(QuadPoints2 ~= obj.QuadPointsSide2, "all")
+                    angles1 = atan2(QuadPoints2(2,:,:), QuadPoints2(1,:,:));
+                    angles2 = atan2(obj.QuadPointsSide2(2,:,:), obj.QuadPointsSide2(1,:,:));
                     if any(abs(angles2-angles1) > 1e-10)
                         warning('CPL_HarmonicMortaring_OPT: The coupling interface 2 changed its mapping! This might result in wrong gradients!');
                     end
                     mytimer("Coupling-Update2", "start");
-                    nNodes = size(obj.CouplingInterface2.BoundarySpace.shape_functions, 1);
-                    obj.CouplingInterface2.generateSpacesAndMeshes([nNodes, nNodes]);
+                    nQuad = size(obj.CouplingInterface2.BoundarySpace.shape_functions, 1);
+                    obj.CouplingInterface2.generateSpacesAndMeshes([nQuad, nQuad]);
                     obj.CouplingInterface2.generateCouplingMatrices();
-                    obj.ControlPointsSide2 = ControlPoints2;
+                    obj.QuadPointsSide2 = QuadPoints2;
                     mytimer("Coupling-Update2", "stop");
                 end
             end

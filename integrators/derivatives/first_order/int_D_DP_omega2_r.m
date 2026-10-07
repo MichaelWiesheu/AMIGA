@@ -9,11 +9,11 @@ function varargout = int_D_DP_omega2_r(spv, spg, msh, omega, rho, dCdP)
     % ncomp x nqn x nsh_u x nsh_G x nel
     shpv = permute(spv.shape_functions, [1,2,3,5,6,4]); 
     gradG = permute(spg.shape_function_gradients, [5,2,6,3,1,4]);
-    G = permute(spg.shape_functions, [4,1,5,2,6,3]);
+    G = permute(spg.shape_functions, [4,1,5,2,6,3]); % same as parametric ones
     x = permute(msh.geo_map, [1,2,4,5,6,3]);
 
     jacdet = permute(msh.jacdet.*msh.quad_weights, [3,1,4,5,6,2]);
-    % f = rho*omega*[x;y]
+    % f = rho*omega^2*[x;y]
     % d/dc [x;y].v   jdet
     df1dC = zeros(spv.ncomp, msh.nqn, spv.nsh_max, spg.nsh_max, msh.ndim, msh.nel);
     df1dC(1,:,:,:,1,:) = rho.*omega.^2.*jacdet.*G.*shpv(1,:,:,:,:,:,:);

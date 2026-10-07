@@ -17,6 +17,7 @@ function varargout = int_bertotti(spu, msh, deltaT, Az, args)
         args.kexcess = 8e-4;    % excess loss factor [W/kg]
         args.density = 7650;    % [kg/m^3]
         args.length = 1;        % axial length [m]
+        args.beta = 2;
     end
 
     % Ndof x Nel x nT
@@ -39,7 +40,7 @@ function varargout = int_bertotti(spu, msh, deltaT, Az, args)
     fourierfs = reshape(0:(size(Bhat, 4)-1), 1, 1, 1, []);
     f = fs.*fourierfs;
     
-    Physt = args.density*args.length * sum(jacdet.*args.khyst.*f.*Bhat.^2, [2,3,4,5]);
+    Physt = args.density*args.length * sum(jacdet.*args.khyst.*f.*Bhat.^args.beta, [2,3,4,5]);
     Peddy = args.density*args.length * sum(jacdet.*args.keddy.*(f.*Bhat).^2, [2,3,4,5]);
     Pexcess = args.density*args.length * sum(jacdet.*args.kexcess.*(f.*Bhat).^1.5, [2,3,4,5]);
     

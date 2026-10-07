@@ -32,13 +32,11 @@ function int_sig_mises_p_dx = int_D_DP_stress_p(spu, spg, msh, C, u, sigma_max, 
     DkdBu_u(3,1,:,:,:,:,:,:,:) = DkdGradNu_u(1,2,:,:,:,:,:,:,:);
     DkdBu_u(3,2,:,:,:,:,:,:,:) = DkdGradNu_u(2,1,:,:,:,:,:,:,:);
 
-    % alt ab hier
     dstress_dCkd = -sum(DkdBu_u.*permute(C, [2,3,1]), [1,2]);
     dstress_dP = permute(sum(dstress_dCkd.*permute(dCkdPel, [3,5,6,7,8,9,1,2,4]), [7,8]), [3,4,1,9,2,5,6,7,8]);
     d_sigxx_dP = dstress_dP(1,:,:,:);
     d_sigyy_dP = dstress_dP(2,:,:,:);
     d_sigxy_dP = dstress_dP(3,:,:,:);
-
 
     stress =  sum(Bu_u.*permute(C, [2,3,1]), [1,2]);
     stress = permute(stress, [3,4,1,9,2,5,6,7,8]);
@@ -60,5 +58,4 @@ function int_sig_mises_p_dx = int_D_DP_stress_p(spu, spg, msh, C, u, sigma_max, 
 
     
     int_sig_mises_p_dx = dsig_mises_p_dP_1 + dsig_mises_p_dP_2;
-
 end

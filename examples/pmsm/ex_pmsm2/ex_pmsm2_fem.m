@@ -5,8 +5,7 @@ addpath(genpath("../../../"));
 
 %% Discretization
 Rotor = FEM_RegionMagnetic(0.035, "Symmetry", 4);
-% Rotor_mesh1();   % call msh file
-Rotor_mesh2();
+Rotor_mesh();
 Rotor.importGMSH_m(msh, 1e-3);
 % Materials
 params.MA = 150;
@@ -27,8 +26,7 @@ FEM_BCantiPeriodic(Rotor, 3, 4);
 
 %%
 Stator = FEM_RegionMagnetic(0.035, "Symmetry", 4);
-% Stator_mesh1();
-Stator_mesh2();   % call msh file
+Stator_mesh();   % call msh file
 Stator.importGMSH_m(msh, 1e-3);
 % Materials
 Stator.resetMaterials();

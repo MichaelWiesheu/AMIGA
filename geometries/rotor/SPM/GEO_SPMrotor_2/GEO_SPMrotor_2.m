@@ -65,6 +65,13 @@ function [srf, regions, boundaries, params] = GEO_SPMrotor_2(params)
     srf(9) = nrbruled(nrbcirc(params.RRI + params.HM, center, 0, beta*params.RatioHM1), nrbcirc(params.RRI + params.HM + params.RHY, center, 0, beta*params.RatioHM1));
     srf(10) = nrbruled(nrbcirc(params.RRI + params.HM , center, beta*params.RatioHM1, beta), nrbcirc(params.RRI + params.HM + params.RHY, center, beta*params.RatioHM1, beta));
 
+    % roughly same refinement of magnets and air
+    srf(1) = nrbkntins(srf(1), {0.2:0.2:0.8, []});
+    srf(3) = nrbkntins(srf(3), {0.2:0.2:0.8, []});
+    srf(5) = nrbkntins(srf(5), {0.2:0.2:0.8, []});
+    srf(7) = nrbkntins(srf(7), {0.2:0.2:0.8, []});
+    srf(9) = nrbkntins(srf(9), {0.2:0.2:0.8, []});
+
     % mirror patches
     nsrf = numel(srf);
     mirror = diag(ones(4, 1));

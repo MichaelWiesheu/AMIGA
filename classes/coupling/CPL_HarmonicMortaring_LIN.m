@@ -38,6 +38,9 @@ classdef CPL_HarmonicMortaring_LIN < EQS_Element
             if region1.Symmetry ~= region2.Symmetry
                 warning('CPL_HarmonicMortaring_LIN: Symmetry of regions is not identical. Make sure this is intended');
             end
+            if abs(obj.CouplingInterface1.InterfaceLength - obj.CouplingInterface2.InterfaceLength) > args.tolerance
+                warning('CPL_HarmonicMortaring_LIN: Different interface length of region 1 and region 2! \t Length 1: %.10g \t Length 2: %.10g \t Difference: %.10g \n', obj.CouplingInterface1.InterfaceLength, obj.CouplingInterface2.InterfaceLength, abs(obj.CouplingInterface1.InterfaceLength - obj.CouplingInterface2.InterfaceLength));
+            end
             % check which region is upper and lower by comparing the first region
             p1 = region1.getRegionCenter(1, true);
             p2 = region2.getRegionCenter(1, true);

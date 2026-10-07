@@ -32,12 +32,11 @@ save("MyStator.mat", "regions", "boundaries")
 
 %%
 % For the import to GMSH, you need python with the gmsh package installed
-% now run the script igs2mat in python, e.g via the console:
+% now run the script igs2gmsh in python, e.g via the console:
 %
-% python3 igs2mat.py MyStator.igs
+% python3 igs2gmsh.py MyStator.igs
+% python3 igs2gmsh.py MyStator.igs -hInner 0.1 -hOuter 5 -nopopup
 %
 % You should see GMSH and the meshed IGS file. This will be saved to a 
-% .m-file once you close GMSH. An additional parameter can be passed to
-% the script to specify the mesh size but that is all there is for now. If
-% you want any more specific meshing options, like local refinement, you
-% can meddle with the python script yourself
+% .m-file once you close GMSH. Optional parameters may be passed, such as
+% hInner, hOuter, order, outputFile

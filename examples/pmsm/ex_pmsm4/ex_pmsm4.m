@@ -7,7 +7,7 @@ addpath(genpath("../../../"));
 % Geometry
 [srfRotor, regionsRotor, boundariesRotor, paramsRotor] = GEO_SPMrotor_2(preview=false, Symmetry=2);%, RAG=42.75e-3);
 % Discretization
-Rotor = IGA_RegionMagnetic([8, 4], [2, 2], 1.3*60e-3, "Symmetry", 2);
+Rotor = IGA_RegionMagnetic([4, 4], [2, 2], 1.3*60e-3, "Symmetry", 2);
 Rotor.importSurface(srfRotor, regionsRotor, boundariesRotor);
 % Materials
 Rotor.resetMaterials();

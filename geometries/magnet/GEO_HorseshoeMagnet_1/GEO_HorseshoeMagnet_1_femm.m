@@ -104,7 +104,7 @@ function params = GEO_HorseshoeMagnet_1_femm(params)
     mytimer("FEMM-Solve", "stop");
 
     closefemm();
-    
+
     % if (draw_geometry)
     %     figure
     %     hold on

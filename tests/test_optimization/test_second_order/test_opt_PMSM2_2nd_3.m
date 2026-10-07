@@ -77,6 +77,7 @@ RotorMagnet2.addOptimizationResponse("Area");
 
 Rotor.addOptimizationResponse("SurfaceSmoothness");
 Rotor.addOptimizationResponse("Cost");
+Rotor.setGeometryFunction(@GEO_IPMrotor_V_1);
 Rotor.addGeometryConstraintFunction("RotorConstraints", @GEO_IPMrotor_V_1_constr);
 
 Rotor.addOptimizationParameter("DMAG", 30e-3, 20e-3, 40e-3);
@@ -106,8 +107,6 @@ Stator.resetOptimizationParameters();
 Stator.addOptimizationResponse("Torque");
 
 Stator.addOptimizationParameter("Phase0", 0, -deg2rad(20), deg2rad(20));
-
-Rotor.setGeometryFunction(@GEO_IPMrotor_V_1);
 
 Coupling.resetOptimizationResponses();
 Coupling.addOptimizationResponse("Torque");

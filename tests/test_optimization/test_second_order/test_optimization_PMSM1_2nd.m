@@ -126,8 +126,6 @@ Motor.addElement(Rotor);
 Motor.addElement(Stator);
 Motor.addElement(Coupling);
 
-Motor.NewtonTolerance = 1e-16;
-
 % Motor = IGA_MotorClass_OPT_2nd(Rotor, Stator);
 % Motor.setCoupling(Coupling);
 % Motor.OptimizationAngles = deg2rad([0,5]);

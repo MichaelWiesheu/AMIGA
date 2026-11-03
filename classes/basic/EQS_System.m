@@ -3,9 +3,9 @@ classdef  EQS_System < EQS_Element
         Elements;
         TimeSolution;
         tSpan;
-        NewtonMaxIter = 50;
-        LinesearchMaxIter = 10;
-        NewtonTolerance = 1e-12;
+        % NewtonMaxIter = 50;
+        % LinesearchMaxIter = 10;
+        % NewtonTolerance = 1e-12;
     end
 
     methods
@@ -39,6 +39,9 @@ classdef  EQS_System < EQS_Element
                 t (1, 1) double = 0;
                 y0 (:, 1) double = zeros(obj.NumberDOF, 1);
                 args.Verbose (1, 1) logical = true;
+                args.NewtonMaxIter = 50;
+                args.LinesearchMaxIter = 10;
+                args.NewtonTolerance = 1e-8;
             end
             if numel(y0) ~= obj.NumberDOF
                 error("Give an initial condition of the size of number of DOFs");
@@ -62,8 +65,8 @@ classdef  EQS_System < EQS_Element
             fred = f(obj.K) + obj.G'*f(obj.R) + (K(obj.K, obj.R) + obj.G'*K(obj.R, obj.R))*obj.H*b;% - obj.G'*M(obj.R,obj.R)*obj.H*db;
             y0red = y0(obj.K);
             res = Kred*y0red + fred;
-            rnorm = res'*res;
-            for iNewton = 1:obj.NewtonMaxIter
+            rnorm = sqrt(res'*res);
+            for iNewton = 1:args.NewtonMaxIter
                 mytimer("Newton-Jacobian", "start");
                 J = obj.JacobianMatrix(t, y0);
                 Jac = Kred + J(obj.K, obj.K) + J(obj.K, obj.R)*obj.G + obj.G'*J(obj.R, obj.K) + obj.G'*J(obj.R, obj.R)*obj.G;
@@ -72,7 +75,7 @@ classdef  EQS_System < EQS_Element
                 w = -Jac\res;    %search direction
                 mytimer("Newton-Solve", "stop")
 
-                for iLinesearch = 0:obj.LinesearchMaxIter
+                for iLinesearch = 0:args.LinesearchMaxIter
                     tau = 0.5^iLinesearch;
                     y1red = y0red + tau*w;
                     % reconstruct
@@ -86,9 +89,9 @@ classdef  EQS_System < EQS_Element
                     fred1 = f1(obj.K) + obj.G'*f1(obj.R) + (K1(obj.K, obj.R) + obj.G'*K1(obj.R, obj.R))*obj.H*b;% - obj.G'*M(obj.R,obj.R)*obj.H*db;
                     % check residual
                     res1 = Kred1*y1red + fred1;
-                    rnorm1 = res1'*res1;
+                    rnorm1 = sqrt(res1'*res1);
                     mytimer("Newton-Res", "stop");
-                    if rnorm1<rnorm || rnorm1 < obj.NewtonTolerance
+                    if rnorm1<rnorm || rnorm1 < args.NewtonTolerance
                         Kred = Kred1;
                         res = res1;
                         rnorm = rnorm1;
@@ -100,7 +103,7 @@ classdef  EQS_System < EQS_Element
                         break;
                     end
                 end
-                if iLinesearch == obj.LinesearchMaxIter
+                if iLinesearch == args.LinesearchMaxIter
                     Kred = Kred1;
                     res = res1;
                     rnorm = rnorm1;
@@ -110,7 +113,7 @@ classdef  EQS_System < EQS_Element
                         disp(['NewtonIter: ' 9 num2str(iNewton) 9 'Residual: ' 9 num2str(rnorm1) 9 'Linesearch max value ' num2str(iLinesearch)]);
                     end
                 end
-                if rnorm1 < obj.NewtonTolerance
+                if rnorm1 < args.NewtonTolerance
                     break
                 end
             end
@@ -253,9 +256,18 @@ classdef  EQS_System < EQS_Element
                 args.Verbose (1, 1) logical = true;
                 args.NumberPostprocessPeriods = 1;
                 args.NumberPostprocessSamples = 20;
+                args.NewtonMaxIter = 50;
+                args.LinesearchMaxIter = 10;
+                args.NewtonTolerance = 1e-8;
             end
             assert(numel(unique(args.HarmonicsCos)) == numel(args.HarmonicsCos), 'Your cos harmonics are not unique!')
             assert(numel(unique(args.HarmonicsSin)) == numel(args.HarmonicsSin), 'Your sin harmonics are not unique!')
+            if args.NumberPostprocessSamples == 20 && args.NumberSamples > 20
+                args.NumberPostprocessSamples = args.NumberSamples; % increase also by default for refined evaluation
+            end
+            if numel(args.HarmonicsCos) + numel(args.HarmonicsSin) >= args.NumberSamples
+                error('EQS_System:solveHarmonic: NumberSamples must be larger than the number of sin/cos modes you include!')
+            end
             mytimer("HB", "start");
             nCos = numel(args.HarmonicsCos);
             nSin = numel(args.HarmonicsSin);
@@ -292,9 +304,9 @@ classdef  EQS_System < EQS_Element
             res = F(K_HB) + G_HB'*F(R_HB);
             mytimer("HB:F_BC", "stop");
 
-            rnorm = res'*res;
+            rnorm = sqrt(res'*res);
 
-            for iNewton = 1:obj.NewtonMaxIter
+            for iNewton = 1:args.NewtonMaxIter
                 mytimer("HB:J", "start");
                 Jac = obj.getHarmonicBalanceJacobian(y0hat, "HarmonicsCos", args.HarmonicsCos, "HarmonicsSin", args.HarmonicsSin, "NumberSamples", args.NumberSamples);
                 mytimer("HB:J", "stop");
@@ -306,7 +318,7 @@ classdef  EQS_System < EQS_Element
                 w = Jred\res;
                 mytimer("HB:Solve", "stop");
 
-                for iLinesearch = 0:obj.LinesearchMaxIter
+                for iLinesearch = 0:args.LinesearchMaxIter
                     tau = 0.5^iLinesearch;
                     y0hat_red = reshape(y0hat(obj.K, :), [], 1);
 
@@ -323,9 +335,9 @@ classdef  EQS_System < EQS_Element
                     res1 = F1(K_HB) + G_HB'*F1(R_HB);
                     mytimer("HB:F1", "stop");
 
-                    rnorm1 = res1'*res1;
+                    rnorm1 = sqrt(res1'*res1);
 
-                    if rnorm1<rnorm || rnorm1 < obj.NewtonTolerance
+                    if rnorm1<rnorm || rnorm1 < args.NewtonTolerance
                         res = res1;
                         rnorm = rnorm1;
                         y0hat = y1hat;
@@ -336,7 +348,7 @@ classdef  EQS_System < EQS_Element
                     end
                 end
                 
-                if iLinesearch == obj.LinesearchMaxIter
+                if iLinesearch == args.LinesearchMaxIter
                     res = res1;
                     rnorm = rnorm1;
                     y0hat = y1hat;
@@ -344,7 +356,7 @@ classdef  EQS_System < EQS_Element
                         fprintf('NewtonIter: %i \t Residual: %.4g \t Linesearch %i \n', iNewton, rnorm1, iLinesearch);
                     end
                 end
-                if rnorm1 < obj.NewtonTolerance
+                if rnorm1 < args.NewtonTolerance
                     break
                 end 
             end

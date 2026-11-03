@@ -145,7 +145,6 @@ for meanTorque = 0.585:0.01:0.7
 
     Motor = PMSM_MotorClass_OPT(Rotor, Stator, Coupling);
     Motor.OptimizationAngles = deg2rad([0:1:29]);
-    Motor.NewtonTolerance = 1e-16;
     
     %%
     Motor.resetOptimizationConstraints();

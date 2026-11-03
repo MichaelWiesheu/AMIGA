@@ -6,19 +6,19 @@ addpath(genpath("../../../"));
 %%
 % Simulation of benchmark transformer from FEMM, see
 % https://www.femm.info/wiki/MyTransformer
-% coupled to an electric network with rectifier
+% coupled to an electric network with load
 
 %% Numerical Discretization
 TrafoField = FEM_RegionMagnetic(1.625*0.0254); % 1.625 inch depth
-TrafoField.importFEMM_ans('mytransformer.ans', 0.0254);
+TrafoField.importFEMM_ans("mytransformer.ans", "Scaling", 0.0254);
 % Materials
 TrafoField.resetMaterials()
 
-AirPockets = MAT_Air(TrafoField, 6:9);
-IronCore = MAT_Magnetic(TrafoField, [5,10], "FEMMname", "M-45 Steel");
+Air = MAT_Air(TrafoField, 6:9);
+Iron = MAT_Magnetic(TrafoField, [5,10], "FEMMname", "M-45 Steel");
 
-Windings = MAT_Copper(TrafoField, 1:4);
-Windings.setConductivity(0);
+Copper = MAT_Copper(TrafoField, 1:4);
+Copper.setConductivity(0);
 
 % Boundary Conditions
 TrafoField.resetBoundaryConditions()
@@ -30,50 +30,50 @@ Source.addNodes(0:1);
 f = 60;
 V = 120*sqrt(2);
 VoltageFun = @(t) V*cos(2*pi*f*t);
-VoltageSource = MNA_VoltageSource(VoltageFun);
-Source.addElement(VoltageSource, [1,0]);
+Vsource = MNA_VoltageSource(VoltageFun);
+Source.addElement(Vsource, [1,0]);
 
-Rectifier = MNA();
-Rectifier.addNodes(0:1);
+Load = MNA();
+Load.addNodes(0:1);
 RLoad = MNA_Resistor(10);
 RLoad.Name = "Load";
 
-Rectifier.addElement(RLoad, [1,0])
+Load.addElement(RLoad, [1,0])
 
 %% Stranded Conductors
 N1 = 260;
 N2 = 90;
-Area = Windings.getArea()/2;
+Area = Copper.getArea()/2;
 sigma = 59600000;
 Rcoil1 = N1/sigma/Area;
 Rcoil2 = N2/sigma/Area;
 
-phasesL(1).Regions = 2; phasesL(1).Direction = 1;
-phasesL(2).Regions = 1; phasesL(2).Direction = -1;
-CoilPrimary = MNA_StrandedConductor(Windings, phasesL, Source, [1, 0], "NumberWindings", N1, "PlotColor", TUDa_getColor("2a"), "Resistance", Rcoil1);
+phasesL(1).Regions = 3; phasesL(1).Direction = 1;
+phasesL(2).Regions = 4; phasesL(2).Direction = -1;
+CoilPrimary = MNA_StrandedConductor(Copper, phasesL, Source, [1, 0], "NumberWindings", N1, "PlotColor", TUDa_getColor("1c"), "Resistance", Rcoil1);
 CoilPrimary.Name = "Primary Coil";
 
-phasesR(1).Regions = 3; phasesR(1).Direction = 1;
-phasesR(2).Regions = 4; phasesR(2).Direction = -1;
-CoilSecondary = MNA_StrandedConductor(Windings, phasesR, Rectifier, [1, 0], "NumberWindings", N2, "PlotColor", TUDa_getColor("5a"), "Resistance", Rcoil2);
+phasesR(1).Regions = 2; phasesR(1).Direction = 1;
+phasesR(2).Regions = 1; phasesR(2).Direction = -1;
+CoilSecondary = MNA_StrandedConductor(Copper, phasesR, Load, [1, 0], "NumberWindings", N2, "PlotColor", TUDa_getColor("4c"), "Resistance", Rcoil2);
 CoilSecondary.Name = "Secondary Coil";
 
 %% Field Circuit Coupling
-CoupledSim = EQS_System();
-CoupledSim.addElement(TrafoField);
-CoupledSim.addElement(Rectifier);
-CoupledSim.addElement(Source);
-CoupledSim.addElement(CoilSecondary);
-CoupledSim.addElement(CoilPrimary);
+Trafo = EQS_System();
+Trafo.addElement(TrafoField);
+Trafo.addElement(Load);
+Trafo.addElement(Source);
+Trafo.addElement(CoilSecondary);
+Trafo.addElement(CoilPrimary);
 
 %%
 TrafoField.plotGeometry("EdgeColor", [0.3,0.3,0.3]);
-CoilPrimary.plotWindingCurrent("RadialPlot", false);
-CoilSecondary.plotWindingCurrent("RadialPlot", false);
+CoilPrimary.plotWindingCurrent("RadialPlot", false, "LineWidth", 5);
+CoilSecondary.plotWindingCurrent("RadialPlot", false, "LineWidth", 5);
 
 %% Harmonic solution
-CoupledSim.setFundamentalFrequency(f);
-yhat = CoupledSim.solveHarmonic("HarmonicsCos", 1:3, "HarmonicsSin", 1:3);
+Trafo.setFundamentalFrequency(f);
+Trafo.solveHarmonic("HarmonicsCos", 1:3, "HarmonicsSin", 1:3);
 
 %%
 PrimaryFFT = fourierForward(CoilPrimary.Solution.Current, 2);

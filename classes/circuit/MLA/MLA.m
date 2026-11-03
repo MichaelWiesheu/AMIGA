@@ -1,6 +1,6 @@
 classdef  MLA < EQS_System
     properties
-        DirectedGraph=digraph();
+        DirectedGraph;
         UndirectedGraph;
         Loops;
     end
@@ -9,6 +9,7 @@ classdef  MLA < EQS_System
         function obj = MLA()
             obj.NumberDOF = 0;
             obj.Loops = MLA_Loops();
+            obj.DirectedGraph = digraph();
 
             obj.Elements = struct('Element', {obj.Loops}, 'Indices', {[]}, 'IndicesExt', {[]}, 'IndicesInt', {[]});
         end

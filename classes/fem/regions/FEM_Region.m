@@ -5,9 +5,9 @@ classdef FEM_Region < EQS_System
         % domain definitions
         Length;                             % axial length
         Geometry;                           % parametrization of the mapping to the physical domain and derivatives
-        Boundaries = struct("lines", {}, "dofs", {});                         % information about the patches with an outer boundary
+        Boundaries = struct("lines", {}, "dofs", {});   % boundary information
         Triangles; Nodes;
-        NodesPlot;              % (rotated) Nodes for plotting
+        NodesPlot;                          % (rotated) Nodes for plotting
 
         % computation of spaces and meshes
         Spaces, SpacesEval;                 % space stores the shape functions of discrete spaces
@@ -63,31 +63,43 @@ classdef FEM_Region < EQS_System
             end
         end
 
-        function importGMSH_m(obj, msh, scaling)
+        function importGMSH_m(obj, msh, args)
             arguments
                 obj;
                 msh;
-                scaling = 1;
+                args.Scaling = 1;
             end
-            obj.Nodes = msh.POS(:, 1:2)*scaling;
-            obj.Triangles = msh.TRIANGLES;
+            obj.Nodes = msh.POS(:, 1:2)*args.Scaling;
+            if isfield(msh, "TRIANGLES")
+                obj.Triangles = msh.TRIANGLES;
+                regionIndex = 4;
+                lineIndex = 3;
+                LINES = msh.LINES;
+            elseif isfield(msh, "TRIANGLES6")
+                obj.Triangles = msh.TRIANGLES6;
+                regionIndex = 7;
+                lineIndex = 4;
+                LINES = msh.LINES3;
+            else
+                error('FEM_Region: No first or second order triangle structure found in msh');
+            end
             % individual regions
-            regionNumbers = unique(msh.TRIANGLES(:,4));
+            regionNumbers = unique(obj.Triangles(:, regionIndex));
             obj.NumberRegions = numel(regionNumbers);
             obj.resetMaterials();
             for iRegion = 1:obj.NumberRegions
                 num = regionNumbers(iRegion);
-                obj.Geometry(iRegion).Triangles = msh.TRIANGLES(msh.TRIANGLES(:,4) == num, 1:3);
+                obj.Geometry(iRegion).Triangles = obj.Triangles(obj.Triangles(:, regionIndex) == num, 1:(regionIndex-1));
                 obj.Regions(iRegion).SubRegions = iRegion;
             end
             obj.NumberDOF = size(obj.Nodes, 1);
             
-            lineIDs = unique(msh.LINES(:,3));
+            lineIDs = unique(LINES(:, lineIndex));
             for iLine = 1:numel(lineIDs)
                 lineID = lineIDs(iLine);
-                obj.Boundaries(iLine).lines = msh.LINES(msh.LINES(:,3)==lineID, 1:2);
+                obj.Boundaries(iLine).lines = LINES(LINES(:, lineIndex)==lineID, 1:lineIndex-1); 
                 obj.Boundaries(iLine).dofs = unique(obj.Boundaries(iLine).lines);
-                obj.Boundaries(iLine).PlotDimensions = size(obj.Boundaries(iLine).lines);
+                obj.Boundaries(iLine).PlotDimensions = [size(obj.Boundaries(iLine).lines, 1), 2]; % only edge points for plotting
             end
 
             obj.generateMeshes(obj.DegreeQuadrature, obj.Length);
@@ -95,28 +107,46 @@ classdef FEM_Region < EQS_System
             obj.NodesPlot = obj.Nodes;
         end
 
-        function importFEMM_ans(obj, ansFile, scaling)
+        function importFEMM_ans(obj, ansFile, args)
             arguments
-                obj 
-                ansFile 
-                scaling = 1;
+                obj;
+                ansFile;
+                args.Scaling (1, 1) double = 1;
+                args.Order {mustBeMember(args.Order, [1, 2])} = 1;
             end
 
             femmdata = read_femmdata(num2str(ansFile));
-            obj.Nodes = femmdata.node(:, 1:2)*scaling;
-            obj.Triangles = femmdata.elem+1;
-            regionNumbers = unique(femmdata.elem(:,4));
+            
+            if args.Order == 1
+                obj.Nodes = femmdata.node(:, 1:2)*args.Scaling;
+                obj.Triangles = femmdata.elem(:,1:3) + 1;
+            elseif args.Order == 2
+                p = femmdata.node(:, 1:2)*args.Scaling;
+                t = femmdata.elem(:, 1:3) + 1;
+                nv = size(p, 1);
+                nt = size(t, 1);
+                edges = sort([t(:, [1,2]); t(:, [2,3]); t(:, [1,3])], 2);
+                [uniqueEdges, ~, ic] = unique(edges, 'rows');
+                centerPoints = (p(uniqueEdges(:,1), :) + p(uniqueEdges(:,2), :))/2;
+                m12 = nv + ic(1:nt);
+                m23 = nv + ic(nt+1:2*nt);
+                m31 = nv + ic(2*nt+1:3*nt);
+                obj.Nodes = [p; centerPoints];
+                obj.Triangles = [t, m12, m23, m31];
+                warning('TBD adjust also femmdata segments and arcsegments for correct nodes!')
+            end
+            
+            triangleRegions = femmdata.elem(:,4);
+            regionNumbers = unique(triangleRegions);
             obj.NumberRegions = numel(regionNumbers);
             obj.resetMaterials();
             for iRegion = 1:obj.NumberRegions
-                num = regionNumbers(iRegion);
-                % +1 as FEMM starts couting from 0
-                T = femmdata.elem(femmdata.elem(:,4) == num, 1:3)+1;
-                obj.Geometry(iRegion).Triangles = T;
+                regionNumber = regionNumbers(iRegion);
+                obj.Geometry(iRegion).Triangles = obj.Triangles(triangleRegions==regionNumber, :);
                 obj.Regions(iRegion).SubRegions = iRegion;
             end
             % calculate all boundaries
-            geometryPoints = femmdata.points*scaling;
+            geometryPoints = femmdata.points*args.Scaling;
             obj.processLinesFEMM(femmdata.segments, geometryPoints);
             obj.processArcsFEMM(femmdata.arcsegments, geometryPoints);
 
@@ -329,7 +359,7 @@ classdef FEM_Region < EQS_System
                     col = obj.Regions(iRegion).Material.getPlotColor();
                     alph = obj.Regions(iRegion).Material.getPlotAlpha();
                 end
-                obj.PlotTool.setColor(args.FigureName, args.ValueName, args.StoreName, iRegion, "Faces", obj.Geometry(iRegion).Triangles, ...
+                obj.PlotTool.setColor(args.FigureName, args.ValueName, args.StoreName, iRegion, "Faces", obj.Geometry(iRegion).Triangles(:,1:3), ...
                     "Vertices", obj.NodesPlot, "Color", col, "Alpha", alph);
             end
             obj.PlotTool.updateColor(args.FigureName, args.ValueName, args.StoreName, "EdgeColor", args.edgeColor, "LineWidth", args.lineWidth);
@@ -341,8 +371,9 @@ classdef FEM_Region < EQS_System
                 args.NodeNumbers = 1:obj.NumberDOF;
                 args.PlotText (1,1) logical = false;
                 args.Color = "black";
+                args.MarkerSize = 15;
             end
-            scatter(obj.NodesPlot(args.NodeNumbers, 1), obj.NodesPlot(args.NodeNumbers, 2), "filled", args.Color);
+            scatter(obj.NodesPlot(args.NodeNumbers, 1), obj.NodesPlot(args.NodeNumbers, 2), "filled", 'MarkerFaceColor', args.Color, 'SizeData', args.MarkerSize, Marker='o');
             if args.PlotText
                 text(obj.NodesPlot(args.NodeNumbers, 1), obj.NodesPlot(args.NodeNumbers, 2), string(args.NodeNumbers), "HorizontalAlignment", "center", "VerticalAlignment", "middle", "FontSize", 16);
             end
@@ -410,7 +441,7 @@ classdef FEM_Region < EQS_System
 
         function calculatePlotValues(obj)
             for iRegion = 1:obj.NumberRegions
-                obj.Geometry(iRegion).PlotDimensions = size(obj.Geometry(iRegion).Triangles);
+                obj.Geometry(iRegion).PlotDimensions = [size(obj.Geometry(iRegion).Triangles, 1), 3];
                 obj.Geometry(iRegion).PlotMeshScalar = MESH_2Dtri(obj.Nodes, obj.Geometry(iRegion).Triangles, "qw", [1;1;1], "qn", {[0,0,1],[0,1,0]});
                 obj.Geometry(iRegion).PlotSpaceScalar = SPACE_2Dtri(obj.Geometry(iRegion).PlotMeshScalar, obj.Geometry(iRegion).Triangles);
             end

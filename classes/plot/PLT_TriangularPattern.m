@@ -48,13 +48,9 @@ classdef PLT_TriangularPattern < PLT_Lines
             for iDim = 1:size(triangleDimensions, 1)
                 nFacesTriangle = triangleDimensions(iDim, 1);
                 nVerticesTriangle = triangleDimensions(iDim, 1)*triangleDimensions(iDim, 2);
-                % asdf = triangleDimensions(iDim, 1);
                 obj.ScalarPlot.(figureName).(valueName).(storeName).Faces((1:nFacesTriangle) + nFaces, 1) = (1:3:nVerticesTriangle) + nVertices;
                 obj.ScalarPlot.(figureName).(valueName).(storeName).Faces((1:nFacesTriangle) + nFaces, 2) = (2:3:nVerticesTriangle) + nVertices;
                 obj.ScalarPlot.(figureName).(valueName).(storeName).Faces((1:nFacesTriangle) + nFaces, 3) = (3:3:nVerticesTriangle) + nVertices;
-                % obj.ScalarPlot.(figureName).(valueName).(storeName).Faces((1:nFacesTriangle) + nFaces, 1) = (1:asdf) + nVertices;
-                % obj.ScalarPlot.(figureName).(valueName).(storeName).Faces((1:nFacesTriangle) + nFaces, 2) = (asdf+1:2*asdf) + nVertices;
-                % obj.ScalarPlot.(figureName).(valueName).(storeName).Faces((1:nFacesTriangle) + nFaces, 3) = (2*asdf+1:3*asdf) + nVertices;
                 nFaces = nFaces + nFacesTriangle;
                 nVertices = nVertices + nVerticesTriangle;
             end

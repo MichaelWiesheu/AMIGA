@@ -5,8 +5,16 @@ addpath(genpath("../../../"));
 
 %% Discretization
 Rotor = FEM_RegionMagnetic(0.035, "Symmetry", 4);
+Rotor_mesh_order2();
+% test reordering
+% msh.TRIANGLES6 = msh.TRIANGLES6(:, [2,3,1,5,6,4,7]);
+% msh.TRIANGLES6 = msh.TRIANGLES6(:, [3,1,2,6,4,5,7]);
+
+% msh.TRIANGLES6(1:end/2,:) = msh.TRIANGLES6(1:end/2, [3,1,2,6,4,5,7]);
 Rotor_mesh();
-Rotor.importGMSH_m(msh, 1e-3);
+% msh.TRIANGLES = msh.TRIANGLES(:, [1,3,2,4]);
+% test1();
+Rotor.importGMSH_m(msh, "Scaling", 1e-3);
 % Materials
 params.MA = 150;
 params.POLES = 4;
@@ -27,7 +35,7 @@ FEM_BCantiPeriodic(Rotor, 3, 4);
 %%
 Stator = FEM_RegionMagnetic(0.035, "Symmetry", 4);
 Stator_mesh();   % call msh file
-Stator.importGMSH_m(msh, 1e-3);
+Stator.importGMSH_m(msh, "Scaling", 1e-3);
 % Materials
 Stator.resetMaterials();
 StatorCore = MAT_Magnetic(Stator, 1, "FEMMname", "M-27 Steel");
@@ -86,14 +94,13 @@ Motor.plotMagneticPotentialLines("nLevels", 30);
 y0 = zeros(Motor.NumberDOF, 1);
 angles = 0:0.5:30;
 Torques = zeros(1, numel(angles));
-tic
+
 for iAngle = 1:numel(angles)
     angle = angles(iAngle);
     Coupling.setRotationAngle(deg2rad(angle));
     y0 = Motor.solveStatic(deg2rad(angle), y0);
     Torques(iAngle) = Coupling.Solution.Torque;
 end
-toc
 
 %%
 Rotor.plotScalar("MagneticVectorPotential");

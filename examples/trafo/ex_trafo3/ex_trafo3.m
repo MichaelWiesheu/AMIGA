@@ -10,7 +10,7 @@ addpath(genpath("../../../"));
 
 %% Numerical Discretization
 TrafoField = FEM_RegionMagnetic(1.625*0.0254); % 1.625 inch depth
-TrafoField.importFEMM_ans('mytransformer.ans', 0.0254);
+TrafoField.importFEMM_ans('mytransformer.ans', "Scaling", 0.0254);
 % Materials
 TrafoField.resetMaterials()
 
@@ -56,28 +56,28 @@ sigma = 59600000;
 Rcoil1 = N1/sigma/Area;
 Rcoil2 = N2/sigma/Area;
 
-phasesL(1).Regions = 2; phasesL(1).Direction = 1;
-phasesL(2).Regions = 1; phasesL(2).Direction = -1;
-CoilLeft = MNA_StrandedConductor(Windings, phasesL, Source, [1, 0], "NumberWindings", N1, "PlotColor", TUDa_getColor("2a"), "Resistance", Rcoil1);
-CoilLeft.Name = "Left Coil";
+phasesL(1).Regions = 3; phasesL(1).Direction = 1;
+phasesL(2).Regions = 4; phasesL(2).Direction = -1;
+CoilPrimary = MNA_StrandedConductor(Windings, phasesL, Source, [1, 0], "NumberWindings", N1, "PlotColor", TUDa_getColor("1c"), "Resistance", Rcoil1);
+CoilPrimary.Name = "Primary Coil";
 
-phasesR(1).Regions = 3; phasesR(1).Direction = 1;
-phasesR(2).Regions = 4; phasesR(2).Direction = -1;
-CoilRight = MNA_StrandedConductor(Windings, phasesR, Rectifier, [1, 0], "NumberWindings", N2, "PlotColor", TUDa_getColor("5a"), "Resistance", Rcoil2);
-CoilRight.Name = "Right Coil";
+phasesR(1).Regions = 2; phasesR(1).Direction = 1;
+phasesR(2).Regions = 1; phasesR(2).Direction = -1;
+CoilSecondary = MNA_StrandedConductor(Windings, phasesR, Rectifier, [1, 0], "NumberWindings", N2, "PlotColor", TUDa_getColor("4c"), "Resistance", Rcoil2);
+CoilSecondary.Name = "Secondary Coil";
 
 %% Field Circuit Coupling
 CoupledSim = EQS_System();
 CoupledSim.addElement(TrafoField);
 CoupledSim.addElement(Rectifier);
 CoupledSim.addElement(Source);
-CoupledSim.addElement(CoilRight);
-CoupledSim.addElement(CoilLeft);
+CoupledSim.addElement(CoilPrimary);
+CoupledSim.addElement(CoilSecondary);
 
 %%
 TrafoField.plotGeometry("EdgeColor", [0.3,0.3,0.3]);
-CoilLeft.plotWindingCurrent("RadialPlot", false);
-CoilRight.plotWindingCurrent("RadialPlot", false);
+CoilPrimary.plotWindingCurrent("RadialPlot", false);
+CoilSecondary.plotWindingCurrent("RadialPlot", false);
 
 %% Transient Simulation
 nFreq = 2;

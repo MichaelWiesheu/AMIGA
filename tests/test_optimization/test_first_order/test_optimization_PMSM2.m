@@ -109,8 +109,6 @@ Coupling.addOptimizationResponse("Torque");
 
 %%
 Motor = OPT_System();
-Motor.NewtonTolerance = 1e-16;
-
 Motor.addElement(Rotor);
 Motor.addElement(Stator);
 Motor.addElement(Coupling);

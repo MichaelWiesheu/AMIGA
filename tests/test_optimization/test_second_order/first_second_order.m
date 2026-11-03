@@ -142,7 +142,6 @@ x_init = vertcat(OptimizationHistory(ind).Parameters.Value);
 
 Motor = PMSM_MotorClass_OPT_2nd(Rotor, Stator, Coupling);
 Motor.OptimizationAngles = deg2rad([0:1:29]);
-Motor.NewtonTolerance = 1e-16;
 
 %%
 Motor.resetOptimizationConstraints();

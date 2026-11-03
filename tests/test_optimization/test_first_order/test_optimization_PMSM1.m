@@ -12,9 +12,9 @@ Rotor = IGA_RegionMagnetic_OPT([3, 3], [2,2], 0.1);
 Rotor.importSurface(srfRotor, regionsRotor, boundariesRotor);
 % Materials
 Rotor.resetMaterials();
-RotorCore = MAT_Magnetic_OPT(Rotor, 1, "FEMMname", "M-27 Steel", "PlotColor", [0.9,0.9,0.9], "CostPerKG", 2, "Density", 7800);
+RotorCore = MAT_Magnetic_OPT(Rotor, 1, "FEMMname", "M-27 Steel", "CostPerKG", 2, "Density", 7800);
 RotorAir = MAT_Magnetic_OPT(Rotor, 2, "FEMMname", "Air", "PlotColor", TUDa_getColor("2a"));
-RotorMagnet = MAT_Magnetic_OPT(Rotor, 3, "MagnetizationDirection", mag, "Remanence", 1.4, "CostPerKG", 50, "Density", 7650);
+RotorMagnet = MAT_Magnetic_OPT(Rotor, 3, "MagnetizationDirection", mag, "Remanence", 1.4, "CostPerKG", 50, "Density", 7650, "PlotColor", TUDa_getColor("3d"));
 % Boundary Conditions
 Rotor.resetBoundaryConditions()
 RotorBCdirichlet = IGA_BCdirichlet(Rotor, 1);
@@ -31,7 +31,7 @@ RotorBCap = IGA_BCantiPeriodic(Rotor, 3, 4);
 Stator = IGA_RegionMagnetic_OPT([3, 3], [2,2], 0.1);
 Stator.importSurface(srfStator, regionsStator, boundariesStator);
 % Materials
-StatorCore = MAT_Magnetic_OPT(Stator, 1, "FEMMname", "M-27 Steel", "PlotColor", [0.9,0.9,0.9], "CostPerKG", 2, "Density", 7800);
+StatorCore = MAT_Magnetic_OPT(Stator, 1, "FEMMname", "M-27 Steel", "CostPerKG", 2, "Density", 7800);
 StatorAir = MAT_Magnetic_OPT(Stator, 2, "FEMMname", "Air", "PlotColor", TUDa_getColor("2a"));
 StatorWindings = MAT_Magnetic_OPT(Stator, 3:14, "FEMMname", "Copper", "PlotColor", TUDa_getColor("8a"));
 % Boundary Conditions
@@ -119,7 +119,6 @@ Coupling.addOptimizationRadius("RAG", 44.5e-3, 44.25e-3, 44.75e-3);
 
 %%
 Motor = PMSM_MotorClass_OPT(Rotor, Stator, Coupling);
-Motor.NewtonTolerance = 1e-12;
 
 % Motor.OptimizationAngles = deg2rad([0, 10]);
 Motor.OptimizationAngles = deg2rad([0:2.5:17.5]);

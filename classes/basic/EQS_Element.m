@@ -23,7 +23,6 @@ classdef EQS_Element < handle
     methods (Abstract)
         % Equation system: M(t, y)y' + K(t, y)y + f(t, y)
         MassMatrix(obj, t, y)               % M: Mass matrix
-        % Stiffness matrix: test M(t, y)y' + K(t, y)y + f(t, y)
         StiffnessMatrix(obj, t, y)          % K: Stiffness matrix
         ForceVector(obj, t, y)              % f: Right-hand side, which is not in K
         JacobianMatrix(obj, t, y)           % J: Nonlinear contributions of K and RHS

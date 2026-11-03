@@ -9,6 +9,7 @@ classdef  OPT_System < EQS_System & OPT_Element
         xsave1, rsave1; % (Re)use responses for both objective and constraints
         xsave2, rsave2, gradrsave2;   
         OptimizationHistory;
+        OptNewtonTol = 1e-8;
     end
 
     methods
@@ -226,7 +227,9 @@ classdef  OPT_System < EQS_System & OPT_Element
         end
         
         function [r, gradr] = response_function(obj, x, t)
-            if ~exist("t", "var")
+            arguments
+                obj 
+                x (:, 1) double;
                 t = 0;
             end
             mytimer("FirstOrder", "start");
@@ -247,7 +250,7 @@ classdef  OPT_System < EQS_System & OPT_Element
                 y0 = obj.lasty;
             end
             mytimer("FirstOrder-Newton", "start");
-            [y, Jac] = obj.solveStatic(t, y0, "Verbose", false);
+            [y, Jac] = obj.solveStatic(t, y0, "Verbose", false, "NewtonTolerance", obj.OptNewtonTol);
             mytimer("FirstOrder-Newton", "stop");
             obj.lasty = y;
             mytimer("FirstOrder-Responses", "start");

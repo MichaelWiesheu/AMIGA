@@ -101,8 +101,6 @@ Motor.addElement(Rotor);
 Motor.addElement(Stator);
 Motor.addElement(Coupling);
 
-Motor.NewtonTolerance = 1e-16;
-
 %%
 Motor.resetOptimizationConstraints();
 Motor.resetOptimizationObjectives();

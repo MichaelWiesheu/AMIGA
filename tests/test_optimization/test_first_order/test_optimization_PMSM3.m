@@ -113,8 +113,6 @@ Coupling.addOptimizationResponse("TorqueMEAN");
 %%
 Motor = PMSM_MotorClass_OPT(Rotor, Stator, Coupling);
 Motor.OptimizationAngles = deg2rad([0:3:27]);
-Motor.NewtonTolerance = 1e-12;
-
 %%
 Motor.resetOptimizationConstraints();
 Motor.resetOptimizationObjectives();

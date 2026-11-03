@@ -67,8 +67,6 @@ SimFull.addElement(Source);
 SimFull.addElement(CoilOuter);
 SimFull.addElement(CoilInner);
 
-SimFull.NewtonTolerance = 1e-20;
-
 %% Solving
 aField = SimFull.solveStatic();
 

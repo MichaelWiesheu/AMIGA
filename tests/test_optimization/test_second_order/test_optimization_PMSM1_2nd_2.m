@@ -124,8 +124,6 @@ Coupling.addOptimizationResponse("TorqueMEAN");
 Motor = IGA_MotorClass_OPT_2nd(Rotor, Stator, Coupling);
 Motor.OptimizationAngles = deg2rad([0:5:15]);
 
-Motor.NewtonTolerance = 1e-16;
-
 %%
 Motor.resetOptimizationConstraints();
 Motor.resetOptimizationObjectives();

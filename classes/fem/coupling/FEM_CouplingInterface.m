@@ -8,8 +8,8 @@ classdef FEM_CouplingInterface < handle
         CouplingIndices;                % Indices for used sin/cos harmonics in all harmonics
         Radius;                         % Radius of Coupling Interface
         ArcLength;                      % Interface Length
-        % BoundarySpace;                  % not yet generally included: analytic formula   
-        % BoundaryMesh;                   % not yet generally included: analytic formula       
+        BoundarySpace;                  % 
+        BoundaryMesh;                   %      
         NumberBoundaryDOFs;             % Number of FEM dofs that are coupled
 
         CouplingMatrixFull;             % Unrotated Matrix of all sin/cos/sin/cos... harmonics
@@ -39,6 +39,12 @@ classdef FEM_CouplingInterface < handle
                 warning('FEM_CouplingInterface:Radius', 'Coupling Interface Warning: Nodes might not lie on a circle! \t Min Radius: %.5f \t Max Radius: %.5f \n', min(nodeRadius), max(nodeRadius));
             end
 
+            Triangles = obj.Region.Triangles(:, 1:end-1); % ignore region specifier
+            obj.BoundaryMesh = MESH_2Dtri_bnd(obj.Region.Nodes, Triangles, obj.Boundaries.lines);
+
+            triangleNumbers = getFEMboundarySides(Triangles(:, 1:3), obj.Boundaries.lines(:, 1:2));
+            obj.BoundarySpace = SPACE_2Dtri(obj.BoundaryMesh, Triangles(triangleNumbers,:));
+
             obj.ArcLength = 0;
             for iLine = 1:size(obj.Boundaries.lines, 1)
                 % Length between two successive nodes
@@ -58,84 +64,65 @@ classdef FEM_CouplingInterface < handle
             obj.CouplingIndices = union(2*indexCos-1, 2*indexSin);
             obj.generateCouplingMatrices();
         end
-        
+
         function generateCouplingMatrices(obj)
-            nodes1 = obj.Boundaries.lines(:, 1);
-            nodes2 = obj.Boundaries.lines(:, 2);
-            t1 = atan2(obj.Region.Nodes(nodes1, 2), obj.Region.Nodes(nodes1, 1));
-            t2 = atan2(obj.Region.Nodes(nodes2, 2), obj.Region.Nodes(nodes2, 1));
-            theta1 = min(t1, t2);
-            theta2 = max(t1, t2);
-            % check for sign change at 180 degrees
-            idxSgnChange = theta2-theta1>pi;
-            if any(idxSgnChange)
-                temp = theta1(idxSgnChange);
-                theta1(idxSgnChange) = theta2(idxSgnChange);
-                theta2(idxSgnChange) = temp+2*pi;
-            end
+            % define array functions for all harmonics
+            CosPhi =  @(x, y) cos(reshape(obj.HarmonicsAll, [], 1).* atan2 (reshape(y, [1, size(y)]), reshape(x, [1, size(x)])));
+            SinPhi =  @(x, y) sin(reshape(obj.HarmonicsAll, [], 1).* atan2 (reshape(y, [1, size(y)]), reshape(x, [1, size(x)])));
             
-            % integration:
-            n = obj.HarmonicsAll;
-            N = numel(n);
-            intN1sin_nt = (-n.*(theta1-theta2).*cos(n.*theta2) + sin(n.*theta1) - sin(n.*theta2))./(n.^2.*(theta1-theta2));
-            intN2sin_nt = (n.*(theta1-theta2).*cos(n.*theta1) - sin(n.*theta1) + sin(n.*theta2))./(n.^2.*(theta1-theta2));
-            intN1cos_nt = ((cos(n.*theta1) - cos(n.*theta2))./(theta1-theta2) + n.*sin(n.*theta2))./(n.^2);
-            intN2cos_nt = (n.*(theta2-theta1).*sin(n.*theta1) - cos(n.*theta1) + cos(n.*theta2))./(n.^2.*(theta1-theta2));
-            % correction for zero mode
-            idxZero = find(obj.HarmonicsAll==0);
-            if ~isempty(idxZero)
-                intN1sin_nt(:, idxZero) = 0;
-                intN2sin_nt(:, idxZero) = 0;
-                intN1cos_nt(:, idxZero) = (theta2-theta1)/2;
-                intN2cos_nt(:, idxZero) = (theta2-theta1)/2;
-            end
-
-            rows = [repmat(nodes1, N, 1); repmat(nodes2, N, 1); repmat(nodes1, N, 1); repmat(nodes2, N, 1)];
-            nel = numel(nodes1);
-            cols = [reshape(repmat(1:2:2*N, nel , 1), [], 1); ...
-                    reshape(repmat(1:2:2*N, nel , 1), [], 1); ...
-                    reshape(repmat(2:2:2*N, nel , 1), [], 1); ...
-                    reshape(repmat(2:2:2*N, nel , 1), [], 1)];
-            vals = [reshape(intN1cos_nt, [], 1); reshape(intN2cos_nt, [], 1); ...
-                    reshape(intN1sin_nt, [], 1); reshape(intN2sin_nt, [], 1)]'*obj.Radius;
-            obj.CouplingMatrixFull = sparse(rows, cols, vals, obj.Region.NumberDOF, 2*N);
+            obj.CouplingMatrixFull = spalloc (obj.Region.NumberDOF, 2*numel(obj.HarmonicsAll), 2*numel(obj.HarmonicsAll)*numel(obj.BoundarySpace.gnum));
+            obj.CouplingMatrixFull(obj.BoundarySpace.gnum, 1:2:end) = int_fs_v (obj.BoundarySpace, obj.BoundaryMesh, CosPhi);
+            obj.CouplingMatrixFull(obj.BoundarySpace.gnum, 2:2:end) = int_fs_v (obj.BoundarySpace, obj.BoundaryMesh, SinPhi);
             
-            % OLD VERSION with loop
-            % obj.CouplingMatrixFull = spalloc (obj.Region.NumberDOF, 2*numel(obj.HarmonicsAll), 2*numel(obj.HarmonicsAll)*numel(obj.Boundaries.dofs));
-            % for iLine = 1:size(obj.Boundaries.lines, 1)
-            %     node1 = obj.Boundaries.lines(iLine, 1);
-            %     node2 = obj.Boundaries.lines(iLine, 2);
-            %     t1 = atan2(obj.Region.Nodes(node1, 2), obj.Region.Nodes(node1, 1));
-            %     t2 = atan2(obj.Region.Nodes(node2, 2), obj.Region.Nodes(node2, 1));
-            %     theta1 = min(t1, t2);
-            %     theta2 = max(t1, t2);
-            %     % check for sign change at 180 degrees
-            %     if theta2-theta1>pi
-            %         temp = theta1;
-            %         theta1 = theta2;
-            %         theta2 = temp+2*pi;
-            %     end
-            %     % integration:
-            %     n = obj.HarmonicsAll;
-            %     intN1sin_nt = (-n.*(theta1-theta2).*cos(n*theta2) + sin(n*theta1) - sin(n*theta2))./(n.^2*(theta1-theta2));
-            %     intN2sin_nt = (n.*(theta1-theta2).*cos(n*theta1) - sin(n*theta1) + sin(n*theta2))./(n.^2*(theta1-theta2));
-            %     intN1cos_nt = ((cos(n*theta1) - cos(n*theta2))/(theta1-theta2) + n.*sin(n*theta2))./(n.^2);
-            %     intN2cos_nt = (n.*(theta2-theta1).*sin(n*theta1) - cos(n*theta1) + cos(n*theta2))./(n.^2*(theta1-theta2));
-            %     % correction for zero mode
-            %     intN1sin_nt(obj.HarmonicsAll==0) = 0;
-            %     intN2sin_nt(obj.HarmonicsAll==0) = 0;
-            %     intN1cos_nt(obj.HarmonicsAll==0) = (theta2-theta1)/2;
-            %     intN2cos_nt(obj.HarmonicsAll==0) = (theta2-theta1)/2;
-            % 
-            %     obj.CouplingMatrixFull(node1, 1:2:end) = obj.CouplingMatrixFull (node1, 1:2:end) + intN1cos_nt*obj.Radius;
-            %     obj.CouplingMatrixFull(node2, 1:2:end) = obj.CouplingMatrixFull (node2, 1:2:end) + intN2cos_nt*obj.Radius;
-            %     obj.CouplingMatrixFull(node1, 2:2:end) = obj.CouplingMatrixFull (node1, 2:2:end) + intN1sin_nt*obj.Radius;
-            %     obj.CouplingMatrixFull(node2, 2:2:end) = obj.CouplingMatrixFull (node2, 2:2:end) + intN2sin_nt*obj.Radius;
-            % end
-
             obj.CouplingMatrixInit = obj.CouplingMatrixFull(:, obj.CouplingIndices);
             obj.setRotationAngle(obj.RotationAngle);
         end
+        
+        % function (obj)
+            % 
+            % nodes1 = obj.Boundaries.lines(:, 1);
+            % nodes2 = obj.Boundaries.lines(:, 2);
+            % t1 = atan2(obj.Region.Nodes(nodes1, 2), obj.Region.Nodes(nodes1, 1));
+            % t2 = atan2(obj.Region.Nodes(nodes2, 2), obj.Region.Nodes(nodes2, 1));
+            % theta1 = min(t1, t2);
+            % theta2 = max(t1, t2);
+            % % check for sign change at 180 degrees
+            % idxSgnChange = theta2-theta1>pi;
+            % if any(idxSgnChange)
+            %     temp = theta1(idxSgnChange);
+            %     theta1(idxSgnChange) = theta2(idxSgnChange);
+            %     theta2(idxSgnChange) = temp+2*pi;
+            % end
+            % 
+            % % integration:
+            % n = obj.HarmonicsAll;
+            % N = numel(n);
+            % intN1sin_nt = (-n.*(theta1-theta2).*cos(n.*theta2) + sin(n.*theta1) - sin(n.*theta2))./(n.^2.*(theta1-theta2));
+            % intN2sin_nt = (n.*(theta1-theta2).*cos(n.*theta1) - sin(n.*theta1) + sin(n.*theta2))./(n.^2.*(theta1-theta2));
+            % intN1cos_nt = ((cos(n.*theta1) - cos(n.*theta2))./(theta1-theta2) + n.*sin(n.*theta2))./(n.^2);
+            % intN2cos_nt = (n.*(theta2-theta1).*sin(n.*theta1) - cos(n.*theta1) + cos(n.*theta2))./(n.^2.*(theta1-theta2));
+            % % correction for zero mode
+            % idxZero = find(obj.HarmonicsAll==0);
+            % if ~isempty(idxZero)
+            %     intN1sin_nt(:, idxZero) = 0;
+            %     intN2sin_nt(:, idxZero) = 0;
+            %     intN1cos_nt(:, idxZero) = (theta2-theta1)/2;
+            %     intN2cos_nt(:, idxZero) = (theta2-theta1)/2;
+            % end
+            % 
+            % rows = [repmat(nodes1, N, 1); repmat(nodes2, N, 1); repmat(nodes1, N, 1); repmat(nodes2, N, 1)];
+            % nel = numel(nodes1);
+            % cols = [reshape(repmat(1:2:2*N, nel , 1), [], 1); ...
+            %         reshape(repmat(1:2:2*N, nel , 1), [], 1); ...
+            %         reshape(repmat(2:2:2*N, nel , 1), [], 1); ...
+            %         reshape(repmat(2:2:2*N, nel , 1), [], 1)];
+            % vals = [reshape(intN1cos_nt, [], 1); reshape(intN2cos_nt, [], 1); ...
+            %         reshape(intN1sin_nt, [], 1); reshape(intN2sin_nt, [], 1)]'*obj.Radius;
+            % obj.CouplingMatrixFull = sparse(rows, cols, vals, obj.Region.NumberDOF, 2*N);
+        % 
+        %     obj.CouplingMatrixInit = obj.CouplingMatrixFull(:, obj.CouplingIndices);
+        %     obj.setRotationAngle(obj.RotationAngle);
+        % end
 
         function setRotationAngle(obj, angleRad)
             obj.RotationAngle = angleRad;

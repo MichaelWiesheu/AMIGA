@@ -7,7 +7,8 @@
 %   material:               magnetic material that represents the coil
 %   phaseDefinition         struct with "Regions" (containing the region numbers) and "Direction" (1/-1 for in/out)
 %                           each struct entry carries the full current 
-%   circuit                 connected circuit
+%                           region numbers within a struct entry are connected in parallel, each struct entry is connected in
+%                           series
 %   voltageProxy            MLA_VoltageSource with no set voltage that provides the correct loop matrix
 % 
 %   args.NumberWindings     number of wires per connected phase

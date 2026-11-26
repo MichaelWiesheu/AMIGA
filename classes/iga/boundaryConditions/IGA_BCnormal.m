@@ -1,3 +1,30 @@
+% IGA_BCnormal: specific IGA implementation mechanical problems where the DOF movement is weakly constrainted to the 
+% normal direction of the boundary
+%
+% INPUT:
+%
+%   region:                 the IGA_RegionMechanical the boundary condition is applied to
+%   boundaryNumbers:        the boundary numbers the boundary condition is applied to
+%
+% OUTPUT:
+%
+%   obj:    IGA_BCnormal
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
 % mechanical movement constrained to normal direction
 
 classdef IGA_BCnormal < IGA_BC & BC
@@ -10,6 +37,10 @@ classdef IGA_BCnormal < IGA_BC & BC
 
     methods (Access = public)
         function obj = IGA_BCnormal(parentElement, boundaryNumbers)
+            arguments
+                parentElement IGA_RegionMechanical
+                boundaryNumbers (1,:) double
+            end
 
             boundaryPatchNumbers = parentElement.getBoundaryPatchNumbers(boundaryNumbers);
             boundaryDOFs = parentElement.getBoundaryDOFs(boundaryPatchNumbers);
@@ -61,7 +92,6 @@ classdef IGA_BCnormal < IGA_BC & BC
             % matrix that may remove DOFs without clashing with other BCs
 
             bndDOFs = obj.BoundaryDOFs;
-            % bndDOFs = obj.ParentElement.getBoundaryDOFs(boundaryNumbers);
 
             C_used = full(obj.C(:, bndDOFs));
             % find best suitable columns for removing dofs

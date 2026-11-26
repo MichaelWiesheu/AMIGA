@@ -1,4 +1,36 @@
-% Only constant values allowed for now in space and time
+% IGA_Robin: Generalized Robin boundary condition for IGA regions of the general form 
+% (kappa grad u).n = args.ConvectionCoefficient * (args.ReferenceValue - u) + args.Flux
+% May also just be used as Neumann condition if args.ConvectionCoefficient = 0
+% 
+% NOTE: This is technically no boundary condition from an implementation perspective and just added to a common equation 
+% system, as it does not remove DOFs. Instead, it contributes to the stiffness matrix and right-hand side. 
+%
+% INPUT:
+%
+%   region:                             the IGA_Region the boundary condition is applied to
+%   boundaryNumbers:                    the boundary numbers the boundary condition is applied to
+%   args.ReferenceValue = 0             reference value (e.g. temperature) at the boundary
+%   args.Flux = 0                       additional flux term for mixed or Neumann conditions
+%   args.ConvectionCoefficient = 0      convection coefficient for, sometimes called gamma
+%
+% OUTPUT:
+%
+%   obj:    IGA_Robin
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 classdef IGA_Robin < EQS_Element
     properties (Access = public)

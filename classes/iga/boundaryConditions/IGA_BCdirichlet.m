@@ -1,3 +1,36 @@
+% IGA_BCdirichlet: specific IGA implementation for weak Dirichlet boundary conditions
+%
+% INPUT:
+%
+%   region:                 the IGA_Region the boundary condition is applied to
+%   boundaryNumbers:        the boundary numbers the boundary condition is applied to
+%
+%   args.Value:             optional function for non-homogeneous Dirichlet conditions, depending on space and/or time, 
+%                           see below
+%   args.ValueDerivative:   optional derivative function for non-homogeneous Dirichlet conditions, depending on space 
+%                           and/or time, see below
+%
+% OUTPUT:
+%
+%   obj:    IGA_BCdirichlet
+%
+% See also: BC_Dirichlet
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
 classdef IGA_BCdirichlet < IGA_BC & BC_Dirichlet
     properties
         BoundarySpace;                  % Combined space for all functions
@@ -9,13 +42,13 @@ classdef IGA_BCdirichlet < IGA_BC & BC_Dirichlet
         function obj = IGA_BCdirichlet(parentElement, boundaryNumbers, args)
             arguments
                 parentElement IGA_Region
-                boundaryNumbers 
+                boundaryNumbers (1,:) double
                 % for transient problems, derivative needs to be given: 
-                % value = @(t) @(x,y) function of size x, depending of t, x, y
-                % dvalue = @(t) @(x,y) function of size x, depending of t, x, y
+                % Value = @(t) @(x,y) function of size x, depending of t, x, y
+                % DerValue = @(t) @(x,y) function of size x, depending of t, x, y
                 % for static problems:
-                % value = @(x,y) function of size x
-                % value = const
+                % Value = @(x,y) function of size x
+                % Value = const
                 args.Value = 0;
                 args.DerValue = 0;
             end

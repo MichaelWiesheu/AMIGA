@@ -1,5 +1,35 @@
-% class for holding the X vector
-% for current density excitation and field circuit coupling
+% CircuitInterface: internal coupling class for 2D field-circuit coupling. Generates the coupling vectors for stranded and
+% solid conductirs
+%
+%   CircuitInterface = CircuitInterface(material, phaseDefinition, args);
+%
+% INPUT:
+%
+%   material:               material class which is coupled to a circuit
+%   phaseDefinition         struct with "Regions" (containing the region numbers) and "Direction" (1/-1 for in/out)
+%                           region numbers within a struct entry are connected in parallel, each struct entry is connected in
+%                           series
+%   args.NumberWindings     number of wires per connected phase
+%   args.PlotColor          plot color if plotted in the geometry
+%
+% OUTPUT:
+%
+%   obj:    CircuitInterface
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
 classdef CircuitInterface < handle
     properties (Access = public)

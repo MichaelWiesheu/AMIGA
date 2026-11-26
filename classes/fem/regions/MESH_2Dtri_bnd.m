@@ -10,7 +10,6 @@ classdef MESH_2Dtri_bnd < MESH_2Dtri
                 elements (:,:) double; %(:,3) double;
                 boundaryLines;
                 args.nGaussPoints = 10;
-                args.length = 1;
             end
             % find triangles and sides that correspond to boundary lines
             [triangleNumbers, sideNumber] = getFEMboundarySides(elements(:, 1:3), boundaryLines(:, 1:2));

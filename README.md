@@ -43,7 +43,12 @@ GNU General Public License v3.0 or later. See [COPYING](COPYING) to see the full
 - [x] [Include Thermal Simulations again + tests]
 - [x] [Include Mechanical Simulations again + tests, ~~add nonlinear material~~]
 - [x] [More IGA geometries - specifically one good synchronous reluctance machine]
-- [ ] [Include MLA conductor models]
+- [x] [Include MLA conductor models]
 - [x] [Include MONA elements and conductor models]
-- [ ] [implement paraview export for plot tool]
+- [ ] [circuits: import spice files]
+- [x] [second order FEM]
+- [ ] [mechanical FEM]
+- [ ] [circuit transistor model]
 
+nice to have
+- [ ] [implement paraview export for plot tool]

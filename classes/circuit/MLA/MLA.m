@@ -17,9 +17,9 @@ classdef  MLA < EQS_System
         % Extend addElement function of EQS_System for the nodes
         function addElement(obj, element, nodes, updateLoops)
             arguments
-                obj 
-                element 
-                nodes 
+                obj
+                element MLA_Element
+                nodes
                 updateLoops (1,1) logical = true;
             end
 
@@ -27,9 +27,6 @@ classdef  MLA < EQS_System
             if isempty(element.Name)
                 numElements = sum(cellfun(@(c) isa(c, class(element)), {obj.Elements.Element}));
                 element.Name = [num2str(class(element)) '_' num2str(numElements+1)];
-            end
-            if ~strcmp(element.Name(1:3), 'MLA')
-                warning('MLA:Element', 'You might have added a non MLA element to the MLA!');
             end
 
             elementIndex = numel(obj.Elements) + 1;
@@ -51,15 +48,11 @@ classdef  MLA < EQS_System
             % edge sorting directed graph to undirected graph
             [~, u2d] = ismember(obj.UndirectedGraph.Edges.ElementIndex, obj.DirectedGraph.Edges.ElementIndex);
             [~, u2el] = ismember(obj.UndirectedGraph.Edges.ElementIndex, sort(obj.UndirectedGraph.Edges.ElementIndex));
-            % nodeReversedUD = vertcat(obj.DirectedGraph.Edges.EndNodes{u2d,1}) ~= vertcat(obj.UndirectedGraph.Edges.EndNodes{:, 1});
-            % sanityCheck = vertcat(obj.DirectedGraph.Edges.EndNodes{u2d,1}) ~= vertcat(obj.UndirectedGraph.Edges.EndNodes{:, 2});
+
             nodeReversedUD = cellfun(@strcmp, obj.DirectedGraph.Edges.EndNodes(u2d,1), obj.UndirectedGraph.Edges.EndNodes(:, 1));
             sanityCheck = cellfun(@strcmp, obj.DirectedGraph.Edges.EndNodes(u2d,1), obj.UndirectedGraph.Edges.EndNodes(:, 2));
             assert(all(nodeReversedUD~=sanityCheck));
-            % check that nodes are not reordered
-            % assert(all(vertcat(obj.DirectedGraph.Nodes.Name{:})==vertcat(obj.UndirectedGraph.Nodes.Name{:})));
-            assert(all(cellfun(@strcmp, obj.DirectedGraph.Nodes.Name, obj.UndirectedGraph.Nodes.Name)));
-
+           
             [cycles, edgecycles] = cyclebasis(obj.UndirectedGraph);
             % Update Loops
             obj.Loops.NumberDOF = numel(cycles);
@@ -134,6 +127,16 @@ classdef  MLA < EQS_System
                 highlight(plot(obj.UndirectedGraph),cycles{k},'Edges',edgecycles{k},'EdgeColor','r','NodeColor','r')
                 title("Cycle " + k)
             end
+        end
+
+        function ind = getElementIndices(obj, el)
+            for iEl = 1:numel(obj.Elements)
+                if obj.Elements(iEl).Element == el
+                    ind = obj.Elements(iEl).Indices;
+                    return
+                end
+            end
+            error('MLA: requested element not added to MLA');
         end
     end
 end

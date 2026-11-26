@@ -43,7 +43,7 @@ classdef MLA_VoltageSource < MLA_Element
         end
 
         %%%%%%%% element equations
-        % 0 = B'*u - us;
+        % B'* us = 0;
         function [Mnonlin, Mlin] = MassMatrix(obj, t, y)
             Mnonlin = sparse(obj.NumberDOFext, obj.NumberDOFext);
             Mlin = sparse(obj.NumberDOFext, obj.NumberDOFext);
@@ -65,7 +65,7 @@ classdef MLA_VoltageSource < MLA_Element
 
         function postprocess(obj, ts, ys, ~)
             obj.Solution.Time = ts;
-            obj.Solution.Current = obj.B*ys;
+            obj.Solution.Current = obj.B'*ys;
             obj.Solution.Voltage = obj.Voltage(ts);
             obj.Solution.Power = -obj.Solution.Voltage.*obj.Solution.Current;
         end

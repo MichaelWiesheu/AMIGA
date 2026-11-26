@@ -52,7 +52,7 @@ classdef MNA_StrandedConductor < MNA_Element & CircuitInterface
                 material MAT_Magnetic
                 phaseDefinition 
                 circuit MNA
-                nodes
+                nodes (1,2) double
                 args.NumberWindings = 1;
                 args.PlotColor = [0, 0, 0];
                 args.Resistance = [];

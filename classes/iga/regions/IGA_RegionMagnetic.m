@@ -46,7 +46,7 @@ classdef IGA_RegionMagnetic < IGA_Region
                 obj IGA_RegionMagnetic;
                 value {mustBeMember(value, ["MagneticFluxDensity", "MagneticVectorPotential", ...
                     "MagneticFieldStrength", "Remanence", "Permeability", "Reluctivity", "EnergyDensity", ...
-                    "LossDensity", "CurrentDensity", "Demagnetization"])};
+                    "LossDensity", "CurrentDensity", "Demagnetization", "Conductivity"])};
                 t (1,1) double = 0;
                 args.FigureName = value;
                 args.ValueName = value;
@@ -118,6 +118,8 @@ classdef IGA_RegionMagnetic < IGA_Region
                         Bx = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatch, "Bx");
                         By = postprocess_magnetic(obj.Geometry(patch).PlotSpaceScalar, apatch, "By");
                         PlotValue = mat.getDemagnetization(Bx, By, xEval, yEval);
+                    case "Conductivity"
+                        PlotValue = mat.getConductivity();
                 end
                 obj.PlotTool.setScalar(args.FigureName, args.ValueName, args.StoreName, patch, "XData", obj.Geometry(patch).PlotPoints{1}, ...
                     "YData", obj.Geometry(patch).PlotPoints{2}, "ZData", PlotValue, "CData", PlotValue, "flat", args.FlattenPlot, "absolute", args.AbsoluteValues, "scaling", args.Scaling);

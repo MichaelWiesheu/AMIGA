@@ -48,7 +48,7 @@ classdef MNA_SolidConductor < MNA_Element & CircuitInterface
                 material MAT_Magnetic
                 phaseDefinition 
                 circuit MNA
-                nodes 
+                nodes (1,2) double
                 args.PlotColor = [0, 0, 0];
             end
             obj@CircuitInterface(material, phaseDefinition, "PlotColor", args.PlotColor);

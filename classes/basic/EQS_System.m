@@ -3,9 +3,6 @@ classdef  EQS_System < EQS_Element
         Elements;
         TimeSolution;
         tSpan;
-        % NewtonMaxIter = 50;
-        % LinesearchMaxIter = 10;
-        % NewtonTolerance = 1e-12;
     end
 
     methods
@@ -22,6 +19,10 @@ classdef  EQS_System < EQS_Element
             arguments
                 obj 
                 element EQS_Element;
+            end
+
+            if obj.checkElementAdded(element)
+                error('EQS_System: This element has already been added to the system!');
             end
             pos = numel(obj.Elements) + 1;
             obj.Elements(pos).Element = element;
@@ -672,6 +673,19 @@ classdef  EQS_System < EQS_Element
                 extDofs = [extDofs, extDofs_iel];
             end
             assert(all(extDofs == unique(extDofs, 'stable')));
+        end
+
+        function isAdded = checkElementAdded(obj, element)
+            isAdded = false;
+            for iEl = 1:numel(obj.Elements)
+                checkEl = obj.Elements(iEl).Element;
+                if checkEl == element
+                    isAdded = true;
+                end
+                if isa(checkEl, "EQS_System")
+                    isAdded = checkEl.checkElementAdded(element) || isAdded;
+                end
+            end
         end
 
         function elementIndices = getIndices(obj, element, localIndices)

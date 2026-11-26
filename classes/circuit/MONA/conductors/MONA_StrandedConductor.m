@@ -38,7 +38,7 @@
 
 classdef MONA_StrandedConductor < MONA_Element & CircuitInterface
     properties
-        Circuit;            % connected MNA circuit
+        Circuit;            % connected MONA circuit
         aDOFs;              % magnetic field indices
         psiDOFs;            % magnetic potential indices
         qDOF;               % internal charge DOF
@@ -52,7 +52,7 @@ classdef MONA_StrandedConductor < MONA_Element & CircuitInterface
                 material MAT_Magnetic
                 phaseDefinition 
                 circuit MONA
-                nodes
+                nodes (1,2) double
                 args.NumberWindings = 1;
                 args.PlotColor = [0, 0, 0];
                 args.Resistance = [];

@@ -15,7 +15,7 @@ classdef  MONA < EQS_System
             arguments
                 obj 
                 element MONA_Element;
-                nodes 
+                nodes
             end
             idxNodes = obj.addNodes(nodes);
             element.addExternalElement(obj.Nodes, idxNodes)

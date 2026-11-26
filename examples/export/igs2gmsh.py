@@ -118,7 +118,7 @@ if __name__ == "__main__":
         ind = args.index("-outputFile")
         outputFile = args[ind + 1]
     else:
-        outputFile = fileName+'.m'
+        outputFile = fileName+'.msh'
 
     gmsh.write(outputFile)
     

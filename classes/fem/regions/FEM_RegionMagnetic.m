@@ -107,7 +107,7 @@ classdef FEM_RegionMagnetic < FEM_Region
                 obj FEM_RegionMagnetic;
                 value {mustBeMember(value, ["MagneticFluxDensity", "MagneticVectorPotential", ...
                     "MagneticFieldStrength", "Remanence", "Permeability", "Reluctivity", "EnergyDensity", ...
-                    "LossDensity", "CurrentDensity", "Demagnetization"])};
+                    "LossDensity", "CurrentDensity", "Demagnetization", "Conductivity"])};
                 t=0;
                 args.FigureName = value;
                 args.ValueName = value;
@@ -179,6 +179,8 @@ classdef FEM_RegionMagnetic < FEM_Region
                         Bx = postprocess_magnetic(obj.Geometry(region).PlotSpaceScalar, aRegion, "Bx");
                         By = postprocess_magnetic(obj.Geometry(region).PlotSpaceScalar, aRegion, "By");
                         PlotValue = mat.getDemagnetization(Bx, By, xEval, yEval);
+                    case "Conductivity"
+                        PlotValue = mat.getConductivity();
                 end
                 xRot = [xEval, yEval]*[cos(obj.PlotAngle), sin(obj.PlotAngle); -sin(obj.PlotAngle), cos(obj.PlotAngle)];
                 obj.PlotTool.setScalar(args.FigureName, args.ValueName, args.StoreName, region, "XData", xRot(:,1) + obj.PlotTranslation, ...

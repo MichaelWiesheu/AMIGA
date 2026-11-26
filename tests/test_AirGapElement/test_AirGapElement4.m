@@ -91,11 +91,10 @@ Coupling.setHarmonics("manual", "SinValues", 1:Ncouple, "CosValues", 0:Ncouple);
 NcoupleDofs = Coupling.NumberDOF;
 % System solver
 Sim = EQS_System();
-Sim.NewtonMaxIter = 1;
 Sim.addElement(Region1);
 Sim.addElement(Region2);
 Sim.addElement(Coupling);
-Sim.solveStatic();
+Sim.solveStatic("NewtonMaxIter", 1);
 
 % Error postprocessing
 [errh1_R, errl2_R, errh1s_R] = sp_h1_error(Region1.Spaces, Region1.Meshes, Region1.Solution.Values, u_anaR, gradf_R);

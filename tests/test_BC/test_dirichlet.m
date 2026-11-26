@@ -35,10 +35,7 @@ Exc = EXC(Air, [1,2]);
 Exc.setValue(rhs);
 
 %%
-Sim = EQS_System();
-Sim.addElement(Region1);
-
-Sim.solveStatic();
+Region1.solveStatic();
 
 %%
 Region1.plotScalar("MagneticVectorPotential")
@@ -54,8 +51,7 @@ title("Analytic vs numerical solution")
 legend(["Numerical", "Analytical"]);
 
 %%
-L2Err = sp_l2_error(Region1.Spaces, Region1.Meshes, ...
-    Region1.Solution.Values, u_analytic);
+L2Err = sp_l2_error(Region1.Spaces, Region1.Meshes, Region1.Solution.Values, u_analytic);
 
 disp(['L2Error: ' num2str(L2Err)])
 

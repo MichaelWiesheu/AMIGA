@@ -6,9 +6,9 @@ classdef MESH_2Dtri_bnd < MESH_2Dtri
     methods
         function obj = MESH_2Dtri_bnd(nodes, elements, boundaryLines, args)
             arguments
-                nodes (:,2) double;
-                elements (:,:) double; %(:,3) double;
-                boundaryLines;
+                nodes (:,2) double
+                elements double
+                boundaryLines
                 args.nGaussPoints = 10;
             end
             % find triangles and sides that correspond to boundary lines

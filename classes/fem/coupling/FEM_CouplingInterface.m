@@ -22,6 +22,7 @@ classdef FEM_CouplingInterface < handle
         RotationMatrix;                 % Matrix to gain CouplingMatrix from CouplingMatrixInit
         RotationMatrixDer;              % Derivative of RotationMatrix w.r.t rotation angle
         RotationMatrixDer2;             % Second derivative of RotationMatrix w.r.t rotation angle
+        MaxwellStressMat
     end
 
     methods (Access = public)
@@ -168,5 +169,23 @@ classdef FEM_CouplingInterface < handle
                 patch('XData', xvals, 'YData', yvals, 'EdgeColor', col, 'LineWidth', lw);
             end
         end
+
+        function T = calcTorqueMaxwellStress(obj)
+            spu = obj.BoundarySpace;
+            msh = obj.BoundaryMesh;
+            L = obj.Region.Length;
+            R = obj.Radius;
+            a = obj.Region.Solution.Values;
+            nu0 = 1/(4*pi*1e-7);
+            if isempty(obj.MaxwellStressMat)
+                obj.MaxwellStressMat = -L*nu0*R*int_gradNi_n_gradNj_nbot(spu, spu, msh);
+            end
+            T = zeros(size(a, 2));
+            for iT = 1:size(a, 2)
+                ai = a(spu.gnum, :);
+                T(iT) = obj.Region.Symmetry*ai'*obj.MaxwellStressMat*ai;
+            end
+        end
+
     end
 end

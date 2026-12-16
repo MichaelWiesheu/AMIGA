@@ -35,12 +35,13 @@ function [srf, regions, boundaries, params] = GEO_HorseshoeMagnet_2(params)
     arguments
         params.preview (1,1) logical = true;
         params.Type {mustBeMember(params.Type, ["Magnet", "Coil"])} = "Magnet";
+        params.CreateAirGap (1,1) logical = true;
         params.HeightIronBar1 = 2e-2;
         params.HeightIronBar2 = 2e-2;
-        params.HeightCoil = 2e-2;
+        params.HeightCoil = 1e-2;
         params.HeightAirGap = 1e-2;
-        params.HeightMagnet = 3e-2;
-        params.AirPadding = 5e-2;
+        params.HeightMagnet = 2e-2;
+        params.AirPadding = 2e-2;
         params.WidthIronBar = 2e-2;
         params.WidthMagnet = 5e-2;
     end
@@ -69,17 +70,22 @@ function [srf, regions, boundaries, params] = GEO_HorseshoeMagnet_2(params)
     end
     
     % region definitions
-    if params.Type == "Magnet"
-        regions.Iron = [12,14,17,19,22,24,32,33,34];
-        regions.Air = [1:10, 11,15,16,18,20,21,23,25,26:30,31,35,36:40];
-        regions.Magnet = 13;
+    regions.Iron = [12,14,17,19,22,24,32,33,34];
+    regions.Air = [1:7,9:11,15,16,20,21,23,25,26,28,30,31,35,36:40];
+    if params.CreateAirGap
+        regions.Air = [regions.Air, 27, 29];
     else
-        regions.Iron = [12,13,14,17,19,22,24,32,33,34];
-        regions.Air = [1:7,9,10, 11,15,16,20,21,23,25,26:30,31,35,36:40];
+        regions.Iron = [regions.Iron, 27, 29];
+    end
+    if params.Type == "Magnet" 
+        regions.Magnet = 13;
+        regions.Air = [regions.Air, 8 ,18];
+    else
+        regions.Iron = [regions.Iron, 13];
         regions.CoilIn = 8;
         regions.CoilOut = 18;
     end
-    
+
     % boundary definitions
     boundaries.Dirichlet.patches = [1,1,2,3,4,5,5,6,10,11,15,16,20,21,25,26,30,31,35,36,36,37,38,39,40,40];
     boundaries.Dirichlet.sides = [1,3,3,3,3,2,3,1,2,1,2,1,2,1,2,1,2,1,2,1,4,4,4,4,2,4];

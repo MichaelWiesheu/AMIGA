@@ -2,19 +2,20 @@ classdef FOC_DQ_UVW < EQS_Element
     properties (Access = public)
         DQelement;
         Rotation;
-        ZeroPhase = deg2rad(15);
-        % ZeroPhase = 0;
-        PP = 2;
+        ZeroPhase;
+        PP;
         thetaDOF;
         vdDOF, vqDOF;
         VuDOF, VvDOF, VwDOF;
     end
 
     methods
-        function obj = FOC_DQ_UVW(DQelement, Rotation)
+        function obj = FOC_DQ_UVW(DQelement, Rotation, args)
             arguments
                 DQelement
                 Rotation
+                args.PP = 2;
+                args.ZeroPhase = 0;
             end
             obj.NumberDOF = 3;
             obj.addExternalElement(DQelement, [3,4]);
@@ -27,6 +28,8 @@ classdef FOC_DQ_UVW < EQS_Element
             obj.VuDOF = 4;
             obj.VvDOF = 5;
             obj.VwDOF = 6;
+            obj.PP = args.PP;
+            obj.ZeroPhase = args.ZeroPhase;
         end
 
         %%%%%%%% element equations

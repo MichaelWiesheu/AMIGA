@@ -45,15 +45,16 @@ classdef FEM_BCdirichlet < FEM_BC & BC_Dirichlet
                 args.DerValue = 0;
             end
             dDOFs = parentElement.getBoundaryDOFs(boundaryNumbers);
-            
+
             obj@BC_Dirichlet(parentElement, dDOFs, "Value", args.Value, "DerValue", args.DerValue);
             obj.PlotColor = TUDa_getColor("2b");
+            obj.BoundaryNumbers = boundaryNumbers;
 
-            boundaries = parentElement.Boundaries(boundaryNumbers);
+            bondaryLines = vertcat(parentElement.Boundaries(boundaryNumbers).lines);
             triangles = parentElement.Triangles(:, 1:end-1); % ignore region specifier
-            obj.BoundaryMesh = MESH_2Dtri_bnd(parentElement.Nodes, triangles, boundaries.lines);
+            obj.BoundaryMesh = MESH_2Dtri_bnd(parentElement.Nodes, triangles, bondaryLines);
 
-            triangleNumbers = getFEMboundarySides(triangles(:, 1:3), boundaries.lines(:, 1:2));
+            triangleNumbers = getFEMboundarySides(triangles(:, 1:3), bondaryLines(:, 1:2));
             obj.BoundarySpace = SPACE_2Dtri(obj.BoundaryMesh, triangles(triangleNumbers,:));
 
             % general projection matrix

@@ -124,38 +124,43 @@ classdef  EQS_System < EQS_Element
         end
 
         function solveTransient(obj, tSpan, y0, solver, options)
-            if ~exist("y0", "var") || isempty(y0)
+            arguments
+                obj 
+                tSpan (1, 2) double;
+                y0 (:, 1) double = zeros(obj.NumberDOF, 1);
+                solver = @ode15s;
+                options struct = struct();
+            end
+            if isempty(y0)
                 y0 = zeros(obj.NumberDOF, 1);
+            end
+            if isempty(solver)
+               solver = @ode15s; 
             end
             if numel(y0) ~= obj.NumberDOF
                 error("Give an initial condition of the size of number of DOFs");
             end
-            if ~exist("solver", "var") || isempty(solver)
-                solver = @ode15s;
-            end
             obj.getBCmatrices();
             y0 = y0(obj.K);
 
-            M = obj.MassMatrixReduced(tSpan(1));
+            M = obj.MassMatrixReduced(tSpan(1)); % assume constant mass matrix
 
             standardOptions = odeset('InitialStep', 1e-3, 'RelTol', 1e-3, 'AbsTol', 1e-6, 'Jacobian', @(t_, y_) -obj.JacobianMatrixReduced(t_, y_), ...
                 'Mass', M, 'MStateDependence', 'none', 'MassSingular', 'yes', 'Stats', 'on',  'OutputFcn', @(t_, y_, f_) obj.standardOutput(t_, y_, f_));
             standardOptions.("System") = obj;
 
             % Overwrite or extend the standard options
-            if exist("options", "var")
-                field_names = fieldnames (options);
-                for iopts  = 1:numel (field_names)
-                    if ~ isempty(options.(field_names{iopts}))
-                        standardOptions.(field_names{iopts}) = options.(field_names{iopts});
-                    end
+            field_names = fieldnames (options);
+            for iopts  = 1:numel (field_names)
+                if ~ isempty(options.(field_names{iopts}))
+                    standardOptions.(field_names{iopts}) = options.(field_names{iopts});
                 end
             end
             obj.tSpan = tSpan;
             % Matlab style is M*y_dot = f(y,t), so negative for compatibility to F = M*y_dot + K*y + b = 0
             obj.TimeSolution = solver(@(t, y) -obj.solverFunction(t, y), tSpan, y0, standardOptions);
             
-            if strcmp(obj.TimeSolution.solver, 'odeIE') || strcmp(obj.TimeSolution.solver, 'odeTRA') || strcmp(obj.TimeSolution.solver, 'odeMID')
+            if strcmp(obj.TimeSolution.solver, 'odeIE') || strcmp(obj.TimeSolution.solver, 'odeTR') || strcmp(obj.TimeSolution.solver, 'odeMID')
                 yred = obj.TimeSolution.y;
                 % TBD consistent derivative information for self written solvers
                 yredprime = gradient(obj.TimeSolution.y)./gradient(obj.TimeSolution.x);

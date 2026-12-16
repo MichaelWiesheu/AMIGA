@@ -35,16 +35,17 @@ classdef PMSM_MotorClass < EQS_System
                 args.FigureName = "Geometry";
                 args.ValueName = "Geometry";
                 args.StoreName = "Geometry";
+                args.FocusFigure (1,1) logical = true;
             end
             unpackedArgs = namedargs2cell(args);
 
             obj.Rotor.plotRegions(t, unpackedArgs{:});
-            obj.Rotor.plotBoundary(t, "FigureName", args.FigureName, "ValueName", args.ValueName);
+            obj.Rotor.plotBoundary(t, "FigureName", args.FigureName, "ValueName", args.ValueName, "FocusFigure", args.FocusFigure);
             obj.Stator.plotRegions(t, unpackedArgs{:});
-            obj.Stator.plotBoundary(t, "FigureName", args.FigureName, "ValueName", args.ValueName);
+            obj.Stator.plotBoundary(t, "FigureName", args.FigureName, "ValueName", args.ValueName, "FocusFigure", args.FocusFigure);
             if plotRemanence
-                obj.Rotor.plotVector("Remanence", t, "FigureName", args.FigureName, "ValueName", args.ValueName, "StoreName", "Remanence", LineWidth=2);
-                obj.Stator.plotVector("Remanence", t, "FigureName", args.FigureName, "ValueName", args.ValueName, "StoreName", "Remanence", LineWidth=2);
+                obj.Rotor.plotVector("Remanence", t, "FigureName", args.FigureName, "ValueName", args.ValueName, "StoreName", "Remanence", "FocusFigure", args.FocusFigure, LineWidth=2);
+                obj.Stator.plotVector("Remanence", t, "FigureName", args.FigureName, "ValueName", args.ValueName, "StoreName", "Remanence", "FocusFigure", args.FocusFigure, LineWidth=2);
             end
             axis equal
         end
@@ -65,8 +66,8 @@ classdef PMSM_MotorClass < EQS_System
             limits = [min(allValues), max(allValues)];
             limits = [min([limits, -limits]), max([limits, -limits])];
 
-            obj.Rotor.plotMagneticPotentialLines(t, "nLevels", args.nLevels, "LevelLimits", limits);
-            obj.Stator.plotMagneticPotentialLines(t, "nLevels", args.nLevels, "LevelLimits", limits);
+            obj.Rotor.plotMagneticPotentialLines(t, "nLevels", args.nLevels, "LevelLimits", limits, "LineColor", args.LineColor);
+            obj.Stator.plotMagneticPotentialLines(t, "nLevels", args.nLevels, "LevelLimits", limits, "LineColor", args.LineColor);
         end
 
         function plotMagneticFluxDensity(obj, t, args)

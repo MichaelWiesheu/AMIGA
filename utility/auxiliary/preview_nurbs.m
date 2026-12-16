@@ -11,8 +11,9 @@ function preview_nurbs(srf, regions)
     for iRegion = 1:numel(regionNames)
         for iRegion2 = 1:numel(regionNames)
             if iRegion ~= iRegion2
-                if any(intersect(regions.(regionNames{iRegion}), regions.(regionNames{iRegion2})))
-                    error("Regions are not uniquely defined!");
+                doubledPatches = intersect(regions.(regionNames{iRegion}), regions.(regionNames{iRegion2}));
+                if any(doubledPatches)
+                    error("Regions are not uniquely defined! Double patches: %s", num2str(reshape(doubledPatches, 1, [])));
                 end
             end
         end

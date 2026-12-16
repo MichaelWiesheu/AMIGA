@@ -63,26 +63,34 @@ classdef FEM_Region < EQS_System
             end
         end
 
-        function importGMSH_m(obj, msh, args)
+        function importSurface(obj, path, args)
             arguments
-                obj;
-                msh;
-                args.Scaling = 1;
+                obj
+                path (1,1) string {mustHaveExtension(path, [".m", ".msh", ".ans"])};
+                args.Scaling = 1; 
+                args.Order = 1;
             end
-            obj.Nodes = msh.POS(:, 1:2)*args.Scaling;
-            if isfield(msh, "TRIANGLES")
-                obj.Triangles = msh.TRIANGLES;
-                regionIndex = 4;
-                lineIndex = 3;
-                LINES = msh.LINES;
-            elseif isfield(msh, "TRIANGLES6")
-                obj.Triangles = msh.TRIANGLES6;
-                regionIndex = 7;
-                lineIndex = 4;
-                LINES = msh.LINES3;
-            else
-                error('FEM_Region: No first or second order triangle structure found in msh');
+
+            [~, ~, ext] = fileparts(path);
+            if strcmp(ext, ".m")
+                [nodes, triangles, lines] = readGMSH_m(path);
+            elseif strcmp(ext, ".msh")
+                [nodes, triangles, lines] = readGMSH_msh4(path);
+            elseif strcmp(ext, ".ans")
+                [nodes, triangles, lines] = readFEMM_ans(path);
             end
+
+            if args.Order == 2 && size(triangles, 2) == 7
+                warning('FEM_Region: Mesh is already order 2');
+            elseif args.Order == 2 && size(triangles, 2) == 4
+                [nodes, triangles, lines] = elevateMeshOrder2(nodes, triangles, lines);
+            end
+
+            obj.Nodes = nodes(:, 1:2)*args.Scaling;
+            obj.Triangles = triangles;
+            regionIndex = size(triangles, 2);
+            lineIndex = size(lines, 2);
+
             % individual regions
             regionNumbers = unique(obj.Triangles(:, regionIndex));
             obj.NumberRegions = numel(regionNumbers);
@@ -94,10 +102,10 @@ classdef FEM_Region < EQS_System
             end
             obj.NumberDOF = size(obj.Nodes, 1);
             
-            lineIDs = unique(LINES(:, lineIndex));
+            lineIDs = unique(lines(:, lineIndex));
             for iLine = 1:numel(lineIDs)
                 lineID = lineIDs(iLine);
-                obj.Boundaries(iLine).lines = LINES(LINES(:, lineIndex)==lineID, 1:lineIndex-1); 
+                obj.Boundaries(iLine).lines = lines(lines(:, lineIndex)==lineID, 1:lineIndex-1); 
                 obj.Boundaries(iLine).dofs = unique(obj.Boundaries(iLine).lines);
                 obj.Boundaries(iLine).PlotDimensions = [size(obj.Boundaries(iLine).lines, 1), 2]; % only edge points for plotting
             end
@@ -105,154 +113,7 @@ classdef FEM_Region < EQS_System
             obj.generateMeshes(obj.DegreeQuadrature, obj.Length);
             obj.generateSpaces();
             obj.NodesPlot = obj.Nodes;
-        end
 
-        function importFEMM_ans(obj, ansFile, args)
-            arguments
-                obj;
-                ansFile;
-                args.Scaling (1, 1) double = 1;
-                args.Order {mustBeMember(args.Order, [1, 2])} = 1;
-            end
-
-            femmdata = read_femmdata(num2str(ansFile));
-            
-            if args.Order == 1
-                obj.Nodes = femmdata.node(:, 1:2)*args.Scaling;
-                obj.Triangles = femmdata.elem(:,1:3) + 1;
-            elseif args.Order == 2
-                p = femmdata.node(:, 1:2)*args.Scaling;
-                t = femmdata.elem(:, 1:3) + 1;
-                nv = size(p, 1);
-                nt = size(t, 1);
-                edges = sort([t(:, [1,2]); t(:, [2,3]); t(:, [1,3])], 2);
-                [uniqueEdges, ~, ic] = unique(edges, 'rows');
-                centerPoints = (p(uniqueEdges(:,1), :) + p(uniqueEdges(:,2), :))/2;
-                m12 = nv + ic(1:nt);
-                m23 = nv + ic(nt+1:2*nt);
-                m31 = nv + ic(2*nt+1:3*nt);
-                obj.Nodes = [p; centerPoints];
-                obj.Triangles = [t, m12, m23, m31];
-                warning('TBD adjust also femmdata segments and arcsegments for correct nodes!')
-            end
-            
-            triangleRegions = femmdata.elem(:,4);
-            regionNumbers = unique(triangleRegions);
-            obj.NumberRegions = numel(regionNumbers);
-            obj.resetMaterials();
-            for iRegion = 1:obj.NumberRegions
-                regionNumber = regionNumbers(iRegion);
-                obj.Geometry(iRegion).Triangles = obj.Triangles(triangleRegions==regionNumber, :);
-                obj.Regions(iRegion).SubRegions = iRegion;
-            end
-            % calculate all boundaries
-            geometryPoints = femmdata.points*args.Scaling;
-            obj.processLinesFEMM(femmdata.segments, geometryPoints);
-            obj.processArcsFEMM(femmdata.arcsegments, geometryPoints);
-
-            obj.generateMeshes(obj.DegreeQuadrature, obj.Length);
-            obj.generateSpaces();
-            obj.NodesPlot = obj.Nodes;
-        end
-
-        function processLinesFEMM(obj, segments, points)
-            for iSeg = 1:size(segments, 1)
-                p1 = points(segments(iSeg,1)+1, 1:2);
-                p2 = points(segments(iSeg,2)+1, 1:2);
-                v = p2-p1;
-                lambda = sum((obj.Nodes-p1).*v, 2)/vecnorm(v)^2;
-                normals = obj.Nodes-p1-lambda.*v;
-                normals_len = vecnorm(normals,2,2);
-                tol = 1e-10;
-                onLineInd = find(lambda>-tol & lambda < 1+tol & normals_len<tol);
-                lambdaOnLine = lambda(onLineInd);
-                [~, indSort] = sort(lambdaOnLine);
-                onLineInd =  onLineInd(indSort);
-
-                obj.Boundaries(iSeg).dofs = onLineInd;
-                obj.Boundaries(iSeg).lines = [onLineInd(1:end-1), onLineInd(2:end)];
-                obj.Boundaries(iSeg).PlotDimensions = size(obj.Boundaries(iSeg).lines);
-            end
-        end
-
-        function processArcsFEMM(obj, arcs, points)
-            nLines = numel(obj.Boundaries);
-            for iSeg = 1:size(arcs, 1)
-                p1 = points(arcs(iSeg,1)+1, 1:2);
-                p2 = points(arcs(iSeg,2)+1, 1:2);
-                alpha = arcs(iSeg, 3);
-                
-                mid = 0.5*(p1+p2);
-                secant = p2 - p1;
-                nArc = [-secant(2), secant(1)];
-                nArc = nArc/vecnorm(nArc);
-                dMid = vecnorm(secant);
-                R = dMid/(2*sind(alpha/2));
-                l = sqrt(R.^2 - (dMid/2).^2);
-                center = mid + l*nArc; % Centre of circle point
-                % rotate to reference frame
-                phi = atan2(-nArc(2), -nArc(1));
-                Rmat = [cos(phi), -sin(phi); sin(phi), cos(phi)];
-                v1 = (p1 - center)*Rmat;
-                v2 = (p2 - center)*Rmat;
-                a1 = atan2(v1(2), v1(1));
-                a2 = atan2(v2(2), v2(1));
-
-                Rnodes = vecnorm(obj.Nodes - center, 2, 2);
-                nodesRotate = (obj.Nodes-center)*Rmat;
-                angles = atan2(nodesRotate(:,2), nodesRotate(:,1));
-
-                tol = 1e-10;
-                onLineInd = find(angles>a1-tol & angles < a2+tol & abs(R-Rnodes)<tol);
-                anglesOnLine = angles(onLineInd);
-                [~, indSort] = sort(anglesOnLine);
-                onLineInd =  onLineInd(indSort);
-
-                obj.Boundaries(iSeg+nLines).dofs = onLineInd;
-                obj.Boundaries(iSeg+nLines).lines = [onLineInd(1:end-1), onLineInd(2:end)];
-                obj.Boundaries(iSeg+nLines).PlotDimensions = size(obj.Boundaries(iSeg+nLines).lines);
-            end
-        end
-
-        % remove unused nodes, renumber Triangles and Boundaries
-        function cleanMesh(obj)
-            trianglesNew = zeros(size(obj.Triangles(:, 1:3)));
-            [uniqueNodes, ~, trianglesNew(:)] = unique(obj.Triangles(:, 1:3));
-            [uniqueRegions, ~, indRegionNew] = unique(obj.Triangles(:, 4));
-            warning('FEM_Region: Cleaning experimental! Reordering of nodes might influence the matrix structure. Duplicate nodes are not checked.');
-
-            % find incides of olddofs -> dofs 
-            [~,~,nodeOldToNew] = intersect(uniqueNodes, 1:size(obj.Nodes, 1));
-
-            % update all values
-            obj.Nodes = obj.Nodes(uniqueNodes, :);
-            obj.Triangles = [trianglesNew, indRegionNew];
-            for iLine = 1:numel(obj.Boundaries)
-                lines = obj.Boundaries(iLine).lines;
-                % remove lines where a node was removed
-                [lineStillThere, indLine] = ismember(lines, nodeOldToNew);
-                lineStillThere = lineStillThere(:,1) & lineStillThere(:,2);
-                % update node indices for lines
-                obj.Boundaries(iLine).lines = indLine(lineStillThere, :);
-                obj.Boundaries(iLine).dofs = unique(obj.Boundaries(iLine).lines);
-                obj.Boundaries(iLine).PlotDimensions = size(obj.Boundaries(iLine).lines);
-            end
-            obj.Boundaries = obj.Boundaries(~cellfun(@isempty, {obj.Boundaries.dofs}));
-
-            % individual regions
-            regionNumbers = unique(obj.Triangles(:,4));
-            obj.NumberRegions = numel(regionNumbers);
-            obj.resetMaterials();
-            for iRegion = 1:obj.NumberRegions
-                num = regionNumbers(iRegion);
-                obj.Geometry(iRegion).Triangles = obj.Triangles(obj.Triangles(:,4) == num, 1:3);
-                obj.Regions(iRegion).SubRegions = iRegion;
-            end
-            obj.NumberDOF = size(obj.Nodes, 1);
-
-            obj.generateMeshes(obj.DegreeQuadrature, obj.Length);
-            obj.generateSpaces();
-            obj.NodesPlot = obj.Nodes;
         end
 
         function resetMaterials(obj)

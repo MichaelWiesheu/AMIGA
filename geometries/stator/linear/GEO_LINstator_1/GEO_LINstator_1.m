@@ -39,12 +39,12 @@ function [srf, regions, boundaries, params] = GEO_LINstator_1(params)
         params.WSO = 6e-3;          % Width Slot Opening
         params.HSO = 1e-3;          % Height Slot Opening
         params.HST = 30e-3;         % Height Stator
-        params.LS = 22e-3;          % Length of slot including tooth 
+        params.LS = 25e-3;          % Length of slot including tooth 
         params.WT = 12e-3;          % Width Tooth
         params.SO = 1e-3;           % Slot offset
     end
     
-    WS = params.LS - params.WT; %
+    WS = params.LS - params.WT;
     point{1} = [0,0];
     point{2} = [params.LS/2 - params.WSO/2, 0];
     point{3} = [params.LS/2, 0];

@@ -1,0 +1,132 @@
+clear all; close all; clc;
+restoredefaultpath
+
+addpath(genpath("../../../"));
+
+%% Simulation of an outrunner PMSM
+% the rotor length is 30% increased compared to the stator length of 60 mm
+% comparison with femag results (with slightly different magnet setup)
+
+%% Rotor
+% Geometry
+[srfRotor, regionsRotor, boundariesRotor, paramsRotor] = GEO_SPMrotor_2(preview=false, Symmetry=2);
+% Discretization
+Rotor = IGA_RegionMagnetic([4, 4], [2, 2], 1.3*60e-3, "Symmetry", 2);
+Rotor.importSurface(srfRotor, regionsRotor, boundariesRotor);
+% Materials
+Rotor.resetMaterials();
+RotorCore = MAT_Isovac_800_50A(Rotor, 1);
+RotorCore.setConductivity(0);
+RotorAir = MAT_Air(Rotor, 2);
+Magnet1 = MAT_Magnetic(Rotor, [3,5,7], "MagnetizationDirection", @(x,y) atan2(y,x), "RelativePermeability", 1.05, "Remanence", 0.4, "PlotColor", TUDa_getColor("3d"));
+Magnet2 = MAT_Magnetic(Rotor, [4,6], "MagnetizationDirection", @(x,y) atan2(y,x)+pi, "RelativePermeability", 1.05, "Remanence", 0.4, "PlotColor", TUDa_getColor("3d"));
+Magnet1.setConductivity(0); Magnet2.setConductivity(0);
+% Boundary Conditions
+Rotor.resetBoundaryConditions()
+IGA_BCdirichlet(Rotor, 2);
+IGA_BCantiPeriodic(Rotor, 3, 4);
+
+%% Stator
+% Geometry
+[srfStator, regionsStator, boundariesStator, paramsStator] = GEO_CONstator_2(preview=false, LumpWindings=false, Symmetry=2);%, RAG=42.25e-3);
+% Discretization
+Stator = IGA_RegionMagnetic([4, 4], [2, 2], 60e-3, "Symmetry", 2);
+Stator.importSurface(srfStator, regionsStator, boundariesStator);
+% Materials
+Stator.resetMaterials();
+StatorCore = MAT_Isovac_800_50A(Stator, 1);
+StatorCore.setConductivity(0);
+StatorAir = MAT_Air(Stator, 2);
+StatorWindings = MAT_Copper(Stator, 3:14);
+StatorWindings.setConductivity(0);
+% Boundary Conditions
+Stator.resetBoundaryConditions()
+IGA_BCdirichlet(Stator, 1);
+IGA_BCantiPeriodic(Stator, 3, 4);
+
+%% Phase definitions
+phaseDefU(1).Regions = 3;        phaseDefU(1).Direction = -1;
+phaseDefU(2).Regions = 4;        phaseDefU(2).Direction = 1;
+phaseDefU(3).Regions = 5;        phaseDefU(3).Direction = 1;
+phaseDefU(4).Regions = 6;        phaseDefU(4).Direction = -1;
+
+phaseDefV(1).Regions = 7;        phaseDefV(1).Direction = 1;
+phaseDefV(2).Regions = 8;        phaseDefV(2).Direction = -1;
+phaseDefV(3).Regions = 9;        phaseDefV(3).Direction = -1;
+phaseDefV(4).Regions = 10;       phaseDefV(4).Direction = 1;
+
+phaseDefW(1).Regions = 11;       phaseDefW(1).Direction = -1;
+phaseDefW(2).Regions = 12;       phaseDefW(2).Direction = 1;
+phaseDefW(3).Regions = 13;       phaseDefW(3).Direction = 1;
+phaseDefW(4).Regions = 14;       phaseDefW(4).Direction = -1;
+
+NumberWindings = 70;
+
+phase0 = deg2rad(15);
+I0 = 3.43;
+
+rpm = 3000;
+omegaMech = 2*pi*rpm/60;
+pp = 5;
+omegaSyn = omegaMech*pp;
+
+StatorWindings.resetExcitations();
+PhaseU = EXC_CurrentSine(StatorWindings, phaseDefU, I0, omegaSyn, 0, phase0, "NumberWindings", NumberWindings, "PlotColor", TUDa_getColor("9c"));
+PhaseV = EXC_CurrentSine(StatorWindings, phaseDefV, I0, omegaSyn, -2/3*pi, phase0, "NumberWindings", NumberWindings, "PlotColor", TUDa_getColor("4c"));
+PhaseW = EXC_CurrentSine(StatorWindings, phaseDefW, I0, omegaSyn, 2/3*pi, phase0, "NumberWindings", NumberWindings, "PlotColor", TUDa_getColor("1c"));
+
+%% Coupling
+Coupling = CPL_HarmonicMortaring(Rotor, 1, Stator, 2);
+Coupling.setHarmonics("automatic", "SymmetryType", "antiperiodic");
+Coupling.RotationFunction = @(t_) omegaMech*t_;
+
+%%
+Motor = PMSM_MotorClass(Rotor, Stator, Coupling);
+
+%%
+Motor.plotGeometry();
+PhaseU.CircuitInterface.plotWindingCurrent();
+PhaseV.CircuitInterface.plotWindingCurrent();
+PhaseW.CircuitInterface.plotWindingCurrent();
+
+%%
+Motor.setRotationAngle(0, "deg");
+y0 = Motor.solveStatic();
+
+%%
+Motor.plotMagneticPotentialLines();
+Motor.plotMagneticFluxDensity();
+
+%%
+angles = 0:1:12;
+time = deg2rad(angles)/omegaMech;
+Torques = zeros(size(angles));
+Sol = zeros(Motor.NumberDOF, numel(angles));
+progressbar("Angles start")
+for iAngle = 1:numel(angles)
+    angle = angles(iAngle);
+    Motor.setRotationAngle(angle, "deg");
+    y0 = Motor.solveStatic(time(iAngle), y0, "Verbose", false);
+    Torques(iAngle) = Coupling.Solution.Torque;
+    Sol(:,iAngle) = Motor.Solution.Values;
+    progressbar(iAngle/numel(angles))
+end
+progressbar("done")
+
+%% Simulation vs Measurement
+figure(7)
+hold on
+angleShift = 180/12;    % rotor is shifted in comparison to reference
+plot(angles + angleShift, Torques);
+
+ref = readtable("outrunner_reference.txt");
+plot(ref.angle, ref.load_torque);
+
+xlabel("Angle");
+ylabel("Torque (Nm)");
+ylim([0, 4]);
+title("Torque");
+legend(["AMIGA", "femag"])
+
+%% automated testing
+assert(abs(mean(Torques) - mean(ref.load_torque)) < 0.01);

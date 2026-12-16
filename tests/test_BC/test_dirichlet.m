@@ -17,7 +17,7 @@ srf1(2) = nrbruled(nrbcirc(r1, [0,0], pi, 2*pi), nrbcirc(r2, [0,0], pi, 2*pi));
 
 %%
 l = 0.5;
-Region1 = IGA_RegionMagnetic([25, 25], [7, 7], l);
+Region1 = IGA_RegionMagnetic([15, 15], [5, 5], l);
 Region1.importSurface(srf1);
 Region1.calculatePlotPoints([15, 15]);
 
@@ -55,5 +55,5 @@ L2Err = sp_l2_error(Region1.Spaces, Region1.Meshes, Region1.Solution.Values, u_a
 
 disp(['L2Error: ' num2str(L2Err)])
 
-assert(L2Err<1e-3,'L2Error in region one must not exceed 0.001')
+assert(L2Err<1e-6,'L2Error in region one must not exceed 0.001')
 

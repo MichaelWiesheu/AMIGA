@@ -43,7 +43,7 @@ function [srf, regions, boundaries, params] = GEO_SPMrotor_2(params)
         params.RAG = 42.5e-3;           % Radius Air Gap
         params.RatioHM = 0.95;          % Magnet Ratio of circumference
         params.RatioHM1 = 0.9;          % Magnet Ratio of circumference
-        params.RatioHM2 = 0.85;          % Magnet Ratio of circumference
+        params.RatioHM2 = 0.85;         % Magnet Ratio of circumference
     end
     params.RRO = params.RRI + params.HM + params.RHY;
 

@@ -83,9 +83,10 @@ classdef FEM_RegionMagnetic < FEM_Region
                 t = 0;
                 args.nLevels = 20;
                 args.LevelLimits = [];
+                args.LineColor = "black";
             end
             obj.plotGeometry(t, false, "FigureName", "MagneticPotentialLines", "ValueName", "MagneticPotentialLines", "StoreName", "Geometry");
-            obj.plotContour("MagneticVectorPotential", t, "FigureName", "MagneticPotentialLines", "nLevels", args.nLevels, "LevelLimits", args.LevelLimits);
+            obj.plotContour("MagneticVectorPotential", t, "FigureName", "MagneticPotentialLines", "nLevels", args.nLevels, "LevelLimits", args.LevelLimits, "LineColor", args.LineColor);
         end
         
         function postprocess(obj, ts, ys, ysprime)

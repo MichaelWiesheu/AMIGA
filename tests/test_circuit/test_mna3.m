@@ -5,7 +5,7 @@ addpath(genpath("../../"));
 
 %% Finite Element Field
 TrafoField = FEM_RegionMagnetic(1.625*0.0254); % 1.625 inch depth * inch scaling
-TrafoField.importFEMM_ans('mytransformer.ans', 0.0254); % inch scaling
+TrafoField.importFEMM_ans('mytransformer.ans', 'Scaling', 0.0254); % inch scaling
 % Materials
 TrafoField.resetMaterials()
 Iron = MAT_Magnetic(TrafoField, [5,10], "Conductivity", 1e5, "RelativePermeability", 4000, "IsLinear", true, "PlotColor", [0.7,0.7,0.7]);

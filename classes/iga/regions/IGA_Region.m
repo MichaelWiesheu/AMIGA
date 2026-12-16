@@ -48,14 +48,16 @@ classdef IGA_Region < EQS_System
                 degrees (1, 2) double = [2, 2];
                 length (1, 1) double = 1;
                 args.DegreeQuadrature = degrees + [1, 1];
+                args.PlotResolution = [5, 5];
                 args.Symmetry = 1;
             end
             obj.SubdivisionsPatches = subdivisions;
             obj.FormFunctionDegree = degrees;
             obj.Length = length;
             obj.DegreeQuadrature = args.DegreeQuadrature;
+            obj.PlotResolution = args.PlotResolution;
             obj.Symmetry = args.Symmetry;
-
+            
             obj.resetMaterials();
             obj.resetBoundaryConditions();
 

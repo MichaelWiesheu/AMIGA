@@ -1,3 +1,5 @@
+addpath(genpath("../../../"))
+
 %% Simulation of the CREATOR induction machine
 % This example analyzes the IM published at
 % https://repository.tugraz.at/records/kh3v7-dhn98

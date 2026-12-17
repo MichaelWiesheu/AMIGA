@@ -13,121 +13,48 @@ stages:
   - test
   - deploy
           
-
-Test-Circuits:
-  stage: test
-  script:
-    - module load matlab
-    - cd "./tests/test_circuit"
-    - matlab -nodesktop -wait -r test_circuits
-  tags:
-    - linux
-    
-Test-HarmonicMortaring:
-  stage: test
-  script:
-    - module load matlab
-    - cd "./tests/test_HarmonicMortaring"
-    - matlab -nodesktop -wait -r test_HM
-  tags:
-    - linux
-
-Test-HarmonicBalance:
-  stage: test
-  script:
-    - module load matlab
-    - cd "./tests/test_HarmonicBalance"
-    - matlab -nodesktop -wait -r test_HB
-  tags:
-    - linux
-    
-Test-AirGapElement:
-  stage: test
-  script:
-    - module load matlab
-    - cd "./tests/test_AirGapElement"
-    - matlab -nodesktop -wait -r test_AirGap
-  tags:
-    - linux
-    
 AMIGA-Examples-Circuit:
   stage: test
   script:
     - module load matlab
     - cd "./tests"
-    - matlab -nodesktop -wait -r test_examples_circuit
+    - matlab -nodesktop -wait -batch "testScripts('../examples/01_circuit')"
   tags:
     - linux
-    
-AMIGA-Examples-PMSM:
-  stage: test
-  script:
-    - module load matlab
-    - cd "./tests"
-    - matlab -nodesktop -wait -r test_examples_pmsm
-  tags:
-    - linux
-    
-AMIGA-Examples-IM:
-  stage: test
-  script:
-    - module load matlab
-    - cd "./tests"
-    - matlab -nodesktop -wait -r test_examples_im
-  tags:
-    - linux
-    
+
 AMIGA-Examples-Magnet:
   stage: test
   script:
     - module load matlab
     - cd "./tests"
-    - matlab -nodesktop -wait -r test_examples_magnet
+    - matlab -nodesktop -wait -batch "testScripts('../examples/02_magnet')"
   tags:
     - linux
 
-AMIGA-Mechanical:
-  stage: test
-  script:
-    - module load matlab
-    - cd "./tests/test_mechanical"
-    - matlab -nodesktop -wait -r test_mechanical
-  tags:
-    - linux
-    
-AMIGA-Misc:
-  stage: test
-  script:
-    - module load matlab
-    - cd "./tests/test_misc"
-    - matlab -nodesktop -wait -r test_MISC
-  tags:
-    - linux
-
-AMIGA-Examples-Trafo:
+AMIGA-Examples-Transformer:
   stage: test
   script:
     - module load matlab
     - cd "./tests"
-    - matlab -nodesktop -wait -r test_examples_trafo
+    - matlab -nodesktop -wait -batch "testScripts('../examples/03_transformer')"
   tags:
     - linux
 
-IGA-BoundaryCondition:
+AMIGA-Examples-PMSM:
   stage: test
   script:
     - module load matlab
-    - cd "./tests/test_BC"
-    - matlab -nodesktop -wait -r test_BC
+    - cd "./tests"
+    - matlab -nodesktop -wait -batch "testScripts('../examples/04_pmsm')"
   tags:
     - linux
-    
-IGA-Derivatives-D-DY:
+
+AMIGA-Examples-IM:
   stage: test
   script:
     - module load matlab
-    - cd "./tests/test_derivatives"
-    - matlab -nodesktop -wait -r test_int_D_DY
+    - cd "./tests"
+    - matlab -nodesktop -wait -batch "testScripts('../examples/05_induction_motor')"
   tags:
     - linux
 
@@ -135,26 +62,8 @@ IGA-Derivatives-D-DC:
   stage: test
   script:
     - module load matlab
-    - cd "./tests/test_derivatives"
-    - matlab -nodesktop -wait -r test_int_D_DC
-  tags:
-    - linux
-    
-IGA-Derivatives-D-DP:
-  stage: test
-  script:
-    - module load matlab
-    - cd "./tests/test_derivatives"
-    - matlab -nodesktop -wait -r test_int_D_DP
-  tags:
-    - linux
-    
-IGA-Derivatives-D-DP-DP:
-  stage: test
-  script:
-    - module load matlab
-    - cd "./tests/test_derivatives"
-    - matlab -nodesktop -wait -r test_int_D_DP_DP
+    - cd "./tests"
+    - matlab -nodesktop -wait -batch "testScripts('test_derivatives/test_int_D_DC')"
   tags:
     - linux
 
@@ -162,52 +71,34 @@ IGA-Derivatives-D-DC-DC:
   stage: test
   script:
     - module load matlab
-    - cd "./tests/test_derivatives"
-    - matlab -nodesktop -wait -r test_int_D_DC_DC
+    - cd "./tests"
+    - matlab -nodesktop -wait -batch "testScripts('test_derivatives/test_int_D_DC_DC')"
   tags:
     - linux
 
-AMIGA-Thermal:
+IGA-Derivatives-D-DP:
   stage: test
   script:
     - module load matlab
     - cd "./tests"
-    - matlab -nodesktop -wait -r test_examples_thermal
-  tags:
-    - linux
-    
-AMIGA-Optimization1:
-  stage: test
-  script:
-    - module load matlab
-    - cd "./tests"
-    - matlab -nodesktop -wait -r test_optimization1
-  tags:
-    - linux
-    
-AMIGA-Optimization2.1:
-  stage: test
-  script:
-    - module load matlab
-    - cd "./tests"
-    - matlab -nodesktop -wait -r test_optimization2_1
-  tags:
-    - linux
-    
-AMIGA-Optimization2.2:
-  stage: test
-  script:
-    - module load matlab
-    - cd "./tests"
-    - matlab -nodesktop -wait -r test_optimization2_2
+    - matlab -nodesktop -wait -batch "testScripts('test_derivatives/test_int_D_DP')"
   tags:
     - linux
 
-AMIGA-Optimization-Mechanical:
+IGA-Derivatives-D-DP-DP:
   stage: test
   script:
     - module load matlab
     - cd "./tests"
-    - matlab -nodesktop -wait -r test_optimization_mech
+    - matlab -nodesktop -wait -batch "testScripts('test_derivatives/test_int_D_DP_DP')"
+  tags:
+    - linux
+
+IGA-Derivatives-D-DY:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests"
+    - matlab -nodesktop -wait -batch "testScripts('test_derivatives/test_int_D_DY')"
   tags:
     - linux

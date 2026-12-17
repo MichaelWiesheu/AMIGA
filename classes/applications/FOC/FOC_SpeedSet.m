@@ -2,6 +2,7 @@ classdef FOC_SpeedSet < EQS_Element
     properties (Access = public)
         OmegaDOF;
         SpeedControl;
+        Rotation;
     end
 
     methods
@@ -10,6 +11,7 @@ classdef FOC_SpeedSet < EQS_Element
             obj.addExternalElement(SpeedControl, 1);
             obj.addExternalElement(Rotation);
             obj.SpeedControl = SpeedControl;
+            obj.Rotation = Rotation;
         end
 
         %%%%%%%% element equations
@@ -36,6 +38,7 @@ classdef FOC_SpeedSet < EQS_Element
         function postprocess(obj, ts, ys, ysprime)
             obj.Solution.Time = ts;
             obj.SpeedControl.Solution.Omega = ys(end, :);
+            obj.SpeedControl.Solution.Torque = obj.Rotation.Solution.Torque;
         end
     end
 end

@@ -98,9 +98,9 @@ omega_ref_fun = @(t) interp1(SpeedData.time, SpeedData.omega, t, 'linear');
 SpeedController = FOC_SpeedControl(omega_ref_fun, "Ki_omega", 0.008, "Kp_omega", 0.015);
 
 load("data/MTPA_curve.mat")
-TorqueController = FOC_MTPA_Table(SpeedController, TrefValues, IdValues, IqValues);
+Torque2CurrentRef = FOC_MTPA_Table(SpeedController, TrefValues, IdValues, IqValues);
 
-CurrentController = FOC_CurrentControl(TorqueController, "Ki_d", 6200, "Ki_q", 6200, "Kp_d", 200, "Kp_q", 200);
+CurrentController = FOC_CurrentControl(Torque2CurrentRef, "Ki_d", 6200, "Ki_q", 6200, "Kp_d", 200, "Kp_q", 200);
 DQ_UVW = FOC_DQ_UVW(CurrentController, Coupling, "PP", 2, "ZeroPhase", deg2rad(15));
 UVW_Voltage = FOC_VoltageSet(DQ_UVW, VoltageU, VoltageV, VoltageW);
 
@@ -121,7 +121,7 @@ Solver.addElement(PhaseV);
 Solver.addElement(PhaseW);
 
 Solver.addElement(SpeedController);
-Solver.addElement(TorqueController);
+Solver.addElement(Torque2CurrentRef);
 Solver.addElement(CurrentController);
 Solver.addElement(DQ_UVW);
 Solver.addElement(UVW_Voltage);
@@ -147,9 +147,7 @@ Solver.solveTransient([0, 1], y0, @odeIE_sys, opts);
 
 %% postprocessing
 CurrentController.plotSolution();
-Coupling.plotSolution();
 SpeedController.plotSolution();
-TorqueController.plotSolution();
 
 %% write to gif
 % Rotor.plotScalar("MagneticFluxDensity", 0, "FlattenPlot",true);

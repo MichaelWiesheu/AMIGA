@@ -20,7 +20,7 @@ classdef FOC_MTPA_Table < EQS_Element
             obj.IdSplineDer = fnder(obj.IdSpline);
             obj.IqSpline = pchip(TrefValues, IqValues);
             obj.IqSplineDer = fnder(obj.IqSpline);
-            obj.NumberDOF = 2;
+            obj.NumberDOF = 2; %id_ref, iq_ref
         end
 
         %%%%%%%% element equations

@@ -61,12 +61,21 @@ classdef FOC_SpeedControl < EQS_Element
 
         function plotSolution(obj)
             figure("Name", "Speed Controller")
+            subplot(2,1,1)
             hold on
             plot(obj.Solution.Time, obj.Solution.Omega, "Color", TUDa_getColor("1b"), LineWidth=0.5, LineStyle="-");
             plot(obj.Solution.Time, obj.Solution.OmegaRef, "Color", TUDa_getColor("3b"), LineWidth=0.5, LineStyle="-");
-            ylabel("Omega (rad)")
+            ylabel("Omega (rad/s)")
             xlabel("Time (s)")
             legend(["Omega", "Omega Ref"]);
+            grid on
+            subplot(2,1,2)
+            hold on
+            plot(obj.Solution.Time, obj.Solution.Torque, "Color", TUDa_getColor("1b"), LineWidth=0.5, LineStyle="-");
+            plot(obj.Solution.Time, obj.Solution.TorqueRef, "Color", TUDa_getColor("3b"), LineWidth=0.5, LineStyle="-");
+            ylabel("Torque (Nm)")
+            xlabel("Time (s)")
+            legend(["Torque", "Torque Ref"]);
             grid on
         end
     end

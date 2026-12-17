@@ -1,5 +1,6 @@
 %% Simulation of the CREATOR induction machine
-
+% This example analyzes the IM published at
+% https://repository.tugraz.at/records/kh3v7-dhn98
 
 %% Rotor Field
 [srfRotor, regionsRotor, boundariesRotor, paramsRotor] = GEO_IMrotor_C_1(preview=false);

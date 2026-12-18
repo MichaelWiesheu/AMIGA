@@ -102,3 +102,70 @@ IGA-Derivatives-D-DY:
     - matlab -nodesktop -wait -batch "testScripts('test_derivatives/test_int_D_DY')"
   tags:
     - linux
+    
+AMIGA-Test-AGE:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests"
+    - matlab -nodesktop -wait -batch "testScripts('test_AirGapElement')"
+  tags:
+    - linux
+
+AMIGA-Test-BC:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests"
+    - matlab -nodesktop -wait -batch "testScripts('test_BC')"
+  tags:
+    - linux
+    
+AMIGA-Test-Conductors:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests"
+    - matlab -nodesktop -wait -batch "testScripts('test_conductors')"
+  tags:
+    - linux
+    
+AMIGA-Test-HB:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests"
+    - matlab -nodesktop -wait -batch "testScripts('test_HarmonicBalance')"
+  tags:
+    - linux
+    
+AMIGA-Test-HM:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests"
+    - matlab -nodesktop -wait -batch "testScripts('test_HarmonicMortaring')"
+  tags:
+    - linux
+    
+AMIGA-Test-MECH:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests"
+    - matlab -nodesktop -wait -batch "testScripts('test_mechanical')"
+  tags:
+    - linux
+    
+    
+AMIGA-Test-MISC:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests"
+    - matlab -nodesktop -wait -batch "testScripts('test_misc')"
+  tags:
+    - linux
+    
+    
+    

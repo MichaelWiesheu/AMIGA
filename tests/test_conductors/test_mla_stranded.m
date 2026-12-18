@@ -10,7 +10,7 @@ addpath(genpath("../../"));
 
 %% Numerical Discretization
 TrafoField = FEM_RegionMagnetic(1.625*0.0254); % 1.625 inch depth
-TrafoField.importFEMM_ans("mytransformer.ans", "Scaling", 0.0254);
+TrafoField.importSurface("my_transformer.ans", "Scaling", 0.0254);
 % Materials
 TrafoField.resetMaterials()
 

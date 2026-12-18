@@ -77,11 +77,11 @@ classdef MLA_Inductor < MLA_Element
             xlabel("Time (s)")
             title("Voltage")
             grid on
-            subplot(3, 1, 3)
-            plot(obj.Solution.Time, obj.Solution.FluxLinkage, "Color", TUDa_getColor("1b"), LineWidth=1.5);
-            ylabel("Flux Linkage (Wb)")
+            subplot(2, 1, 2)
+            plot(obj.Solution.Time, obj.Solution.Current, "Color", TUDa_getColor("1b"), LineWidth=1.5);
+            ylabel("Current (A)")
             xlabel("Time (s)")
-            title("Flux Linkage")
+            title("Current")
             grid on
         end
     end

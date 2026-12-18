@@ -65,8 +65,7 @@ end
 % Stator Field
 % Discretization
 StatorField = FEM_RegionMagnetic(0.1, "Symmetry", 4);
-StatorDIS_1();
-StatorField.importGMSH_m(msh, "Scaling", 1e-3);
+StatorField.importSurface("StatorDIS_1.msh", "Scaling", 1e-3);
 % Materials
 StatorField.resetMaterials(); 
 StatorCore = MAT_Isovac_800_50A(StatorField, 1);
@@ -79,20 +78,22 @@ StatorField.resetBoundaryConditions()
 FEM_BCdirichlet(StatorField, 1);
 FEM_BCantiPeriodic(StatorField, 3, 4);
 
-% Stator Circuit
-f = 50;
-omega = 2*pi*f;
-Trelax = 3/f;
-cosineWaveRelax = @(Vpeak, omega, phi) @(t) Vpeak* cos(omega*t + phi).*frelax(t, Trelax);
-Vmax = 325/4;
-Rst = 2.329852/4;
+%% Stator Circuit
+f_stator = 50;                     % frequency
+pp = 2;                            % pole pairs
+poles = pp*2;
+sineWave = @(Vpeak, omega, phi) @(t) Vpeak* sin(omega*t + phi);
+
+Vmax = 325/poles;     % fundamental is 325 V, adjusted for quarter model
+Rst = 2.329852/poles;
 Lst = 0.1e-3;
+omega = 2*pi*f_stator;
 
 StatorCircuit = MLA();
 
-VoltageSourceU = MLA_VoltageSource(cosineWaveRelax(Vmax, omega, 0));
-VoltageSourceV = MLA_VoltageSource(cosineWaveRelax(Vmax, omega, -2/3*pi));
-VoltageSourceW = MLA_VoltageSource(cosineWaveRelax(Vmax, omega, 2/3*pi));
+VoltageSourceU = MLA_VoltageSource(sineWave(Vmax, omega, 0));
+VoltageSourceV = MLA_VoltageSource(sineWave(Vmax, omega, -2/3*pi));
+VoltageSourceW = MLA_VoltageSource(sineWave(Vmax, omega, 2/3*pi));
 
 StatorCircuit.addElement(VoltageSourceU, [0, 1]);
 StatorCircuit.addElement(VoltageSourceV, [0, 4]);
@@ -156,23 +157,35 @@ MotorSim.addElement(Rotor);
 MotorSim.addElement(Stator);
 MotorSim.addElement(Coupling);
 
-function f = frelax(t, Trelax)
-    if t >= Trelax 
-        f = 1;
-    else
-        f = (1-cos(pi*t/Trelax))/2;
+%% No-Load test
+Stator.setFundamentalFrequency(f_stator);
+Coupling.setFundamentalFrequency(f_stator);
+Rotor.setFundamentalFrequency(1e-10);
+MotorSim.solveHarmonic("Verbose", true);
+
+%% automatic testing: energy sanity check
+Pcu = StatorCircuit.Elements(5).Element.Solution.PowerLoss + StatorCircuit.Elements(6).Element.Solution.PowerLoss + StatorCircuit.Elements(7).Element.Solution.PowerLoss;
+Pfe = StatorCore.Solution.PowerLoss;
+Pin = VoltageSourceU.Solution.Power + VoltageSourceV.Solution.Power + VoltageSourceW.Solution.Power;
+Perror = mean(Pin+Pcu+Pfe);
+assert(Perror < 1e-7)
+
+%% Locked rotor test
+MotorSim.setFundamentalFrequency(f_stator);
+MotorSim.solveHarmonic("Verbose", true);
+
+%% automatic testing: energy sanity check
+Pcu = StatorCircuit.Elements(5).Element.Solution.PowerLoss + StatorCircuit.Elements(6).Element.Solution.PowerLoss + StatorCircuit.Elements(7).Element.Solution.PowerLoss;
+for iResistor = 1:numel(RotorCircuit.Elements)
+    if isa(RotorCircuit.Elements(iResistor).Element, "MLA_Resistor")
+        Pcu = Pcu + RotorCircuit.Elements(iResistor).Element.Solution.PowerLoss;
     end
 end
+for iBar = 1:numel(Bar)
+    Pcu = Pcu + Bar(iBar).Solution.PowerLoss;
+end
 
-
-%%
-tSpan = [0, 0.2];
-opts.Step = 5e-4;
-opts.FunctionTolerance = 1e-18;
-
-y0 = zeros(MotorSim.NumberDOF,1);
-MotorSim.solveTransient(tSpan, y0, @odeTRA_sys, opts);
-
-%% Postprocessing
-Coupling.plotSolution();
-PhaseU.plotSolution();
+Pfe = StatorCore.Solution.PowerLoss + RotorCore.Solution.PowerLoss;
+Pin = VoltageSourceU.Solution.Power + VoltageSourceV.Solution.Power + VoltageSourceW.Solution.Power;
+Perror = mean(Pin+Pcu+Pfe);
+assert(Perror < 1e-7)

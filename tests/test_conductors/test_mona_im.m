@@ -12,14 +12,14 @@ RotorField.importSurface(srfRotor, regionsRotor, boundariesRotor);
 % Materials
 RotorField.resetMaterials();
 RotorCore = MAT_Isovac_800_50A(RotorField, 1);
-% RotorCore.setLinear(true);
+RotorCore.setLinear(true);
 RotorAir = MAT_Air(RotorField, 2);
 RotorBars = MAT_Aluminum(RotorField, 3:9);
 RotorBars.setConductivity(30e6);
 % Boundary conditions
 RotorField.resetBoundaryConditions()
-FEM_BCdirichlet(RotorField, 1);
-FEM_BCantiPeriodic(RotorField, 3, 4);
+IGA_BCdirichlet(RotorField, 1);
+IGA_BCantiPeriodic(RotorField, 3, 4);
 
 %% Rotor Circuit
 % estimated end ring values
@@ -63,7 +63,7 @@ StatorField.importSurface("StatorDIS_1.msh", "Scaling", 1e-3);
 % Materials
 StatorField.resetMaterials(); 
 StatorCore = MAT_Isovac_800_50A(StatorField, 1);
-% StatorCore.setLinear(true);
+StatorCore.setLinear(true);
 StatorAir = MAT_Air(StatorField, 2);
 StatorWindings = MAT_Copper(StatorField, 3:20);
 StatorWindings.setConductivity(0);

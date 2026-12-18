@@ -42,7 +42,7 @@ Periodic = IGA_BCperiodic(Region, 1, 2);
 %%
 opts.Step = 1e-1;
 opts.FunctionTolerance = 1e-12;
-Region.solveTransient([0, 5*T], [], @odeTRA_sys, opts);
+Region.solveTransient([0, 5*T], [], @odeTR_sys, opts);
 
 ValsTransient = Region.Solution.Values(:, end);
 

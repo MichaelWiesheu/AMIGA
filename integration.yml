@@ -17,8 +17,8 @@ AMIGA-Examples-Circuit:
   stage: test
   script:
     - module load matlab
-    - cd "./tests"
-    - matlab -nodesktop -wait -batch "testScripts('../examples/01_circuit')"
+    - cd "./examples"
+    - matlab -nodesktop -wait -batch "testScripts('01_circuit')"
   tags:
     - linux
 
@@ -26,8 +26,8 @@ AMIGA-Examples-Magnet:
   stage: test
   script:
     - module load matlab
-    - cd "./tests"
-    - matlab -nodesktop -wait -batch "testScripts('../examples/02_magnet')"
+    - cd "./examples"
+    - matlab -nodesktop -wait -batch "testScripts('02_magnet')"
   tags:
     - linux
 
@@ -35,8 +35,8 @@ AMIGA-Examples-Transformer:
   stage: test
   script:
     - module load matlab
-    - cd "./tests"
-    - matlab -nodesktop -wait -batch "testScripts('../examples/03_transformer')"
+    - cd "./examples"
+    - matlab -nodesktop -wait -batch "testScripts('03_transformer')"
   tags:
     - linux
 
@@ -44,8 +44,8 @@ AMIGA-Examples-PMSM:
   stage: test
   script:
     - module load matlab
-    - cd "./tests"
-    - matlab -nodesktop -wait -batch "testScripts('../examples/04_pmsm')"
+    - cd "./examples"
+    - matlab -nodesktop -wait -batch "testScripts('04_pmsm')"
   tags:
     - linux
 
@@ -53,8 +53,17 @@ AMIGA-Examples-IM:
   stage: test
   script:
     - module load matlab
-    - cd "./tests"
-    - matlab -nodesktop -wait -batch "testScripts('../examples/05_induction_motor')"
+    - cd "./examples"
+    - matlab -nodesktop -wait -batch "testScripts('05_induction_motor')"
+  tags:
+    - linux
+    
+AMIGA-Examples-Optimization:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./examples"
+    - matlab -nodesktop -wait -batch "testScripts('10_optimization')"
   tags:
     - linux
 
@@ -120,7 +129,7 @@ AMIGA-Test-BC:
     - matlab -nodesktop -wait -batch "testScripts('test_BC')"
   tags:
     - linux
-    
+
 AMIGA-Test-Conductors:
   stage: test
   script:
@@ -129,7 +138,7 @@ AMIGA-Test-Conductors:
     - matlab -nodesktop -wait -batch "testScripts('test_conductors')"
   tags:
     - linux
-    
+
 AMIGA-Test-HB:
   stage: test
   script:
@@ -138,7 +147,7 @@ AMIGA-Test-HB:
     - matlab -nodesktop -wait -batch "testScripts('test_HarmonicBalance')"
   tags:
     - linux
-    
+
 AMIGA-Test-HM:
   stage: test
   script:
@@ -147,7 +156,7 @@ AMIGA-Test-HM:
     - matlab -nodesktop -wait -batch "testScripts('test_HarmonicMortaring')"
   tags:
     - linux
-    
+
 AMIGA-Test-MECH:
   stage: test
   script:
@@ -156,8 +165,7 @@ AMIGA-Test-MECH:
     - matlab -nodesktop -wait -batch "testScripts('test_mechanical')"
   tags:
     - linux
-    
-    
+
 AMIGA-Test-MISC:
   stage: test
   script:
@@ -166,6 +174,12 @@ AMIGA-Test-MISC:
     - matlab -nodesktop -wait -batch "testScripts('test_misc')"
   tags:
     - linux
-    
-    
-    
+
+AMIGA-Test-Optimization-1st:
+  stage: test
+  script:
+    - module load matlab
+    - cd "./tests"
+    - matlab -nodesktop -wait -batch "testScripts('test_optimization/test_first_order')"
+  tags:
+    - linux

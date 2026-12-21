@@ -4,11 +4,10 @@ restoredefaultpath;
 addpath(genpath("../../../"));
 
 %% Rotor
-mytimer("all", "start");
 % Geometry
 [srfRotor, regionsRotor, boundariesRotor, paramsRotor, mag] = GEO_IPMrotor_I_1(preview=false, RAG=44.5e-3);
 % Discretization
-Rotor = IGA_RegionMagnetic_OPT([3, 3], [2,2], 0.1);
+Rotor = IGA_RegionMagnetic_OPT([3, 3], [2,2], 0.1, "Symmetry", 6);
 Rotor.importSurface(srfRotor, regionsRotor, boundariesRotor);
 % Materials
 Rotor.resetMaterials();
@@ -28,7 +27,7 @@ RotorBCap = IGA_BCantiPeriodic(Rotor, 3, 4);
     "RAG", 44.5e-3, "SRI", 45e-3, "SRO", 67.5e-3, ...
     "SR1", 1.2e-3, "WSO", 2.3e-3, "WT", 4e-3, "LumpWindings", false);
 % Discretization
-Stator = IGA_RegionMagnetic_OPT([3, 3], [2,2], 0.1);
+Stator = IGA_RegionMagnetic_OPT([3, 3], [2,2], 0.1, "Symmetry", 6);
 Stator.importSurface(srfStator, regionsStator, boundariesStator);
 % Materials
 StatorCore = MAT_Magnetic_OPT(Stator, 1, "FEMMname", "M-27 Steel", "CostPerKG", 2, "Density", 7800);
@@ -68,7 +67,7 @@ PhaseW = EXC_CurrentSine_OPT(StatorWindings, phaseDefW, I0, pp,  2/3*pi, phase0,
 
 %% Coupling
 Coupling = CPL_HarmonicMortaring_OPT(Rotor, 2, Stator, 2);
-Coupling.setHarmonics("automatic", "SymmetryType", "antiperiodic", "DofRatio", 0.3)
+Coupling.setHarmonics("automatic", "SymmetryType", "antiperiodic")
 
 %%
 Rotor.resetOptimizationResponses();
@@ -100,7 +99,6 @@ Rotor.setGeometryFunction(@GEO_IPMrotor_I_1);
 
 Stator.resetOptimizationResponses();
 Stator.resetOptimizationParameters();
-% Stator.addOptimizationResponse("Cost");
 Stator.addOptimizationResponse("Torque");
 
 Stator.addOptimizationParameter("Phase0", 0, -deg2rad(20), deg2rad(20));
@@ -119,18 +117,16 @@ Coupling.addOptimizationRadius("RAG", 44.5e-3, 44.25e-3, 44.75e-3);
 
 %%
 Motor = PMSM_MotorClass_OPT(Rotor, Stator, Coupling);
-
-% Motor.OptimizationAngles = deg2rad([0, 10]);
 Motor.OptimizationAngles = deg2rad([0:2.5:17.5]);
 
 %%
 Motor.resetOptimizationConstraints();
 Motor.resetOptimizationObjectives();
 
-Motor.addOptimizationObjective("Cost", 0.1);
-Motor.addOptimizationObjective("TorqueSTD", 20);
+Motor.addOptimizationObjective("Cost", 0.01);
+Motor.addOptimizationObjective("TorqueSTD", 1);
 
-Motor.addOptimizationConstraint("TorqueMEAN", ">", 1.5, 100);
+Motor.addOptimizationConstraint("TorqueMEAN", ">", 10, 20);
 
 %%
 x0opt = vertcat(Motor.OptimizationParameters.Init);
@@ -138,62 +134,15 @@ x0opt(1) = 0.019;
 x0opt(2) = 0.007;
 x0opt(3) = 0.007;
 x0opt(4) = 0.0445;
+
 Motor.optimizationUpdate(x0opt)
-%%
-mytimer("reset");
-tic
-[a,b] = Motor.response_function(x0opt);
-toc
-
-%%
-x0opt = vertcat(Motor.OptimizationParameters.Init);
-options.MaxIterations = 3;
-x0opt = Motor.optimize(x0opt, options);
-
-% Motor.solveStatic();
-% Motor.plotMagneticPotentialLines();
-% Motor.plotMagneticFluxDensity();
-
-%%
-% RotorCore.responses()
-% Rotor.responses(0, x0opt(1:10), zeros(Rotor.NumberDOF, 1));
-% r = Motor.responses(0, x0opt, zeros(Motor.NumberDOF, 1));
-Motor.response_function(x0opt);
-% Motor.response_function(x0opt);
-
-%%
-tic
-y0 = zeros(Motor.NumberDOF, 1);
-angles = 0:0.5:20;
-Torques = [];
-for iAngle = 1:numel(angles)
-    angle = angles(iAngle);
-    Motor.setRotationAngle(angle, "deg");
-    y0 = Motor.solveStatic(deg2rad(angle), y0);
-    T1 = Coupling.Solution.Torque;
-    Torques = [Torques, T1];
-end
-toc
-%%
-set(groot, 'defaultAxesTickLabelInterpreter','latex'); 
-set(groot, 'defaultLegendInterpreter','latex');
-figure(32)
-% clf
-hold on
-plot(angles, Torques, "Color", TUDa_getColor("8d"), LineWidth=2);
-ylim([0,1.9])
-% legend("Coupling Rt", "BrBt Rotor", "BrBt Stator")
-grid on
-xlabel("Rotation angle")
-ylabel("Torque (Nm/m)")
-set(gca, "FontSize",12)
 
 %% Numerical tests for derivatives: responses
 x0 = x0opt;
 [r0, gradrAna] = Motor.response_function(x0);
 
 gradrAna = full(gradrAna);
-%%
+
 steps = (Motor.UpperBounds - Motor.LowerBounds)*1e-6;
 gradrNum = zeros(size(gradrAna));
 
@@ -206,20 +155,8 @@ for iParam = 1:numel(x0)
     gradrNum(:, iParam) = (r1-r0)/Step;
     iParam
 end
-%%
-e_rel = 1e-3;
-e_abs = 1e-3;
 
-err_responses = abs(gradrNum-gradrAna)./(max(abs(gradrAna*e_rel), e_abs*ones(size(gradrAna))));
-
-maxErr = max(err_responses, [], 'all')
-
-indicesFail = find(err_responses>1);
-valuesAana = gradrAna(indicesFail);
-valuesAnum = gradrNum(indicesFail);
-
-assert(maxErr<1, "Error norm must be smaller than one")
-
+assertError(gradrAna, gradrNum, "ErrAbs", 1e-2, "ErrRel", 1e-4)
 
 %% Numerical tests for derivatives: scaled objectives
 x0norm = (x0opt-Motor.LowerBounds)./(Motor.UpperBounds-Motor.LowerBounds);
@@ -239,21 +176,8 @@ for iParam = 1:numel(x0)
     gradfNum(iParam) = (f1-f0)/Step;
     iParam
 end
-%%
-e_rel = 1e-2;
-e_abs = 1e-3;
 
-err_objectives = abs(gradfNum-gradfAna)./(max(abs(gradfAna*e_rel), e_abs*ones(size(gradfAna))));
-
-maxErr = max(err_objectives, [], 'all')
-
-indicesFail = find(err_objectives>1);
-valuesAana = gradfAna(indicesFail);
-valuesAnum = gradfNum(indicesFail);
-
-assert(maxErr<1, "Error norm must be smaller than one")
-
-
+assertError(gradfAna, gradfNum, "ErrAbs", 1e-3, "ErrRel", 1e-3);
 
 %% Numerical tests for derivatives: scaled constraints
 x0norm = (x0opt-Motor.LowerBounds)./(Motor.UpperBounds-Motor.LowerBounds);
@@ -273,44 +197,5 @@ for iParam = 1:numel(x0)
     gradcNum(iParam, :) = (c1-c0)/Step;
     iParam
 end
-%%
-e_rel = 1e-2;
-e_abs = 1e-2;
 
-err_constraints = abs(gradcNum-gradcAna)./(max(abs(gradcAna*e_rel), e_abs*ones(size(gradcAna))));
-
-maxErr = max(err_constraints, [], 'all')
-
-indicesFail = find(err_constraints>1);
-valuesAana = gradcAna(indicesFail);
-valuesAnum = gradcNum(indicesFail);
-
-assert(maxErr<1, "Error norm must be smaller than one")
-
-
-
-% %% More delicate tests
-% rng(42);
-% x0 = x0opt;
-% y0 = rand(Motor.NumberDOF, 1);
-% Motor.optimizationUpdate(x0);
-% [Knonlin, Klin] = Motor.StiffnessMatrix(0, y0);
-% [Fnonlin, Flin] = Motor.ForceVector(0, y0);
-% e0 = (Knonlin + Klin)*y0 + Fnonlin + Flin;
-% 
-% dedx_ana = Motor.partial_e_partial_x(0, x0, y0);
-% dedx_num = zeros(size(dedx_ana));
-% 
-% steps = (Motor.UpperBounds - Motor.LowerBounds)*1e-5;
-% 
-% for iParam = 1:5%numel(x0)
-%     Step = steps(iParam);
-%     x1 = x0;
-%     x1(iParam) = x1(iParam) + Step;
-%     Motor.optimizationUpdate(x1);
-%     [Knonlin, Klin] = Motor.StiffnessMatrix(0, y0);
-%     [Fnonlin, Flin] = Motor.ForceVector(0, y0);
-%     e1 = (Knonlin + Klin)*y0 + Fnonlin + Flin;
-% 
-%     dedx_num(:, iParam) = (e1-e0)/Step;
-% end
+assertError(gradcAna, gradcNum, "ErrAbs", 1e-3, "ErrRel", 1e-3);

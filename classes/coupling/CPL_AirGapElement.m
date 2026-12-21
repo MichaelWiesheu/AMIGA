@@ -1,3 +1,36 @@
+% CPL_AirGapElement: general implementation of the Air-Gap-Element for rotor-stator-coupling
+%
+% INPUT:
+%
+%   region1           rotating region (e.g. IGA_RegionMagnetic, FEM_RegionMagnetic)
+%   sides1            boundary numbers for the coupling of region1
+%   region2           static region (e.g. IGA_RegionMagnetic, FEM_RegionMagnetic)
+%   sides2            boundary numbers for the coupling of region2
+% 
+%   args.MaterialParameter           material parameter at the interface (typically mu0)
+%   args.nGaussPoints                gauss quadrature points per element
+%   args.tolerance                   checks if regions are really gapped with args.tolerance
+%
+% OUTPUT:
+%
+%   obj:    FOC_CurrentExtract
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+
 classdef CPL_AirGapElement < EQS_Element
     properties
         MaterialParameter;

@@ -1,9 +1,9 @@
-% OP_OMEGA: calculate the volume of the mesh
+% INT_OMEGA: calculate the volume of the mesh
 %
-%   vol = op_Omega (msh);
+%   vol = int_Omega (msh);
 %
 % INPUT:
-%    msh:   structure containing the domain partition and the quadrature rule (see msh_cartesian/msh_evaluate_col)
+%    msh:   structure containing the domain partition and the quadrature rule (see MESH_2D)
 %
 % OUTPUT:
 %

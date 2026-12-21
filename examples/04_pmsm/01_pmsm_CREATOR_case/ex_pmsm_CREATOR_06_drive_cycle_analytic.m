@@ -18,7 +18,7 @@ CurrentController = FOC_CurrentControl(Torque2CurrentRef, "Ki_d", 6200, "Ki_q", 
 MotorAnalytic = FOC_PMSManalytical(CurrentController, "FirctionCoefficient", 0, ...
     "FluxPM", 0.1144, "Inertia", 0.00011348, "Ld", 0.2051, "Lq", 0.3366, "PolePairs", 2, "Rs", 8.95/2);
 
-CurrentSet = FOC_CurrentSet_DQ(MotorAnalytic, CurrentController);
+CurrentSet = FOC_CurrentSet(MotorAnalytic, CurrentController);
 SpeedSet = FOC_SpeedSet(SpeedController, MotorAnalytic);
 
 %% coupled equation system

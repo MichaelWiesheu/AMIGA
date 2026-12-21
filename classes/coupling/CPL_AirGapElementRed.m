@@ -1,5 +1,20 @@
-% reduced variant for CPL_AirGapElement where the internal DOFs are
-% eliminated, which makes it symmetric.
+% CPL_AirGapElementRed: same as CPL_AirGapElement but the coupling DOFs are removed with a Schur complement
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
 
 classdef CPL_AirGapElementRed < CPL_AirGapElement
     properties

@@ -1,3 +1,35 @@
+% FOC_VoltageSet_PWM: forwards the requested u-v-w voltages as PWM signal to the voltage sources
+%
+% INPUT:
+%
+%   UVWelement:          FOC element that provides u-v-w unknowns (e.g. FOC_DQ_UVW)
+%   SourceU:             Source element to which the voltages are written (e.g. MNA_VoltageSource)
+%   SourceV:             Source element to which the voltages are written (e.g. MNA_VoltageSource)
+%   SourceW:             Source element to which the voltages are written (e.g. MNA_VoltageSource)
+%   vDC:                 DC voltage link
+%   SwitchingRate:       inverter rate in Hz
+%
+%
+% OUTPUT:
+%
+%   obj:    FOC_VoltageSet_PWM
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+
 classdef FOC_VoltageSet_PWM < EQS_Element
     properties (Access = public)
         UVWelement;

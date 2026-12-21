@@ -1,16 +1,56 @@
+% FOC_VoltageSet: forwards the real u-v-w voltages to the voltage sources
+%
+% INPUT:
+%
+%   UVWelement:          FOC element that provides u-v-w unknowns (e.g. FOC_DQ_UVW)
+%   SourceU:             Source element to which the voltages are written (e.g. MNA_VoltageSource)
+%   SourceV:             Source element to which the voltages are written (e.g. MNA_VoltageSource)
+%   SourceW:             Source element to which the voltages are written (e.g. MNA_VoltageSource)
+%
+%   args.Symmetry        Symmetry of the field model in case the voltage needs to be scaled down  
+%
+%
+% OUTPUT:
+%
+%   obj:    FOC_VoltageSet
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+
 classdef FOC_VoltageSet < EQS_Element
     properties (Access = public)
         UVWelement;
-        Symmetry=2;
+        Symmetry;
     end
 
     methods
-        function obj = FOC_VoltageSet(UVWelement, SourceU, SourceV, SourceW)
+        function obj = FOC_VoltageSet(UVWelement, SourceU, SourceV, SourceW, args)
+            arguments
+                UVWelement 
+                SourceU 
+                SourceV 
+                SourceW 
+                args.Symmetry = 2;
+            end
             obj.NumberDOF = 0;
             obj.addExternalElement(UVWelement);
             obj.addExternalElement(SourceU);
             obj.addExternalElement(SourceV);
             obj.addExternalElement(SourceW);
+            obj.Symmetry = args.Symmetry;
         end
 
         %%%%%%%% element equations

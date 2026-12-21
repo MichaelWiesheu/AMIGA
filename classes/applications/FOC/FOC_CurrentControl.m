@@ -1,3 +1,34 @@
+% FOC_CurrentControl: equation element representing a PI current controller
+%
+% INPUT:
+%
+%   Iref:               object that stores the reference d-q currents as first and second unknowns (e.g. FOC_MTPA_Table)
+%   
+%   args.Kp_d:          proportional gain for direct axis
+%   args.Ki_d:          integral gain for direct axis
+%   args.Kp_q:          proportional gain for quadrature axis
+%   args.Ki_q:          integral gain for quadrature axis
+%
+% OUTPUT:
+%
+%   obj:    FOC_CurrentControl
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+
 classdef FOC_CurrentControl < EQS_Element
     properties
         ReferenceCurrent;

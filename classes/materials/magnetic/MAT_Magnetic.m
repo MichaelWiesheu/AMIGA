@@ -486,17 +486,18 @@ classdef MAT_Magnetic < MAT
             else
                 Bmax = 1;
             end
-            B = -Bmax:0.001:Bmax;
+            B = 0:0.001:Bmax;
             H = obj.getMagneticFieldStrength(B, zeros(size(B)), zeros(size(B)), zeros(size(B)));
             % B-H curve
             plot(H, B, "Color", "black", LineWidth=1.5)
             if ~isempty(obj.Bvalues)
                 hold on
-                scatter(obj.Hvalues, obj.Bvalues, "filled", "MarkerEdgeColor", "black", "Marker", "x", "LineWidth", 2)
+                scatter(obj.Hvalues - obj.Coercivity, obj.Bvalues, "filled", "MarkerEdgeColor", "black", "Marker", "x", "LineWidth", 2)
             end
             grid on
             xlabel("H (A/m)")
             ylabel("B (T)")
+            legend(["Effective BH curve", "Raw data"], "Location", "best")
             title("B-H-curve")
         end
 

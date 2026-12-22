@@ -1,4 +1,34 @@
-% tbd, own implementation
+% int_u_v: assemble the mass matrix M = [m(i,j)], with  m(i,j) = (func u_j, v_i)
+% 
+%   mat = int_u_v (spu, spv, msh, func);
+%   [rows, cols, values] = int_gradu_gradv (spu, spv, msh, func);
+%
+% INPUT:
+%
+%   spv:   structure representing the space of trial functions (see SPACE_2D)
+%   spu:   structure representing the space of test functions (see SPACE_2D)
+%   msh:   structure containing the domain partition and the quadrature rule (see MESH_2D)
+%   func:  space dependent function
+%
+% OUTPUT:
+%
+%   M:     assembled mass matrix
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
 
 function varargout = int_u_v(spu, spv, msh, func)
     if ~exist("func", "var")

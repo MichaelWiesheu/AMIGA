@@ -23,7 +23,7 @@ AMIGA requires MATLAB 2022b or later. Additionally, you need
 
 All other dependencies are automatically downloaded when cloning **recursively** with
 ```
-git clone --recurse-submodules git@github.com:MichaelWiesheu/amiga.git
+git clone --recurse-submodules git@github.com:MichaelWiesheu/AMIGA.git
 ```
 If you already cloned but forgot the recursive call, you can use
 ```

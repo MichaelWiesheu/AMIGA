@@ -5,11 +5,11 @@ Welcome to AMIGA my friend! AMIGA is A Magnetic Isogeometric Analysis (AMIGA) Fr
 - Simulate 2D models with **Isogeometric Analysis** or triangular **Finite Elements**
     - Many predefined parametric IGA models for various machine models (PMSMs, IMs, SynRMs, etc.)
     - Import FEM meshes from [GMSH](https://gmsh.info/) or [FEMM](https://www.femm.info/wiki/HomePage)
-- Simulation of electric networks with
+- Simulation of **electric networks** with
     - Modified Nodal Analysis (MNA)
     - Modified Loop Analysis (MLA)
     - Magnetic Oriented Nodal Analysis (MONA)
-- Arbitrary field-circuit coupling with
+- Arbitrary **field-circuit coupling** with
     - stranded conductors
     - solid conductors
 - Non-conforming **rotor-stator coupling** for rotating machines

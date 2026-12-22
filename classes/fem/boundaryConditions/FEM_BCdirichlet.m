@@ -29,6 +29,7 @@
 %    You should have received a copy of the GNU General Public License
 %    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+
 classdef FEM_BCdirichlet < FEM_BC & BC_Dirichlet
     properties (Access = public)
         BoundarySpace;                  % Combined space for all functions

@@ -10,7 +10,7 @@ u_analytic = @(x, y) x.^3 + y.^3;
 rhs = @(x,y) -6*x- 6*y;
 
 %% 
-Region1 = FEM_RegionMagnetic(0.5);
+Region1 = FEM_RegionMagnetic(0.5, "Symmetry", 0.5);
 Region1.importSurface("meshesFEM/disc1_05.msh");
 
 %%

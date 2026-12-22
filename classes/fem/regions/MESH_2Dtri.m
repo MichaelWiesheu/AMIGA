@@ -1,3 +1,35 @@
+% MESH_2Dtri: 2D triangular mesh strucutre for first and second order triangles
+% 
+% INPUT:
+%
+%   nodes                       array for all mesh vertices (nvx2) 
+%   elements                    connectivity matrix (ntx3/ntx6 for linear/quadratic triangles)
+%   
+%   args.DegreeQuadrature       degree of the quadrature rule
+%   args.length                 2D out-of-plane length
+%   args.qn                     quadrature nodes in the parametric domain
+%   args.qw                     quadrature weights
+%
+% OUTPUT:
+%
+%   obj:    MESH_2Dtri
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+
 classdef MESH_2Dtri
 
     properties
@@ -22,17 +54,23 @@ classdef MESH_2Dtri
             arguments
                 nodes (:,2) double;
                 elements (:,:) double; %(:,3) double;
-                args.DegreeQuadrature {mustBeMember(args.DegreeQuadrature, [0,1,2])} = 1; % TBD CHOOSE THIS AUTOMATICALLY?
+                args.DegreeQuadrature {mustBeMember(args.DegreeQuadrature, [0,1,2])} = [];
                 args.length = 1;
                 args.qn = [];   % manual setting
                 args.qw = [];   % manual setting
             end
             if size(elements, 2) == 3
                 order = 1;
+                if isempty(args.DegreeQuadrature)
+                    args.DegreeQuadrature = 1;
+                end
             elseif size(elements, 2) == 6
                 order = 2;
+                if isempty(args.DegreeQuadrature)
+                    args.DegreeQuadrature = 2;
+                end
             else
-                error('MESH_2Dtri: Only first and second order elements implemented!');
+                error('MESH_2Dtri: Only first and second order elements are implemented!');
             end
 
             switch args.DegreeQuadrature
@@ -45,9 +83,10 @@ classdef MESH_2Dtri
                     qn = {[1/6, 2/3, 1/6], [1/6, 1/6, 2/3]};
                     qw = [1/6; 1/6; 1/6];
                 case 2
-                    nqn = 4;
-                    qn = {[1/3, 1/5, 3/5, 1/5], [1/3, 1/5, 1/5, 3/5]};
-                    qw = [-27/96; 25/96; 25/96; 25/96];
+                    nqn = 6;
+                    qn = {[0.445948490915965, 0.445948490915965, 0.108103018168070, 0.091576213509771, 0.091576213509771, 0.816847572980459], ...
+                          [0.445948490915965, 0.108103018168070, 0.445948490915965, 0.091576213509771, 0.816847572980459, 0.091576213509771]};
+                    qw = [0.111690794839006; 0.111690794839006; 0.111690794839006; 0.054975871827661; 0.054975871827661; 0.054975871827661];
                 otherwise
                     error('MESH_2Dtri: Quadrature rule not yet implemented with degree %i', args.DegreeQuadrature);
             end

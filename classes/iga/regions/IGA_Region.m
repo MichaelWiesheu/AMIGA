@@ -1,3 +1,36 @@
+% IGA_Region: equation system for IGA geometries which provides auxiliary methods for importing 
+% geometries, plotting, etc.
+% 
+% INPUT:
+%
+%   subdivisions                    [s,s] number of refinement subdivisions for each patch
+%   degrees                         [d,d] spline degree of the basis functions
+%   length                          out-of-plane length
+%
+%   args.DegreeQuadrature           [d,d] degree of the quadrature
+%   args.PlotResolution             [r,r] number of evaluation points per patch            
+%   args.Symmetry                   symmetry factor for reduced geometries
+%
+% OUTPUT:
+%
+%   obj:    IGA_Region
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+
 classdef IGA_Region < EQS_System
 
     properties
@@ -47,8 +80,8 @@ classdef IGA_Region < EQS_System
                 subdivisions (1, 2) double  = [5, 5];
                 degrees (1, 2) double = [2, 2];
                 length (1, 1) double = 1;
-                args.DegreeQuadrature = degrees + [1, 1];
-                args.PlotResolution = [5, 5];
+                args.DegreeQuadrature (1, 2) double = degrees + [1, 1];
+                args.PlotResolution (1, 2) double = [5, 5];
                 args.Symmetry = 1;
             end
             obj.SubdivisionsPatches = subdivisions;
@@ -628,14 +661,14 @@ classdef IGA_Region < EQS_System
                 end
                 for knt = unique(evalSpace.knots{2})
                     knot_vals =  linspace(0, 1, args.Resolution);
-                    xy = msh.map({knot_vals, knt})' * [cos(obj.PlotAngle), sin(obj.PlotAngle); -sin(obj.PlotAngle), cos(obj.PlotAngle)];
+                    xy = msh.map({knot_vals, knt})' * [cos(obj.PlotAngle), sin(obj.PlotAngle); -sin(obj.PlotAngle), cos(obj.PlotAngle)] + [obj.PlotTranslation, 0];
                     linesValsX = [linesValsX; [xy(1:end-1, 1), xy(2:end, 1)]]; %#ok
                     linesValsY = [linesValsY; [xy(1:end-1, 2), xy(2:end, 2)]]; %#ok
                 end
                 % Y lines
                 for knt = unique(evalSpace.knots{1})
                     knot_vals =  linspace(0, 1, args.Resolution);
-                    xy = msh.map({knt, knot_vals})' * [cos(obj.PlotAngle), sin(obj.PlotAngle); -sin(obj.PlotAngle), cos(obj.PlotAngle)];
+                    xy = msh.map({knt, knot_vals})' * [cos(obj.PlotAngle), sin(obj.PlotAngle); -sin(obj.PlotAngle), cos(obj.PlotAngle)] + [obj.PlotTranslation, 0];
                     linesValsX = [linesValsX; [xy(1:end-1, 1), xy(2:end, 1)]]; %#ok
                     linesValsY = [linesValsY; [xy(1:end-1, 2), xy(2:end, 2)]]; %#ok
                 end
@@ -885,7 +918,7 @@ classdef IGA_Region < EQS_System
                 args.MarkerSize = 15;
                 args.Color = TUDa_getColor("9b");
             end
-            pos = obj.ControlPoints(args.Indices, 1:2)*[cos(obj.PlotAngle), sin(obj.PlotAngle); -sin(obj.PlotAngle), cos(obj.PlotAngle)];
+            pos = obj.ControlPoints(args.Indices, 1:2)*[cos(obj.PlotAngle), sin(obj.PlotAngle); -sin(obj.PlotAngle), cos(obj.PlotAngle)] + [obj.PlotTranslation, 0];
 
             scatter(pos(:, 1), pos(:, 2), "filled", 'MarkerFaceColor', args.Color, 'SizeData', args.MarkerSize, Marker='o')
             if args.DrawText
@@ -893,22 +926,19 @@ classdef IGA_Region < EQS_System
             end
         end
 
-        function plotQuadraturePoints(obj, patches, markerSize, col)
-            if ~exist("patches", "var") || isempty(patches)
-                patches = 1:obj.NumberPatches;
-            end
-            if ~exist("markerSize", "var") || isempty(markerSize)
-                markerSize = 15;
-            end
-            if ~exist("col", "var")
-                col = TUDa_getColor("9b");
+        function plotQuadraturePoints(obj, args)
+            arguments
+                obj 
+                args.Patches = 1:obj.NumberPatches;
+                args.MarkerSize = 15;
+                args.Color = TUDa_getColor("9b");
             end
             points = [];
-            for patch = patches
+            for patch = args.Patches
                 points = [points, reshape(obj.MeshesEval{patch}.geo_map, 2, [])];
-
             end
-            scatter(points(1,:), points(2,:), "filled", 'MarkerFaceColor', col, 'SizeData', markerSize, Marker='o');
+            points = points'*[cos(obj.PlotAngle), sin(obj.PlotAngle); -sin(obj.PlotAngle), cos(obj.PlotAngle)] + [obj.PlotTranslation, 0];
+            scatter(points(:,1), points(:,2), "filled", 'MarkerFaceColor', args.Color, 'SizeData', args.MarkerSize, Marker='o');
         end
 
         function plotEvaluationPoints(obj, args)

@@ -1,3 +1,33 @@
+% MESH_2Dtri_bnd: boundary evaluation of a 2D mesh including normal vectors
+% 
+% INPUT:
+%
+%   nodes                       array for all mesh vertices (nvx2) 
+%   elements                    connectivity matrix (ntx3/ntx6 for linear/quadratic triangles)
+%   boundaryLines               array of all individual boundary nodes (nodeFrom - nodeTo)
+%   
+%   args.nGaussPoints           optional number of gauss points per boundary mesh element
+%
+% OUTPUT:
+%
+%   obj:    MESH_2Dtri_bnd
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+
 classdef MESH_2Dtri_bnd < MESH_2Dtri
     properties
         normal
@@ -43,7 +73,6 @@ classdef MESH_2Dtri_bnd < MESH_2Dtri
             normalParam(1,:,:,side3) = -1;
             JinvT = geopdes_invT__(obj.geo_map_jac);
             normal = permute(sum(JinvT.*permute(normalParam, [3,1,2,4]), 2), [1,3,4,2]);
-            % normal = geopdes_prod__ (JinvT, normalParam);
             normal = reshape (normal, [obj.rdim, obj.nqn, obj.nel]);
             % normalize
             norms = reshape (geopdes_norm__ (normal), [1, obj.nqn, obj.nel]);

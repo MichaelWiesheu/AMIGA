@@ -68,13 +68,13 @@ classdef CPL_AirGapElement < EQS_Element
             if isa(region1, "IGA_Region")
                 obj.CouplingInterface1 = IGA_CouplingInterface(region1, region1.getBoundaryPatchNumbers(sides1), args.nGaussPoints);
             else
-                obj.CouplingInterface1 = FEM_CouplingInterface(region1, sides1);
+                obj.CouplingInterface1 = FEM_CouplingInterface(region1, sides1, args.nGaussPoints);
 
             end
             if isa(region2, "IGA_Region")
                 obj.CouplingInterface2 = IGA_CouplingInterface(region2, region2.getBoundaryPatchNumbers(sides2), args.nGaussPoints);
             else
-                obj.CouplingInterface2 = FEM_CouplingInterface(region2, sides2);
+                obj.CouplingInterface2 = FEM_CouplingInterface(region2, sides2, args.nGaussPoints);
             end
             
             obj.AirGapThickness = abs(obj.CouplingInterface1.Radius - obj.CouplingInterface2.Radius);

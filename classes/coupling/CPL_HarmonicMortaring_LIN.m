@@ -56,14 +56,14 @@ classdef CPL_HarmonicMortaring_LIN < EQS_Element
 
             obj.MaterialParameter = args.MaterialParameter;
             if isa(region1, "IGA_Region")
-                obj.CouplingInterface1 = IGA_CouplingInterface_LIN(region1, region1.getBoundaryPatchNumbers(sides1), args.nGaussPoints);
+                obj.CouplingInterface1 = IGA_CouplingInterface_LIN(region1, region1.getBoundaryPatchNumbers(sides1));
             else
-                obj.CouplingInterface1 = FEM_CouplingInterface_LIN(region1, sides1);
+                obj.CouplingInterface1 = FEM_CouplingInterface_LIN(region1, sides1, args.nGaussPoints);
             end
             if isa(region2, "IGA_Region")
-                obj.CouplingInterface2 = IGA_CouplingInterface_LIN(region2, region2.getBoundaryPatchNumbers(sides2), args.nGaussPoints);
+                obj.CouplingInterface2 = IGA_CouplingInterface_LIN(region2, region2.getBoundaryPatchNumbers(sides2));
             else
-                obj.CouplingInterface2 = FEM_CouplingInterface_LIN(region2, sides2);
+                obj.CouplingInterface2 = FEM_CouplingInterface_LIN(region2, sides2, args.nGaussPoints);
             end
             
             if abs(obj.CouplingInterface1.Ypos - obj.CouplingInterface2.Ypos) > args.tolerance

@@ -1,3 +1,35 @@
+% IGA_RegionMechanical: specific IGA_Region with postprocessing for mechanical plots
+%
+% INPUT:
+%
+%   subdivisions                    [s,s] number of refinement subdivisions for each patch
+%   degrees                         [d,d] spline degree of the basis functions
+%   length                          out-of-plane length
+%
+%   args.DegreeQuadrature           [d,d] degree of the quadrature
+%   args.PlotResolution             [r,r] number of evaluation points per patch            
+%   args.Symmetry                   symmetry factor for reduced geometries
+%
+% OUTPUT:
+%
+%   obj:    IGA_RegionMechanical
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+
 classdef IGA_RegionMechanical < IGA_Region
 
     properties
@@ -11,8 +43,8 @@ classdef IGA_RegionMechanical < IGA_Region
                 subdivisions (1, 2) double  = [5, 5];
                 degrees (1, 2) double = [2, 2];
                 length (1, 1) double = 1;
-                args.DegreeQuadrature = degrees + [1, 1];
-                args.PlotResolution = [5, 5];
+                args.DegreeQuadrature (1, 2) double = degrees + [1, 1];
+                args.PlotResolution (1, 2) double = [5, 5];
                 args.Symmetry = 1;
             end
             obj@IGA_Region(subdivisions, degrees, length, "DegreeQuadrature", args.DegreeQuadrature, "PlotResolution", args.PlotResolution, "Symmetry", args.Symmetry);

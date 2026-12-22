@@ -1,4 +1,32 @@
-% class holding the meshes and spaces of a boundary of one region
+% IGA_CouplingInterface: coupling interface that holds integrated sin/cos functions at the boundary 
+% for coupling with the harmonic mortaring / air gap element
+% 
+% INPUT:
+%
+%   region:             the IGA_Region which is coupled
+%   boundaryNumbers:    the boundary numbers of the region
+%   nGaussPoints:       optional number of gauss points per mesh element
+%
+% OUTPUT:
+%
+%   obj:    IGA_CouplingInterface
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+
 classdef IGA_CouplingInterface < handle
     properties (Access = public)
         Region;                         % Region reference
@@ -26,14 +54,19 @@ classdef IGA_CouplingInterface < handle
     end
 
     methods (Access = public)
-        function obj = IGA_CouplingInterface(region, patchBoundaries, nGaussPoints)
-            obj.Region = region;
-            obj.PatchBoundaries = patchBoundaries;
-            obj.NumberBoundaryDOFs = numel(region.getBoundaryDOFs(patchBoundaries));
+        function obj = IGA_CouplingInterface(region, boundaryNumbers, nGaussPoints)
+            arguments
+                region IGA_Region
+                boundaryNumbers (1,:) double
+                nGaussPoints = region.DegreeQuadrature*10
+            end
             if isempty(nGaussPoints)
-                % By default, take much more quadrature points for better sin/cos integral evaluation
                 nGaussPoints = region.DegreeQuadrature*10;
             end
+            obj.Region = region;
+            obj.PatchBoundaries = boundaryNumbers;
+            obj.NumberBoundaryDOFs = numel(region.getBoundaryDOFs(boundaryNumbers));
+
             obj.generateSpacesAndMeshes(nGaussPoints);
         end
 

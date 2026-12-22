@@ -1,3 +1,31 @@
+% FEM_RegionMagnetic: specific FEM_Region with postprocessing for magnetic plots
+% 
+% INPUT:
+%
+%   Length:             2D out-of-plane length
+%
+%   args.Symmetry       symmetry factor for reduced geometries
+%
+% OUTPUT:
+%
+%   obj:    FEM_RegionMagnetic
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+
 classdef FEM_RegionMagnetic < FEM_Region
 
     properties
@@ -8,10 +36,9 @@ classdef FEM_RegionMagnetic < FEM_Region
         function obj = FEM_RegionMagnetic(length, args)
             arguments
                 length (1, 1) double = 1;
-                args.degreeQuadrature = 1;
                 args.Symmetry = 1;
             end
-            obj@FEM_Region(length, "degreeQuadrature", args.degreeQuadrature, "Symmetry", args.Symmetry);
+            obj@FEM_Region(length, "Symmetry", args.Symmetry);
         end
 
         function generateSpaces(obj)

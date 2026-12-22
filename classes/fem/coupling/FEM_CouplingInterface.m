@@ -1,4 +1,32 @@
-% class holding the meshes and spaces of a boundary of one region
+% FEM_CouplingInterface: coupling interface that holds integrated sin/cos functions at the boundary 
+% for coupling with the harmonic mortaring / air gap element
+% 
+% INPUT:
+%
+%   region:             the FEM_Region which is coupled
+%   boundaryNumbers:    the boundary numbers of the region
+%   nGaussPoints:       optional number of gauss points per mesh element
+%
+% OUTPUT:
+%
+%   obj:    FEM_CouplingInterface
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+
 classdef FEM_CouplingInterface < handle
     properties (Access = public)
         Region;                         % Region reference
@@ -26,14 +54,22 @@ classdef FEM_CouplingInterface < handle
     end
 
     methods (Access = public)
-        function obj = FEM_CouplingInterface(region, boundaryNr)
+        function obj = FEM_CouplingInterface(region, boundaryNumbers, nGaussPoints)
+            arguments
+                region FEM_Region
+                boundaryNumbers (1,:) double
+                nGaussPoints = 20;
+            end
+            if isempty(nGaussPoints)
+                nGaussPoints = 20;
+            end
             obj.Region = region;
-            obj.Boundaries = obj.Region.Boundaries(boundaryNr);
-            obj.NumberBoundaryDOFs = numel(region.getBoundaryDOFs(boundaryNr));
-            obj.generateSpacesAndMeshes();
+            obj.Boundaries = obj.Region.Boundaries(boundaryNumbers);
+            obj.NumberBoundaryDOFs = numel(region.getBoundaryDOFs(boundaryNumbers));
+            obj.generateSpacesAndMeshes(nGaussPoints);
         end
 
-        function generateSpacesAndMeshes(obj)
+        function generateSpacesAndMeshes(obj, nGaussPoints)
             nodeRadius = vecnorm(obj.Region.Nodes(obj.Boundaries.dofs, :), 2, 2);
             obj.Radius = mean(nodeRadius);
             if any(abs(nodeRadius-obj.Radius) > 1e-5)
@@ -41,7 +77,7 @@ classdef FEM_CouplingInterface < handle
             end
 
             Triangles = obj.Region.Triangles(:, 1:end-1); % ignore region specifier
-            obj.BoundaryMesh = MESH_2Dtri_bnd(obj.Region.Nodes, Triangles, obj.Boundaries.lines);
+            obj.BoundaryMesh = MESH_2Dtri_bnd(obj.Region.Nodes, Triangles, obj.Boundaries.lines, "nGaussPoints", nGaussPoints);
 
             triangleNumbers = getFEMboundarySides(Triangles(:, 1:3), obj.Boundaries.lines(:, 1:2));
             obj.BoundarySpace = SPACE_2Dtri(obj.BoundaryMesh, Triangles(triangleNumbers,:));

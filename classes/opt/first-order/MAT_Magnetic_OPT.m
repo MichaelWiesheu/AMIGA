@@ -27,6 +27,7 @@
 %    You should have received a copy of the GNU General Public License
 %    along with this program.  If not, see <http://www.gnu.org/licenses/>.
 
+
 classdef MAT_Magnetic_OPT < MAT_Magnetic & MAT_OPT
     properties 
         MagnetizationFunction;      % function in case of parameter dependent magnetization direction

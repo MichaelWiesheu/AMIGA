@@ -1,7 +1,35 @@
+% FEM_Region: equation system for triangular FEM which provides auxiliary methods for importing 
+% geometries, plotting, etc.
+% 
+% INPUT:
+%
+%   Length:             2D out-of-plane length
+%
+%   args.Symmetry       symmetry factor for reduced geometries
+%
+% OUTPUT:
+%
+%   obj:    FEM_Region
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
+
 classdef FEM_Region < EQS_System
 
     properties
-        DegreeQuadrature;
         % domain definitions
         Length;                             % axial length
         Geometry;                           % parametrization of the mapping to the physical domain and derivatives
@@ -33,12 +61,10 @@ classdef FEM_Region < EQS_System
         function obj = FEM_Region(Length, args)
             arguments
                 Length (1,1) double = 1;
-                args.DegreeQuadrature = 1;
                 args.Symmetry = 1;
             end
             obj.Length = Length;
             obj.Symmetry = args.Symmetry;
-            obj.DegreeQuadrature = args.DegreeQuadrature;
             obj.resetMaterials();
             obj.resetBoundaryConditions();
             obj.PlotTool = PLT_TriangularPattern();
@@ -56,9 +82,9 @@ classdef FEM_Region < EQS_System
             [b, db] = getBCvalues@EQS_Element(obj, t);
         end
             
-        function generateMeshes(obj, degreeQuadrature, length)
+        function generateMeshes(obj, length)
             for iRegion = 1:obj.NumberRegions
-                obj.MeshesEval{iRegion} = MESH_2Dtri(obj.Nodes, obj.Geometry(iRegion).Triangles, "DegreeQuadrature", degreeQuadrature, "length", length);
+                obj.MeshesEval{iRegion} = MESH_2Dtri(obj.Nodes, obj.Geometry(iRegion).Triangles, "length", length);
                 obj.Geometry(iRegion).Area = int_Omega(obj.MeshesEval{iRegion});
             end
         end
@@ -110,7 +136,7 @@ classdef FEM_Region < EQS_System
                 obj.Boundaries(iLine).PlotDimensions = [size(obj.Boundaries(iLine).lines, 1), 2]; % only edge points for plotting
             end
 
-            obj.generateMeshes(obj.DegreeQuadrature, obj.Length);
+            obj.generateMeshes(obj.Length);
             obj.generateSpaces();
             obj.NodesPlot = obj.Nodes;
 

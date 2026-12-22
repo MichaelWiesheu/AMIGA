@@ -1,15 +1,38 @@
-% space for integrator regimes
+% SPACE_2Dtri: 2D triangular basis functions for a triangular mesh
+% 
+% INPUT:
+%
+%   mesh2D                      MESH_2Dtri mesh
+%   elements                    connectivity of triangles to evaluate
+%
+% OUTPUT:
+%
+%   obj:    SPACE_2Dtri
+%
+% Copyright (C) 2026 Michael Wiesheu
+%
+%    This program is free software: you can redistribute it and/or modify
+%    it under the terms of the GNU General Public License as published by
+%    the Free Software Foundation, either version 3 of the License, or
+%    (at your option) any later version.
+
+%    This program is distributed in the hope that it will be useful, 
+%    but WITHOUT ANY WARRANTY; without even the implied warranty of
+%    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+%    GNU General Public License for more details.
+%
+%    You should have received a copy of the GNU General Public License
+%    along with this program.  If not, see <http://www.gnu.org/licenses/>.
+
 
 classdef SPACE_2Dtri
 
     properties
         connectivity;
         ndof;
-        % dofs_ornt = [];
         gnum
         nsh_max;
-        % degree = 1;
-        ncomp = 1; % TBD get this when importing
+        ncomp = 1;
         rdim = 2;
         bsx_func;
         bsx_func_der;

@@ -29,26 +29,22 @@ to manually update the submodules. If you download manually instead, you also ne
 ## Getting Started
 Check out the examples folder, choose anything that catches your interest and press run!
 
-## Authors and acknowledgment
-TBD
+## Author
+Michael Wiesheu
 
+## Acknowledgment
+This code has been created as part of the [CREATOR](https://arxiv.org/abs/2606.16653) project. 
 
 ## License
 GNU General Public License v3.0 or later. See [COPYING](COPYING) to see the full text.
 
 ## Open Tasks / Next Steps
-- [x] [Plotting for lowest order FEM: speficy rectangular grid an not each triangle has own vector]
+- [ ] [Include 2x synchronous motor examples]
+- [ ] [Include 2x more optimization examples]
 - [ ] [Evaluation Points for lowest order FEM]
-- [x] [Include Optimization again + tests]
-- [x] [Include Thermal Simulations again + tests]
-- [x] [Include Mechanical Simulations again + tests, ~~add nonlinear material~~]
-- [x] [More IGA geometries - specifically one good synchronous reluctance machine]
-- [x] [Include MLA conductor models]
-- [x] [Include MONA elements and conductor models]
-- [ ] [circuits: import spice files]
-- [x] [second order FEM]
-- [ ] [mechanical FEM]
-- [ ] [circuit transistor model]
+- [ ] [thermal + mechanical FEM]
 
-nice to have
+Nice to have
 - [ ] [implement paraview export for plot tool]
+- [ ] [circuits: import spice files]
+- [ ] [circuit transistor model]

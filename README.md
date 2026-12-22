@@ -47,7 +47,7 @@ Check out the examples folder, choose anything that catches your interest and pr
 - Gradient-based parameter and shape optimization
 
 ## Author
-Michael Wiesheu. So far, 99% of this code has been created using natural intelligence. AI has assisted in generic tasks such as importing material/mesh data.
+Michael Wiesheu with certain features created in collaboration. So far, 99% of this code has been created using natural intelligence. AI has assisted in generic tasks such as importing material/mesh data.
 
 ## Acknowledgment
 This code has been created as part of the [CREATOR](https://arxiv.org/abs/2606.16653) project with the aim of advancing and promoting novel modeling, simulation, and optimization techniques. 

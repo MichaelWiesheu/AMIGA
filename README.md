@@ -1,5 +1,5 @@
 # AMIGA - A Magnetic Isogeometric Analysis Framework for Electric Machines
-Welcome to AMIGA my friend! AMIGA is A Magnetic Isogeometric Analysis (AMIGA) Framework for Electric Motor Design, written in **Matlab**. 
+Welcome to AMIGA my friend! AMIGA is A Magnetic Isogeometric Analysis (AMIGA) Framework for Electric Motor Design, written in **Matlab**. The software has been created with the  the aim of advancing and promoting novel modeling, simulation, and optimization techniques. 
 
 
 ## Features
@@ -46,11 +46,13 @@ Check out the examples folder, choose anything that catches your interest and pr
 - Induction Machines (IMs)
 - Gradient-based parameter and shape optimization
 
+Each example resets the workspace and path. Therefore, **the example files are expected to be run from the folder they are located in!** 
+
 ## Author
 Michael Wiesheu with certain features created in collaboration. So far, 99% of this code has been created using natural intelligence. AI has assisted in generic tasks such as importing material/mesh data.
 
 ## Acknowledgment
-This code has been created as part of the [CREATOR](https://arxiv.org/abs/2606.16653) project with the aim of advancing and promoting novel modeling, simulation, and optimization techniques. 
+This code has been created as part of the [CREATOR](https://arxiv.org/abs/2606.16653) project.
 
 ## License
 GNU General Public License v3.0 or later. See [COPYING](COPYING) to see the full text.

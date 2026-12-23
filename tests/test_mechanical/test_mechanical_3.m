@@ -44,7 +44,7 @@ BCleft = IGA_BCdirichlet(Block, 1, "Value", leftSide);
 BCright = IGA_BCdirichlet(Block, 2, "Value", rightSide);
 
 %%
-Block.solveStatic();
+Block.solveStatic("NewtonTolerance", 1e-6);
 
 %%
 Block.plotScalar("Displacement", "DisplacementScaling", 1)

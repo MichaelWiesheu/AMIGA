@@ -35,7 +35,7 @@ CircuitSim.addElement(Vsource, [1, 0]);
 %% Transient Solve
 tSpan = [0, 0.1];
 opts.Step = 1e-5;
-CircuitSim.solveTransient(tSpan, [], @odeMID_sys, opts)
+CircuitSim.solveTransient(tSpan, [], @odeIE_sys, opts)
 
 %% Postprocessing
 t1 = R.Solution.Time;

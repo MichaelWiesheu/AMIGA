@@ -4,7 +4,7 @@ restoredefaultpath
 addpath(genpath("../../../"))
 
 %% Geometry
-[srf, regions, boundaries, params] = GEO_HorseshoeMagnet_1(preview=true);
+[srf, regions, boundaries, params] = GEO_HorseshoeMagnet_1(preview=false);
 
 %% Discretization
 MagnetSim = IGA_RegionMagnetic([12, 12], [3, 3], 0.1, "PlotResolution", [10, 10]);
